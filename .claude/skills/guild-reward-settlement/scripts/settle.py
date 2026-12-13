@@ -12,8 +12,6 @@ SALES = [  # id, stat, xp, cap, gold  (페이지의 SALES와 같아야 함)
     ('call', '끈기', 1, 60, 0), ('meet', '매력', 20, 6, 0), ('anal', '지력', 15, 6, 0),
     ('deal', '매력', 120, 3, 100), ('ref', '매력', 40, 3, 50), ('care', '끈기', 5, 10, 0)]
 CLASS_BONUS = {'pioneer': ['call'], 'counsel': ['meet'], 'analyst': ['anal'], 'keeper': ['ref', 'care']}
-PRICES = {'pug': 300, 'cat': 300, 'blob_bird': 500, 'frog': 500, 'shiba': 1200, 'dragon_whelp': 2500,
-          'flower_red': 150, 'mushroom_red': 150, 'fence': 200, 'campfire': 400, 'tent': 800, 'chest': 1500, 'crystal': 2000}
 LVK = 180
 DEF_ROUTINES = [('6시 기상', '끈기', 10), ('운동 30분', '체력', 15), ('독서·보험 공부 20분', '지력', 15),
                 ('하루 일정 계획', '끈기', 10), ('기존 고객 안부 3명', '매력', 15), ('물 2L · 금주', '체력', 10)]
@@ -79,7 +77,7 @@ def calc(p, C, week):
                 if S0 <= w <= S1: season += xp
                 if w == week: wk_xp += xp
     lvl = int(math.sqrt(total / LVK)) + 1
-    gold += (lvl - 1) * 100 - sum(PRICES.get(i, 0) for i in p.get('owned') or [])
+    gold += (lvl - 1) * 100  # 활동 골드만 (출석·미션·모험·캡슐·상점 골드는 게임 화면에서만 계산)
     active = sum(1 for d in days if S0 <= d <= S1 and (days[d].get('r') or days[d].get('s')))
     return dict(total=total, season=season, week=wk_xp, lvl=lvl, gold=gold, activeDays=active)
 
