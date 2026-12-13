@@ -4,184 +4,237 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>영업 길드</title>
-<meta name="claude:search" content="팀원들이 매일 생활 루틴과 영업 활동을 체크하면 경험치가 쌓여 각자의 캐릭터가 레벨업하는 팀 RPG. 개인 시즌 랭킹, 파티 대항전, 라이벌 1대1 대결, 주간 퀘스트와 시즌 리워드 단계가 있고 리더가 규칙과 보상을 정한다. 파란 바탕에 픽셀풍 캐릭터 카드가 있는 길드 게시판 같은 화면.">
+<meta name="claude:search" content="팀원들이 매일 생활 루틴과 영업 활동을 체크하면 경험치와 골드가 쌓여 3D 캐릭터가 레벨업하는 팀 RPG. 떠 있는 섬 위의 3D 캐릭터, 골드로 사는 펫과 꾸미기 상점, 개인 시즌 랭킹 시상대, 파티 대항전, 라이벌 1대1, 주간 퀘스트와 시즌 리워드 단계가 있다. 밝은 하늘과 초록 섬, 두꺼운 외곽선 카드의 캐주얼 모바일 게임 화면.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1430);--ink:light-dark(#141a33,#eef1ff);--sub:light-dark(#4b5373,#aab3d6);--line:light-dark(#dfe3f2,#26305a);--panel:light-dark(#eef2ff,#151e44);--card:light-dark(#ffffff,#1b2550);--blue:#1f44c8;--blue2:#2f5cf0;--coral:#ff5a3c;--sun:#ffd23f}
+:root{color-scheme:light dark;--bg:light-dark(#e9f6ff,#101a2e);--ink:#1d1a2f;--txt:light-dark(#1d1a2f,#eef3ff);--sub:light-dark(#4f5872,#a9b5d6);--card:light-dark(#ffffff,#1b2742);--line:#1d1a2f;--soft:light-dark(#f1f5ff,#24324f);--coral:#ff5a3c;--gold:#ffc93c;--grass:#5cc46a;--sky1:light-dark(#7fd0ff,#1d3a6e);--sky2:light-dark(#d9f2ff,#3d5f96);--blue:#3a6df0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:20px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
-h1{font-size:clamp(30px,4.6vw,46px)}
-h2{font-size:clamp(24px,3.2vw,34px);margin-bottom:8px}
-h3{font-size:21px;margin-bottom:8px}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+h3{font-size:22px;margin-bottom:8px}
 p{margin:0 0 10px;max-width:68ch}
-.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.sub{color:var(--sub)}
-.small{font-size:13px}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.sub{color:var(--sub)}.small{font-size:13px}
 button,input,select,textarea{font:inherit;font-size:16px}
-button{min-height:44px;border-radius:10px;border:0;cursor:pointer;padding:8px 14px;font-weight:700;background:var(--panel);color:var(--ink)}
+button{min-height:44px;border-radius:14px;border:2.5px solid var(--line);cursor:pointer;padding:6px 14px;font-weight:900;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 button.main{background:var(--coral);color:#fff}
-input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
+button.gold{background:var(--gold)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+input,select,textarea{min-height:44px;border-radius:12px;border:2.5px solid var(--line);background:#fff;color:var(--ink);padding:8px 10px;width:100%}
 textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:15px}
-:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:16px}
+:root[data-theme=dark] .panel{box-shadow:0 6px 0 #000}
 
-/* hero */
-.hero{background:linear-gradient(180deg,#183ab3,#2650e2);color:#fff}
-.hero .sub{color:#d6defe}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:18px}
-.status{font-size:14px;color:#d6defe}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
-.me{background:#0f2378;border-radius:20px;padding:18px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;box-shadow:0 14px 0 rgba(0,0,0,.18)}
-@media(max-width:460px){.me{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
-.me svg{width:150px;height:170px}
-.nm{font:28px "Black Han Sans",sans-serif}
-.ttl{color:var(--sun);font-weight:700}
-.xpbar{height:14px;border-radius:7px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0 2px}
-.xpbar i{display:block;height:100%;background:var(--sun);border-radius:7px}
-.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin-top:10px;text-align:left}
-.st div{font-size:14px}
-.st span{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:2px}
-.st span i{display:block;height:100%;border-radius:4px}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.badges b{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
-.today{background:#fff;color:#141a33;border-radius:20px;padding:16px 18px}
-.today h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+/* HUD */
+.hud{position:sticky;top:0;z-index:4;background:var(--ink);color:#fff;padding:8px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hud .lv{background:var(--gold);color:var(--ink);border-radius:12px;padding:2px 10px;font:20px "Jua",sans-serif}
+.hud .nick{font:20px "Jua",sans-serif}
+.hud .xp{flex:1 1 160px;display:grid;gap:2px}
+.hud .xp span{height:12px;border-radius:6px;background:#3a3654;overflow:hidden;border:2px solid #000}
+.hud .xp i{display:block;height:100%;background:linear-gradient(90deg,#7be08a,#3fcf6b)}
+.hud .xp small{font-size:13px;color:#cfd3ea}
+.pill{display:flex;align-items:center;gap:6px;background:#2d2945;border-radius:999px;padding:3px 12px 3px 4px;font-weight:900}
+.pill svg{width:24px;height:24px}
+.hud nav{display:flex;gap:6px;overflow-x:auto;width:100%}
+.hud nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px;background:#2d2945}
+
+/* stage */
+.stagewrap{background:linear-gradient(180deg,var(--sky1),var(--sky2));position:relative;overflow:hidden}
+.clouds{position:absolute;inset:0;pointer-events:none}
+.clouds i{position:absolute;background:rgba(255,255,255,.75);border-radius:999px;height:28px}
+.clouds i::before,.clouds i::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.clouds i::before{width:40px;height:40px;left:14px;top:-18px}.clouds i::after{width:30px;height:30px;left:42px;top:-12px}
+:root[data-theme=dark] .clouds i{background:rgba(255,255,255,.18)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start;position:relative}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:clamp(320px,56vh,540px);border-radius:26px}
+.stage canvas{width:100%!important;height:100%!important;display:block;touch-action:pan-y}
+.namecard{position:absolute;left:12px;top:12px;background:rgba(29,26,47,.86);color:#fff;border-radius:16px;padding:8px 14px;max-width:70%}
+.namecard b{font:24px "Jua",sans-serif;display:block}
+.namecard span{font-size:14px;color:#ffd96b;font-weight:700}
+.stats{position:absolute;left:12px;bottom:12px;right:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stats div{background:rgba(255,255,255,.92);border:2.5px solid var(--line);border-radius:12px;padding:4px 8px;color:var(--ink);font-weight:900;font-size:14px}
+.stats div span{display:block;height:6px;border-radius:3px;background:#e3e7f5;margin-top:2px;overflow:hidden}
+.stats div span i{display:block;height:100%}
+.float{position:absolute;left:50%;top:40%;transform:translate(-50%,0);font:30px "Jua",sans-serif;color:#fff;-webkit-text-stroke:2px #1d1a2f;pointer-events:none;animation:up 1.3s ease-out forwards;white-space:nowrap}
+@keyframes up{to{transform:translate(-50%,-90px);opacity:0}}
+.hint{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.85);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+@media(max-width:600px){.hint{display:none}}
+.nowebgl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ink);padding:20px}
+
+/* record panel */
+.rec h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
 .seg{display:flex;gap:6px}
-.seg button{font:700 14px "Noto Sans KR",sans-serif;min-height:36px;padding:4px 12px;background:#e8ecfa;color:#1a2a7a;font-size:14px}
-.seg button.on{background:var(--blue2);color:#fff}
-.rts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0 14px}
-.rt{display:flex;align-items:center;gap:8px;text-align:left;background:#eef2ff;color:#141a33;font-weight:500;font-size:15px}
-.rt.on{background:var(--blue2);color:#fff}
-.rt .bx{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid currentColor;display:grid;place-items:center;font-size:13px}
-.rt small{margin-left:auto;font-size:13px;opacity:.8}
-.sl{display:grid;gap:6px}
-.sr{display:grid;grid-template-columns:minmax(0,1fr) 44px 48px 44px;align-items:center;gap:6px}
-.sr b{font-weight:500}.sr b small{color:#6a7299;font-size:13px}
-.sr button{padding:0;background:#e8ecfa;color:#1a2a7a;font-size:20px}
-.sr output{text-align:center;font:22px "Black Han Sans",sans-serif}
-.gain{margin-top:12px;background:var(--sun);border-radius:12px;padding:8px 12px;font-weight:700}
-.join{background:#fff;color:#141a33;border-radius:20px;padding:18px;display:grid;gap:12px}
-.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.cls button{display:grid;gap:2px;text-align:left;background:#eef2ff;color:#141a33;font-weight:500;padding:10px}
-.cls button.on{outline:3px solid var(--coral)}
-.cls button b{font-weight:700}
-.sw{display:flex;gap:8px;flex-wrap:wrap}
-.sw button{width:44px;padding:0;border-radius:50%}
-.sw button.on{outline:3px solid #141a33;outline-offset:2px}
+.seg button{min-height:38px;padding:2px 12px;font-size:14px;box-shadow:0 3px 0 var(--line)}
+.seg button.on{background:var(--blue);color:#fff}
+.rts{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin:6px 0 14px}
+.rt{display:flex;align-items:center;gap:8px;text-align:left;font-weight:700;font-size:15px;padding:6px 10px;background:var(--soft);color:var(--txt)}
+.rt.on{background:var(--grass);color:#10301a}
+.rt .bx{flex:none;width:22px;height:22px;border-radius:7px;border:2.5px solid currentColor;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.5)}
+.rt small{margin-left:auto;font-size:13px}
+.sl{display:grid;gap:8px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) 46px 52px 46px;align-items:center;gap:6px}
+.sr b small{color:var(--sub);font-size:13px;font-weight:500}
+.sr button{padding:0;font-size:22px;background:var(--soft);color:var(--txt)}
+.sr output{text-align:center;font:26px "Jua",sans-serif}
+.gain{margin-top:14px;background:var(--gold);color:var(--ink);border:2.5px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:900;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 
-/* sections */
-.tabs{display:flex;gap:8px;padding:10px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
-.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:15px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px;margin-top:14px}
-.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.rank li{display:grid;grid-template-columns:30px 44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
-.rank li.mine{border-color:var(--coral);border-width:2px}
-.rank .n{font:22px "Black Han Sans",sans-serif;color:var(--sub);text-align:center}
-.rank li:first-child .n{color:var(--coral)}
-.rank svg{width:44px;height:50px}
-.rank .p{font:20px "Black Han Sans",sans-serif;white-space:nowrap}
+/* join */
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.chars button{padding:2px;height:92px;background:var(--soft);box-shadow:0 3px 0 var(--line)}
+.chars button.on{background:var(--gold)}
+.chars img{width:100%;height:100%;object-fit:contain;display:block}
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.cls button{display:grid;gap:2px;text-align:left;font-weight:500;padding:8px 10px;background:var(--soft);color:var(--txt)}
+.cls button.on{background:var(--gold);color:var(--ink)}
+.cls b{font-weight:900}
+
+/* ranking */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin:14px 0 18px}
+.pod{text-align:center}
+.pod img{width:100%;max-width:170px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto -8px}
+.pod .blk{border:3px solid var(--line);border-radius:16px 16px 0 0;padding:8px 4px;color:var(--ink);display:grid;align-content:start}
+.pod b{display:block;font:20px "Jua",sans-serif}
+.pod .rk{font:34px "Jua",sans-serif}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rank li{display:grid;grid-template-columns:30px 52px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:4px 12px}
+.rank li.mine{background:#fff3c4;color:var(--ink)}
+.rank li.mine small{color:#4f5872}
+.rank .n{font:22px "Jua",sans-serif;text-align:center}
+.rank img{width:52px;height:52px;object-fit:contain}
+.rank .p{font:22px "Jua",sans-serif}
 .rank small{display:block;color:var(--sub);font-size:13px}
 .sq{display:grid;gap:10px}
-.sqr{display:grid;grid-template-columns:90px minmax(0,1fr) 70px;gap:10px;align-items:center}
-.sqr i{display:block;height:24px;border-radius:6px}
-.sqr b{font-weight:700}
-.vs{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.sqr{display:grid;grid-template-columns:96px minmax(0,1fr) 64px;gap:10px;align-items:center;font-weight:700}
+.sqr i{display:block;height:26px;border-radius:8px;border:2.5px solid var(--line)}
+.vs{display:grid;gap:10px}
 .vsr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center}
-.vsr svg{width:70px;height:80px}
-.vsr .p{font:26px "Black Han Sans",sans-serif}
-.vsr .x{font:22px "Black Han Sans",sans-serif;color:var(--coral)}
-.q{display:grid;gap:8px}
-.qi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.qi .bar{height:10px;border-radius:5px;background:var(--panel);margin-top:6px;overflow:hidden}
-.qi .bar i{display:block;height:100%;background:var(--blue2)}
-.qi.ok .bar i{background:var(--coral)}
-.qi div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vsr img{width:100%;max-width:130px;aspect-ratio:1;object-fit:contain}
+.vsr .p{font:28px "Jua",sans-serif}
+.vsr .x{font:30px "Jua",sans-serif;color:var(--coral)}
 
-.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
-.tier{border-radius:16px;padding:14px;background:var(--card);border:2px solid var(--line);display:grid;gap:4px}
-.tier.got{background:var(--blue);color:#fff;border-color:var(--blue)}
-.tier.next{border-color:var(--coral)}
-.tier b{font:22px "Black Han Sans",sans-serif}
-.tier small{font-size:13px;opacity:.85}
-.prog{height:16px;border-radius:8px;background:var(--panel);overflow:hidden;margin-top:14px}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--coral))}
-.feed{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.feed li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
-.feed b{font-weight:700}
+/* quests, rewards */
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.qi .bar{height:14px;border-radius:7px;background:var(--soft);border:2px solid var(--line);margin-top:8px;overflow:hidden}
+.qi .bar i{display:block;height:100%;background:var(--blue)}
+.qi.ok{background:#dff7e3;color:var(--ink)}
+.qi.ok .bar i{background:var(--grass)}
+.qi b{font:20px "Jua",sans-serif;display:block}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.tier{display:grid;gap:4px}
+.tier.got{background:var(--gold);color:var(--ink)}
+.tier.next{background:#ffe1da;color:var(--ink)}
+.tier b{font:24px "Jua",sans-serif}
+.prog{height:22px;border-radius:11px;background:var(--card);border:3px solid var(--line);overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--grass),var(--gold))}
+
+/* shop */
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.item{display:grid;gap:6px;text-align:center;padding:10px}
+.item img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:14px}
+.item b{font:19px "Jua",sans-serif}
+.item.eq{background:#dff7e3;color:var(--ink)}
+.price{display:flex;justify-content:center;gap:4px;align-items:center;font-weight:900}
+.price svg{width:18px;height:18px}
+
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.feed li{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:8px 12px;font-size:15px}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:10px}
-.rules div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .rules ul{margin:6px 0 0;padding-left:18px;font-size:15px}
-details.ed{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-details.ed summary{cursor:pointer;font-weight:700;min-height:30px}
+details.ed summary{cursor:pointer;font-weight:900;min-height:30px}
 .edg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:10px 0}
-.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px;color:var(--sub)}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#141a33;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:5;max-width:90vw}
+.empty{border:2.5px dashed var(--sub);border-radius:14px;padding:16px;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-weight:900;display:none;z-index:9;max-width:90vw;border:3px solid var(--gold)}
+.credit{font-size:13px;color:var(--sub)}
+@media(prefers-reduced-motion:reduce){.float{animation:none;opacity:0}button{transition:none}}
 </style>
 </head>
 <body>
 
-<header class="band hero">
- <div class="wrap">
-  <div class="head">
-   <div><h1>영업 길드</h1><p class="sub" style="margin:4px 0 0">루틴과 영업 목표를 채울 때마다 내 캐릭터가 자랍니다.</p></div>
-   <div class="status" id="status">불러오는 중…</div>
-  </div>
-  <div class="grid2" id="top"></div>
- </div>
+<header class="hud" id="hud">
+ <span class="lv" id="hLv">Lv.1</span><span class="nick" id="hNick">영업 길드</span>
+ <div class="xp"><span><i id="hXp" style="width:0"></i></span><small id="hXpT">불러오는 중…</small></div>
+ <span class="pill" title="골드"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc93c" stroke="#1d1a2f" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c98d00" stroke-width="2"/></svg><span id="hGold">0</span></span>
+ <span class="pill" title="시즌 점수"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ff5a3c" stroke="#1d1a2f" stroke-width="1.6"/></svg><span id="hPts">0</span></span>
+ <nav aria-label="섹션"><a href="#play">내 섬</a><a href="#ranking">랭킹</a><a href="#quest">퀘스트</a><a href="#shop">상점</a><a href="#reward">리워드</a><a href="#feed">팀 소식</a><a href="#rules">규칙</a></nav>
 </header>
 
-<nav class="tabs" aria-label="섹션">
- <a href="#ranking">랭킹</a><a href="#quest">주간 퀘스트</a><a href="#reward">시즌 리워드</a><a href="#feed">팀 소식</a><a href="#rules">규칙</a>
-</nav>
+<section class="stagewrap band" id="play">
+ <div class="clouds" aria-hidden="true"><i style="width:90px;left:6%;top:18%"></i><i style="width:120px;left:62%;top:10%"></i><i style="width:70px;left:38%;top:70%"></i></div>
+ <div class="wrap grid">
+  <div class="stage panel" id="stage" style="padding:0;background:transparent;border-color:transparent;box-shadow:none">
+   <div class="namecard" id="nameCard"><b>영업 길드</b><span>캐릭터를 불러오는 중…</span></div>
+   <span class="hint">좌우로 드래그해서 돌려보기</span>
+   <div class="stats" id="statBar"></div>
+  </div>
+  <div class="panel" id="side"><p>길드 명부를 불러오는 중입니다…</p></div>
+ </div>
+</section>
 
 <section class="band" id="ranking">
  <div class="wrap">
   <h2 id="rkTitle">시즌 랭킹</h2>
   <p class="sub" id="rkSub"></p>
+  <div class="podium" id="podium"></div>
   <div class="cols">
-   <div><h3>개인 · 시즌 점수</h3><ol class="rank" id="rkInd"></ol></div>
-   <div><h3>파티 대항전 · 이번 주 1인 평균</h3><div class="sq" id="rkSq"></div>
-    <h3 style="margin-top:22px">라이벌 1:1 · 이번 주</h3><div id="rival"></div></div>
+   <div><h3>전체 순위 · 시즌 점수</h3><ol class="rank" id="rkInd"></ol></div>
+   <div><h3>파티 대항전 · 이번 주 1인 평균</h3><div class="sq panel" id="rkSq"></div>
+    <h3 style="margin-top:22px">라이벌 1:1 · 이번 주</h3><div class="vs panel" id="rival"></div></div>
   </div>
  </div>
 </section>
 
-<section class="band" id="quest" style="background:var(--panel)">
+<section class="band" id="quest" style="background:var(--soft)">
  <div class="wrap">
   <h2>이번 주 퀘스트</h2>
-  <p class="sub">월요일~일요일 기록으로 자동 판정, 달성하면 보너스 경험치가 들어갑니다.</p>
+  <p class="sub">월~일 기록으로 자동 판정. 달성하면 경험치와 골드 50을 받습니다.</p>
   <div class="q" id="quests"></div>
  </div>
 </section>
 
-<section class="band" id="reward">
+<section class="band" id="shop">
+ <div class="wrap">
+  <h2>길드 상점</h2>
+  <p class="sub" id="shopSub">골드는 계약·소개·퀘스트·레벨업으로 모읍니다. 상점 물건은 꾸미기 전용이라 순위에는 영향이 없습니다.</p>
+  <h3 style="margin-top:14px">펫 · 하나를 데리고 다닙니다</h3>
+  <div class="shop" id="shopPets"></div>
+  <h3 style="margin-top:22px">섬 꾸미기 · 산 것은 모두 섬에 놓입니다</h3>
+  <div class="shop" id="shopDecor"></div>
+ </div>
+</section>
+
+<section class="band" id="reward" style="background:var(--soft)">
  <div class="wrap">
   <h2 id="rwTitle">시즌 리워드</h2>
   <p class="sub" id="rwSub"></p>
   <div class="prog"><i id="rwBar" style="width:0"></i></div>
   <div class="road" id="road"></div>
-  <p class="small sub" style="margin-top:10px">보상 내용은 리더가 아래 설정에서 바꿀 수 있습니다. 처음 값은 예시입니다.</p>
+  <p class="small sub" style="margin-top:12px">보상 내용은 리더가 규칙 아래 설정에서 바꿀 수 있습니다. 처음 값은 예시입니다.</p>
  </div>
 </section>
 
-<section class="band" id="feed" style="background:var(--panel)">
+<section class="band" id="feed">
  <div class="wrap">
   <h2>팀 소식 · 최근 3일</h2>
   <ul class="feed" id="feedList"></ul>
  </div>
 </section>
 
-<section class="band" id="rules">
+<section class="band" id="rules" style="background:var(--soft)">
  <div class="wrap">
-  <h2>경험치 규칙</h2>
+  <h2>경험치 · 골드 규칙</h2>
   <div class="rules" id="ruleBox"></div>
   <p class="small sub" style="margin-top:12px">기록은 오늘과 어제만 고칠 수 있습니다. 모든 기록은 팀원 모두에게 보이니 정직하게 체크해 주세요. 고객 이름·연락처는 적지 않고 건수만 기록합니다.</p>
-  <details class="ed" id="edBox" hidden>
+  <details class="ed panel" id="edBox" hidden style="margin-top:16px">
    <summary>리더 설정: 시즌 · 파티 · 퀘스트 · 리워드 · 루틴</summary>
    <div class="edg">
     <label>시즌 이름<input id="eName"></label>
@@ -198,11 +251,17 @@ details.ed summary{cursor:pointer;font-weight:700;min-height:30px}
    <p class="small sub">퀘스트 항목: call(콜) · meet(상담) · anal(보장분석) · deal(계약) · ref(소개) · care(유지관리) · routineDays(루틴 3개 이상 한 날 수). 능력치: 체력 · 지력 · 매력 · 끈기</p>
    <button class="main" id="eSave">설정 저장</button>
   </details>
+  <p class="credit" style="margin-top:18px">3D 캐릭터·펫·소품: Kenney Mini Characters 등 Kenney(kenney.nl), Quaternius(quaternius.com)의 CC0 1.0 퍼블릭 도메인 에셋.</p>
  </div>
 </section>
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_decoder.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -211,52 +270,58 @@ const pad=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
-const monday=s=>{const d=pd(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ds(d)};
+const monday=s=>{const d=pd(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ds(d)};
 const TODAY=ds(new Date());
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COIN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc93c" stroke="#1d1a2f" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c98d00" stroke-width="2"/></svg>';
 
-/* ---------- rules ---------- */
+/* ---------- economy (balanced by simulation: see 규칙) ---------- */
 const STATS=['체력','지력','매력','끈기'];
-const SCOL={체력:'#ff5a3c',지력:'#4fc1ff',매력:'#ff8ad8',끈기:'#ffd23f'};
+const SCOL={체력:'#ff5a3c',지력:'#3aa6ff',매력:'#ff6fc8',끈기:'#f0b400'};
 const SALES=[
- {id:'call',name:'콜 · 문자',stat:'끈기',xp:2,cap:60},
- {id:'meet',name:'상담',stat:'매력',xp:20,cap:10},
- {id:'anal',name:'보장분석',stat:'지력',xp:15,cap:10},
- {id:'deal',name:'계약',stat:'매력',xp:60,cap:10},
- {id:'ref',name:'소개 확보',stat:'매력',xp:40,cap:10},
- {id:'care',name:'유지관리 (만기·청구 안내)',stat:'끈기',xp:8,cap:20},
+ {id:'call',name:'콜 · 문자',stat:'끈기',xp:1,cap:60,note:'30건까지 1, 이후 0.5'},
+ {id:'meet',name:'상담',stat:'매력',xp:20,cap:6},
+ {id:'anal',name:'보장분석',stat:'지력',xp:15,cap:6},
+ {id:'deal',name:'계약',stat:'매력',xp:120,cap:3,gold:100},
+ {id:'ref',name:'소개 확보',stat:'매력',xp:40,cap:3,gold:50},
+ {id:'care',name:'유지관리 (만기·청구 안내)',stat:'끈기',xp:5,cap:10},
 ];
+const salesXP=(s,n)=>s.id==='call'?Math.min(n,30)+Math.floor(Math.max(0,Math.min(n,60)-30)/2):Math.min(n,s.cap)*s.xp;
 const CLASSES=[
- {id:'pioneer',name:'개척자',desc:'콜·문자 경험치 +30%',bonus:['call'],item:'phone'},
- {id:'counsel',name:'상담가',desc:'상담 경험치 +30%',bonus:['meet'],item:'bubble'},
- {id:'analyst',name:'분석가',desc:'보장분석 경험치 +30%',bonus:['anal'],item:'board'},
- {id:'keeper',name:'관리자',desc:'소개·유지관리 +30%',bonus:['ref','care'],item:'heart'},
+ {id:'pioneer',name:'개척자',desc:'콜·문자 +30%',bonus:['call']},
+ {id:'counsel',name:'상담가',desc:'상담 +30%',bonus:['meet']},
+ {id:'analyst',name:'분석가',desc:'보장분석 +30%',bonus:['anal']},
+ {id:'keeper',name:'관리자',desc:'소개·유지관리 +30%',bonus:['ref','care']},
 ];
-const COLORS=['#2f5cf0','#ff5a3c','#1f9e6e','#8a4fff','#ff9f1c','#e83f8b','#14213d','#00a6c7'];
+const CHARS=['mini_male_a','mini_male_b','mini_male_c','mini_male_d','mini_male_e','mini_male_f','mini_female_a','mini_female_b','mini_female_c','mini_female_d','mini_female_e','mini_female_f'];
+const PETS=[
+ {id:'pug',name:'퍼그',price:300},{id:'cat',name:'고양이',price:300},{id:'blob_bird',name:'동글새',price:500},
+ {id:'frog',name:'개구리',price:500},{id:'shiba',name:'시바견',price:1200},{id:'dragon_whelp',name:'아기 드래곤',price:2500}];
+const DECOR=[
+ {id:'flower_red',name:'꽃밭',price:150,pos:[-1.3,0,1.4]},{id:'mushroom_red',name:'버섯',price:150,pos:[1.5,0,1.1]},
+ {id:'fence',name:'울타리',price:200,pos:[.2,0,-2]},{id:'campfire',name:'모닥불',price:400,pos:[-1.2,0,.3]},
+ {id:'tent',name:'텐트',price:800,pos:[-1,0,-1.4]},{id:'chest',name:'보물상자',price:1500,pos:[1.1,0,-1.5]},{id:'crystal',name:'수정',price:2000,pos:[1.9,0,.3]}];
+const LVK=180;const lvOf=x=>Math.floor(Math.sqrt(x/LVK))+1;
 const ym=TODAY.slice(0,7);const lastDay=ds(new Date(+ym.slice(0,4),+ym.slice(5,7),0));
 const DEF={
  season:{name:`${+ym.slice(5,7)}월 시즌`,start:ym+'-01',end:lastDay},
- squads:['불꽃','파도','번개'],
- squadReward:'우승 파티 전원 커피 쿠폰',
- routines:[
-  {name:'6시 기상',stat:'끈기',xp:10},{name:'운동 30분',stat:'체력',xp:15},{name:'독서·보험 공부 20분',stat:'지력',xp:15},
+ squads:['불꽃','파도','번개'],squadReward:'우승 파티 전원 커피 쿠폰',
+ routines:[{name:'6시 기상',stat:'끈기',xp:10},{name:'운동 30분',stat:'체력',xp:15},{name:'독서·보험 공부 20분',stat:'지력',xp:15},
   {name:'하루 일정 계획',stat:'끈기',xp:10},{name:'기존 고객 안부 3명',stat:'매력',xp:15},{name:'물 2L · 금주',stat:'체력',xp:10}],
- quests:[
-  {name:'상담 5건',metric:'meet',target:5,xp:100},{name:'루틴 개근 5일',metric:'routineDays',target:5,xp:80},
-  {name:'계약 2건',metric:'deal',target:2,xp:150},{name:'콜·문자 100건',metric:'call',target:100,xp:80}],
- tiers:[
-  {name:'브론즈',pts:1000,reward:'커피 쿠폰'},{name:'실버',pts:2500,reward:'점심 식사권'},
-  {name:'골드',pts:4500,reward:'문화상품권 5만원'},{name:'레전드',pts:7000,reward:'시즌 MVP 트로피 + 반차'}],
+ quests:[{name:'상담 5건',metric:'meet',target:5,xp:100},{name:'루틴 개근 5일',metric:'routineDays',target:5,xp:60},
+  {name:'계약 2건',metric:'deal',target:2,xp:200},{name:'콜·문자 100건',metric:'call',target:100,xp:40}],
+ tiers:[{name:'브론즈',pts:2500,reward:'커피 쿠폰'},{name:'실버',pts:5000,reward:'점심 식사권'},
+  {name:'골드',pts:8000,reward:'문화상품권 5만원'},{name:'레전드',pts:11000,reward:'시즌 MVP 트로피 + 반차'}],
 };
 let CFG=structuredClone(DEF);
 
 function dayXP(day,cls,prevOk){
- const by={체력:0,지력:0,매력:0,끈기:0};let t=0;
+ const by={체력:0,지력:0,매력:0,끈기:0};let t=0,g=0;
  const c=CLASSES.find(x=>x.id===cls);
- (day.r||[]).forEach(i=>{const r=CFG.routines[i];if(r){by[r.stat]=(by[r.stat]||0)+r.xp;t+=r.xp}});
- SALES.forEach(s=>{const n=Math.min(s.cap,(day.s||{})[s.id]||0);let x=n*s.xp;if(c&&c.bonus.includes(s.id))x=Math.round(x*1.3);by[s.stat]+=x;t+=x});
- const ok=(day.r||[]).length>=3;
- if(ok&&prevOk){by.끈기+=20;t+=20}
- return {t,by,ok};
+ (day.r||[]).forEach(i=>{const r=CFG.routines[i];if(r){by[r.stat]+=r.xp;t+=r.xp}});
+ SALES.forEach(s=>{const n=(day.s||{})[s.id]||0;let x=salesXP(s,n);if(c&&c.bonus.includes(s.id))x=Math.round(x*1.3);by[s.stat]+=x;t+=x;if(s.gold)g+=Math.min(n,s.cap)*s.gold});
+ const ok=(day.r||[]).length>=3;if(ok&&prevOk){by.끈기+=20;t+=20}
+ return {t,by,ok,g};
 }
 function weekSum(p,wk){
  const o={call:0,meet:0,anal:0,deal:0,ref:0,care:0,routineDays:0};
@@ -264,162 +329,258 @@ function weekSum(p,wk){
   SALES.forEach(s=>o[s.id]+=Math.min(s.cap,(d.s||{})[s.id]||0));if((d.r||[]).length>=3)o.routineDays++}
  return o;
 }
+const okDay=(p,d)=>{const x=(p.days||{})[d];return !!x&&(x.r||[]).length>=3};
 function calc(p){
  const keys=Object.keys(p.days||{}).sort();
- const by={체력:0,지력:0,매력:0,끈기:0};let total=0,season=0,week=0;const wk=monday(TODAY);
- const S=CFG.season;
- keys.forEach(k=>{
-  const prev=(p.days||{})[addD(k,-1)];
-  const r=dayXP(p.days[k],p.cls,prev&&(prev.r||[]).length>=3);
-  total+=r.t;STATS.forEach(s=>by[s]+=r.by[s]);
-  if(k>=S.start&&k<=S.end)season+=r.t;
-  if(k>=wk)week+=r.t;
- });
- const weeks=[...new Set(keys.map(monday))];
- weeks.forEach(w=>{const sum=weekSum(p,w);CFG.quests.forEach(q=>{if((sum[q.metric]||0)>=q.target){total+=q.xp;
-  if(w>=S.start&&w<=S.end)season+=q.xp;if(w===wk)week+=q.xp}})});
- const okD=d=>{const x=(p.days||{})[d];return !!x&&(x.r||[]).length>=3};
- let streak=0,sd=okD(TODAY)?TODAY:addD(TODAY,-1);while(okD(sd)&&streak<400){streak++;sd=addD(sd,-1)}
- const lvl=Math.floor(Math.sqrt(total/40))+1;
- const cur=40*(lvl-1)**2,nxt=40*lvl**2;
- return {total,season,week,by,lvl,cur,nxt,streak};
+ const by={체력:0,지력:0,매력:0,끈기:0};let total=0,season=0,week=0,gold=0;const wk=monday(TODAY),S=CFG.season;
+ keys.forEach(k=>{const r=dayXP(p.days[k],p.cls,okDay(p,addD(k,-1)));
+  total+=r.t;gold+=r.g;STATS.forEach(s=>by[s]+=r.by[s]);if(k>=S.start&&k<=S.end)season+=r.t;if(k>=wk)week+=r.t});
+ [...new Set(keys.map(monday))].forEach(w=>{const sum=weekSum(p,w);CFG.quests.forEach(q=>{if((sum[q.metric]||0)>=q.target){
+  total+=q.xp;gold+=50;if(w>=S.start&&w<=S.end)season+=q.xp;if(w===wk)week+=q.xp}})});
+ let streak=0,sd=okDay(p,TODAY)?TODAY:addD(TODAY,-1);while(okDay(p,sd)&&streak<400){streak++;sd=addD(sd,-1)}
+ const lvl=lvOf(total);gold+=(lvl-1)*100;
+ const spent=(p.owned||[]).reduce((a,id)=>a+((PETS.find(x=>x.id===id)||DECOR.find(x=>x.id===id)||{}).price||0),0);
+ return {total,season,week,by,lvl,cur:LVK*(lvl-1)**2,nxt:LVK*lvl**2,streak,gold:gold-spent};
 }
-function title(l){return l>=20?'레전드':l>=15?'마스터':l>=10?'베테랑':l>=5?'정식 설계사':'수습 설계사'}
+const title=l=>l>=20?'레전드':l>=15?'마스터':l>=10?'베테랑':l>=5?'정식 설계사':'수습 설계사';
+const pedCol=l=>l>=20?0xff8ad8:l>=15?0xffc93c:l>=10?0xd9e2ef:l>=5?0xd08a4a:0x9aa3b5;
 
-/* ---------- character sprite ---------- */
-function sprite(p,lvl){
- const c=/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:'#2f5cf0';
- const item=(CLASSES.find(x=>x.id===p.cls)||CLASSES[0]).item;
- const cape=lvl>=15?`<path d="M30 58 L22 112 Q50 120 78 112 L70 58Z" fill="#c8102e"/><path d="M30 58 L22 112 Q30 114 36 115Z" fill="#8c0b20"/>`:'';
- const crown=lvl>=20?`<path d="M36 18 L40 6 L46 14 L50 4 L54 14 L60 6 L64 18Z" fill="#ffd23f" stroke="#c99a00" stroke-width="1.5"/>`:'';
- const tie=lvl>=5?`<path d="M48 60 L52 60 L54 76 L50 82 L46 76Z" fill="${lvl>=10?'#ffd23f':'#ff5a3c'}"/>`:'';
- const bag=lvl>=10?`<rect x="74" y="88" width="20" height="16" rx="3" fill="#6b3e1f"/><rect x="74" y="88" width="20" height="5" fill="#8a5530"/><path d="M80 88v-4h8v4" stroke="#4a2a14" stroke-width="2" fill="none"/>`:'';
- const items={
-  phone:`<rect x="10" y="74" width="12" height="20" rx="2" fill="#141a33"/><rect x="12" y="77" width="8" height="12" fill="#4fc1ff"/>`,
-  bubble:`<path d="M4 34 h26 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-16 l-6 6 v-6 h-4 a4 4 0 0 1 -4 -4 v-12 a4 4 0 0 1 4 -4z" fill="#fff" stroke="#141a33" stroke-width="1.5"/><circle cx="12" cy="44" r="2" fill="#141a33"/><circle cx="18" cy="44" r="2" fill="#141a33"/><circle cx="24" cy="44" r="2" fill="#141a33"/>`,
-  board:`<rect x="6" y="70" width="18" height="24" rx="2" fill="#c98b4a"/><rect x="9" y="74" width="12" height="17" fill="#fff"/><path d="M11 79h8M11 83h8M11 87h5" stroke="#2f5cf0" stroke-width="1.5"/>`,
-  heart:`<path d="M15 92 C2 82 6 70 15 76 C24 70 28 82 15 92Z" fill="#ff5a3c"/>`,
- };
- return `<svg viewBox="0 0 100 122" aria-hidden="true">
- <ellipse cx="50" cy="116" rx="30" ry="5" fill="#000" opacity=".22"/>
- ${cape}
- <rect x="38" y="96" width="9" height="18" rx="3" fill="#232a4a"/><rect x="53" y="96" width="9" height="18" rx="3" fill="#232a4a"/>
- <rect x="35" y="110" width="13" height="6" rx="3" fill="#141a33"/><rect x="52" y="110" width="13" height="6" rx="3" fill="#141a33"/>
- <path d="M30 62 Q30 56 38 56 H62 Q70 56 70 62 V100 H30Z" fill="${c}"/>
- <path d="M58 56 H62 Q70 56 70 62 V100 H58Z" fill="#000" opacity=".18"/>
- <path d="M42 56 L50 66 L58 56Z" fill="#fff"/>${tie}
- <rect x="22" y="60" width="9" height="30" rx="4.5" fill="${c}"/><rect x="69" y="60" width="9" height="30" rx="4.5" fill="${c}"/>
- <path d="M69 60 h9 v26 h-9z" fill="#000" opacity=".18"/>
- <circle cx="26.5" cy="92" r="5" fill="#f3c9a4"/><circle cx="73.5" cy="92" r="5" fill="#f3c9a4"/>
- <rect x="45" y="48" width="10" height="9" fill="#e0b48c"/>
- <circle cx="50" cy="36" r="17" fill="#f3c9a4"/><path d="M62 30 a17 17 0 0 1 -8 22 a17 17 0 0 0 8 -22z" fill="#d9a77f"/>
- <path d="M33 34 C33 20 42 16 50 16 C60 16 68 22 67 34 C62 28 56 26 50 26 C44 26 38 28 33 34Z" fill="#2b1d14"/>
- <circle cx="44" cy="38" r="2.2" fill="#141a33"/><circle cx="56" cy="38" r="2.2" fill="#141a33"/>
- <circle cx="40" cy="43" r="2.6" fill="#ff8a8a" opacity=".5"/><circle cx="60" cy="43" r="2.6" fill="#ff8a8a" opacity=".5"/>
- <path d="M45 45 Q50 49 55 45" stroke="#141a33" stroke-width="1.8" fill="none" stroke-linecap="round"/>
- ${crown}${items[item]||''}${bag}
- </svg>`;
+/* ---------- 3D ---------- */
+const LC=h=>new THREE.Color(h).convertSRGBToLinear();
+const G={ok:false,cache:{},port:{},queue:Promise.resolve()};
+function initGL(){
+ if(!window.THREE||!THREE.GLTFLoader)return;
+ try{
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.outputEncoding=THREE.sRGBEncoding;
+  G.r=r;G.ok=true;
+ }catch(_){return}
+ G.loader=new THREE.GLTFLoader();if(window.MeshoptDecoder)G.loader.setMeshoptDecoder(MeshoptDecoder);
+ const st=$('stage');st.prepend(G.r.domElement);
+ G.scene=new THREE.Scene();
+ G.cam=new THREE.PerspectiveCamera(38,1,.1,100);G.cam.position.set(0,2.5,5.4);
+ G.ctl=new THREE.OrbitControls(G.cam,G.r.domElement);G.ctl.target.set(0,.9,0);G.ctl.enablePan=false;G.ctl.enableZoom=false;
+ G.ctl.minPolarAngle=.8;G.ctl.maxPolarAngle=1.3;G.ctl.minAzimuthAngle=-1;G.ctl.maxAzimuthAngle=1;G.ctl.autoRotate=false;G.ctl.enableDamping=true;
+ G.scene.add(new THREE.HemisphereLight(0xffffff,0x8a96b0,.9));
+ const sun=new THREE.DirectionalLight(0xffffff,1.1);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+ Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4});sun.shadow.bias=-.0015;sun.shadow.normalBias=.03;G.scene.add(sun);
+ G.scene.add(island());
+ G.world=new THREE.Group();G.scene.add(G.world);
+ G.clock=new THREE.Clock();G.mixers=[];
+ const ro=new ResizeObserver(()=>{const w=st.clientWidth,h=st.clientHeight;G.r.setSize(w,h,false);G.cam.aspect=w/h;G.cam.updateProjectionMatrix()});ro.observe(st);
+ G.vis=true;const io=new IntersectionObserver(e=>{G.vis=e[0].isIntersecting});io.observe(st);
+ G.r.domElement.addEventListener('pointerdown',()=>{G.ctl.autoRotate=false});
+ const loop=()=>{requestAnimationFrame(loop);if(!G.vis)return;const dt=G.clock.getDelta();G.mixers.forEach(m=>m.update(dt));
+  if(G.pet&&G.pet.userData.fly){G.pet.position.y=1.3+Math.sin(performance.now()/500)*.12}
+  if(G.gem){G.gem.rotation.y+=dt;G.gem.position.y=G.gem.userData.y+Math.sin(performance.now()/600)*.06}
+  G.ctl.update();G.r.render(G.scene,G.cam)};loop();
+ // portrait renderer
+ try{G.pr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});G.pr.setSize(256,256);G.pr.outputEncoding=THREE.sRGBEncoding;
+  G.ps=new THREE.Scene();G.ps.add(new THREE.HemisphereLight(0xffffff,0x6a7a9a,1.1));const d=new THREE.DirectionalLight(0xffffff,1.1);d.position.set(3,5,6);G.ps.add(d);
+  G.pc=new THREE.PerspectiveCamera(30,1,.1,50);G.pc.position.set(0,1.3,4.6);G.pc.lookAt(0,.75,0)}catch(_){G.pr=null}
 }
+function island(){
+ const g=new THREE.Group();
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,.35,9),new THREE.MeshStandardMaterial({color:LC(0x5cc46a),flatShading:true,roughness:1}));
+ top.position.y=-.17;top.receiveShadow=true;g.add(top);
+ const dirt=new THREE.Mesh(new THREE.CylinderGeometry(2.45,1,1.5,9),new THREE.MeshStandardMaterial({color:LC(0xb07a45),flatShading:true,roughness:1}));
+ dirt.position.y=-1.15;g.add(dirt);
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(1.2,1.1,9),new THREE.MeshStandardMaterial({color:LC(0x8a5a32),flatShading:true}));tip.rotation.x=Math.PI;tip.position.y=-2.5;g.add(tip);
+ [['tree_oak',[-1.6,0,-1.5],1.35],['tree_pine',[1.5,0,-1.7],1.6],['bush',[-.4,0,-2.05],.45],['rock_small',[.9,0,1.9],.25],['stump',[-1.9,0,.9],.3]].forEach(([n,p,h])=>
+  load(n).then(o=>{const m=fit(THREE.SkeletonUtils.clone(o.scene),h);m.traverse(c=>{if(c.isMesh)c.receiveShadow=false});m.position.set(...p);g.add(m)}).catch(()=>{}));
+ return g;
+}
+const BLOB={"blob_bird": "59aaa44a86c3578e9e63be05b85018ec", "bush": "846c04eecee0fb5f8278a35b10ce148d", "campfire": "16eaaddc75af20e4a6b05e033d6c4e3f", "cat": "063ad874f6f65b401cb3c1c9a2ba94c6", "chest": "969f8adb5bae870201c7d9e64b10700c", "crystal": "b682cb6dd7c2c50943d3ed55a71bc37f", "dragon_whelp": "357889e941467d3c6667512bdfda36f5", "fence": "ff0a1eaa7f7085d6489bd7ba78402702", "flower_red": "c9cc346049efb831b95a9337f13ac814", "frog": "a806bb518e77c636d2ac66c52c7b8198", "gem_pink": "cf71ddcd54bdc4b793077495b778f5fd", "mini_female_a": "b77d0cea6c98a654e1119ef180157d12", "mini_female_b": "4918f67a4054fcf9938db302b7e0c766", "mini_female_c": "86f44e2f2ba828b72b9bb0d85d9f810d", "mini_female_d": "90920193803e6cc4687775d23fa59966", "mini_female_e": "8229567a4fb0de8ba0aaaa2308a72ab8", "mini_female_f": "0078a099f629e826c8bc3163cb158f3f", "mini_male_a": "ef6e17d009406272f3f6ab9e31e7a75b", "mini_male_b": "bf744b5da3f4ff55ed5e0d096fc07e71", "mini_male_c": "fb6f8d005faac974b2631a44e843d6aa", "mini_male_d": "f55086091b9290789b275e4a3d4c4320", "mini_male_e": "bc8d3033b0542da2e7f10beac9f27adf", "mini_male_f": "3193b9bc5750815b67a3acd310bfcde8", "mushroom_red": "88a94aba9a7575d792253164c98aa6ec", "pug": "893d899c241331fbc2b1b84c802857d3", "rock_small": "855ed7f59e0c364fa0fd35ad2341fe2f", "shiba": "3776b299d3545cf72da060042988b426", "stump": "771e5d33454730f58e13f83ae93735e6", "tent": "7fe46855100cc1802ae907c21ee786a3", "tree_oak": "af6b129bae178c3b3568cba0cc3814ab", "tree_pine": "94ef54ab0242b49e67e3263e3db3bc27"};
+const SRC=n=>location.protocol==='http:'&&location.hostname==='localhost'?'models/'+n+'.glb':'/_blob/'+BLOB[n];
+function load(n){
+ if(!G.cache[n])G.cache[n]=new Promise((ok,no)=>G.loader.load(SRC(n),ok,undefined,no));
+ return G.cache[n];
+}
+function measure(o){
+ o.updateMatrixWorld(true);const box=new THREE.Box3(),v=new THREE.Vector3();
+ o.traverse(m=>{if(!m.isMesh)return;const a=m.geometry.attributes.position;const st=Math.max(1,Math.floor(a.count/1500));
+  for(let i=0;i<a.count;i+=st){v.fromBufferAttribute(a,i);if(m.isSkinnedMesh)m.boneTransform(i,v);v.applyMatrix4(m.matrixWorld);box.expandByPoint(v)}});
+ return box;
+}
+function fit(o,h,byMax){
+ o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true;c.frustumCulled=false}});
+ const s=measure(o).getSize(new THREE.Vector3());const k=h/Math.max(byMax?Math.max(s.x,s.y,s.z):s.y,.001);o.scale.multiplyScalar(k);
+ const b2=measure(o);o.position.y-=b2.min.y;const c2=b2.getCenter(new THREE.Vector3());o.position.x-=c2.x;o.position.z-=c2.z;
+ const w=new THREE.Group();w.add(o);return w;
+}
+function clip(gltf,words){for(const w of words){const c=gltf.animations.find(a=>a.name.toLowerCase().endsWith(w.toLowerCase()));if(c)return c}return gltf.animations.find(a=>/idle/i.test(a.name))||gltf.animations[0]}
+function charKey(p){return CHARS.includes(p.char)?p.char:CHARS[[...String(p.uid||p.nick||'a')].reduce((a,c)=>a+c.charCodeAt(0),0)%CHARS.length]}
+function pedestal(lvl){
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(.72,.82,.22,8),new THREE.MeshStandardMaterial({color:LC(pedCol(lvl)),flatShading:true,metalness:lvl>=10?.4:0,roughness:.5}));
+ m.position.y=.11;m.receiveShadow=true;m.castShadow=true;return m;
+}
+async function buildMe(p,lvl){
+ if(!G.ok)return;
+ const key=[charKey(p),lvl>=20?20:lvl>=15?15:lvl>=10?10:lvl>=5?5:1,p.pet||'',(p.owned||[]).filter(x=>DECOR.some(d=>d.id===x)).join()].join('|');
+ if(G.key===key)return;G.key=key;
+ const w=new THREE.Group();const mixers=[];
+ w.add(pedestal(lvl));
+ try{
+  const gl=await load(charKey(p));const m=fit(THREE.SkeletonUtils.clone(gl.scene),1.55);m.position.y=.22;w.add(m);
+  const mx=new THREE.AnimationMixer(m.children[0]);mixers.push(mx);
+  G.act=n=>{const c=clip(gl,[n]);if(!c)return;const a=mx.clipAction(c);mx.stopAllAction();a.reset();
+   if(n!=='idle'){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();setTimeout(()=>G.act&&G.act('idle'),Math.max(900,c.duration*1000))}else a.play()};
+  G.act('idle');
+  if(lvl>=20){const gm=await load('gem_pink');const gg=fit(THREE.SkeletonUtils.clone(gm.scene),.32);gg.userData.y=2.05;gg.position.y=2.05;w.add(gg);G.gem=gg}else G.gem=null;
+ }catch(_){}
+ G.pet=null;
+ if(p.pet){try{const gl=await load(p.pet);const fly=p.pet==='dragon_whelp'||p.pet==='blob_bird';
+  const m=fit(THREE.SkeletonUtils.clone(gl.scene),p.pet==='dragon_whelp'?.8:.55);m.position.set(1.05,fly?1.3:0,.5);m.rotation.y=-.5;m.userData.fly=fly;w.add(m);G.pet=m;
+  if(gl.animations.length){const mx=new THREE.AnimationMixer(m.children[0]);mx.clipAction(clip(gl,['Flying_Idle','Idle','|Idle'])).play();mixers.push(mx)}}catch(_){}}
+ for(const d of DECOR){if(!(p.owned||[]).includes(d.id))continue;try{const gl=await load(d.id);const m=fit(THREE.SkeletonUtils.clone(gl.scene),d.id==='tent'?1.1:d.id==='crystal'?.9:.55);m.position.set(...d.pos);m.lookAt(0,0,0);w.add(m)}catch(_){}}
+ G.world.clear();G.world.add(w);G.mixers=mixers;
+}
+function portrait(key,opt){
+ // opt: {char, pet, lvl}
+ if(G.port[key])return Promise.resolve(G.port[key]);
+ if(!G.pr)return Promise.resolve('');
+ G.queue=G.queue.then(async()=>{
+  if(G.port[key])return;
+  try{
+   const grp=new THREE.Group();
+   if(opt.lvl)grp.add(pedestal(opt.lvl));
+   const gl=await load(opt.char);const m=fit(THREE.SkeletonUtils.clone(gl.scene),1.5);m.position.y=opt.lvl?.22:0;grp.add(m);
+   const c=clip(gl,['idle']);if(c){const mx=new THREE.AnimationMixer(m.children[0]);mx.clipAction(c).play();mx.update(.3)}
+   if(opt.item){const gi=await load(opt.item);const it=fit(THREE.SkeletonUtils.clone(gi.scene),1.3,true);grp.remove(m);grp.add(it);
+    const ac=gi.animations.length&&clip(gi,['Idle','Flying_Idle']);if(ac){const mx=new THREE.AnimationMixer(it.children[0]);mx.clipAction(ac).play();mx.update(.3)}}
+   G.ps.add(grp);G.pr.render(G.ps,G.pc);G.port[key]=G.pr.domElement.toDataURL('image/png');G.ps.remove(grp);
+  }catch(_){G.port[key]=''}
+ });
+ return G.queue.then(()=>G.port[key]);
+}
+function itemShot(id){
+ if(G.port['it:'+id])return Promise.resolve(G.port['it:'+id]);
+ if(!G.pr)return Promise.resolve('');
+ G.queue=G.queue.then(async()=>{try{const gl=await load(id);const m=fit(THREE.SkeletonUtils.clone(gl.scene),1.6,true);m.rotation.y=-.5;m.position.y-=.05;
+  if(gl.animations.length){const mx=new THREE.AnimationMixer(m.children[0]);mx.clipAction(clip(gl,['Idle','Flying_Idle'])).play();mx.update(.3)}
+  G.ps.add(m);G.pr.render(G.ps,G.pc);G.port['it:'+id]=G.pr.domElement.toDataURL('image/png');G.ps.remove(m)}catch(_){G.port['it:'+id]=''}});
+ return G.queue.then(()=>G.port['it:'+id]);
+}
+function setImg(el,p){if(!p)return;const pr=p.then?p:Promise.resolve(p);pr.then(u=>{if(u)el.src=u})}
+function floatText(t){const s=$('stage'),e=document.createElement('div');e.className='float';e.textContent=t;s.appendChild(e);setTimeout(()=>e.remove(),1400)}
 
 /* ---------- state ---------- */
 let db=null,user=null,uid=null,canEdit=false,demo=false,joined=null;
-let players={};let me=null;let editDay=TODAY;let joinPick={cls:'pioneer',color:COLORS[0],squad:0};
+let players={},me=null,editDay=TODAY,joinPick={cls:'pioneer',char:CHARS[0],squad:0};
 let saveTimer=null,saving=false,dirty=false;
-
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2400)}
-function status(t){$('status').textContent=t}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
 
 /* ---------- render ---------- */
-function renderTop(){
- const top=$('top');
- if(joined===null){top.innerHTML='<div class="empty" style="color:#d6defe;border-color:rgba(255,255,255,.3)">길드 명부를 불러오는 중입니다…</div>';return}
- if(!me){renderJoin();return}
- const c=calc(me);const pct=Math.round((c.total-c.cur)/(c.nxt-c.cur)*100);
+function renderHud(){
+ if(!me){$('hLv').textContent='Lv.1';$('hNick').textContent='영업 길드';$('hXp').style.width='0';$('hXpT').textContent=joined===false?'캐릭터를 만들어 길드에 가입하세요':'불러오는 중…';$('hGold').textContent='0';$('hPts').textContent='0';return}
+ const c=calc(me);
+ $('hLv').textContent='Lv.'+c.lvl;$('hNick').textContent=me.nick;
+ $('hXp').style.width=Math.round((c.total-c.cur)/(c.nxt-c.cur)*100)+'%';
+ $('hXpT').textContent=`경험치 ${c.total.toLocaleString()} · 다음 레벨까지 ${(c.nxt-c.total).toLocaleString()}`;
+ $('hGold').textContent=Math.max(0,c.gold).toLocaleString();$('hPts').textContent=c.season.toLocaleString();
+}
+function renderStage(){
+ const p=me||{char:joinPick.char,cls:joinPick.cls,nick:'새 캐릭터'};const c=me?calc(me):{lvl:1,by:{체력:0,지력:0,매력:0,끈기:0},streak:0};
+ const cls=CLASSES.find(x=>x.id===p.cls)||CLASSES[0];
+ $('nameCard').innerHTML=`<b>${esc(p.nick)}</b><span>Lv.${c.lvl} ${title(c.lvl)} · ${cls.name}${me?` · ${esc(CFG.squads[me.squad]||'')} 파티 · 연속 ${c.streak}일`:''}</span>`;
  const mx=Math.max(100,...STATS.map(s=>c.by[s]));
+ $('statBar').innerHTML=STATS.map(s=>`<div>${s} ${5+Math.floor(c.by[s]/100)}<span><i style="width:${Math.round(c.by[s]/mx*100)}%;background:${SCOL[s]}"></i></span></div>`).join('');
+ buildMe(p,c.lvl);
+}
+function renderSide(){
+ const side=$('side');
+ if(joined===null){side.innerHTML='<p>길드 명부를 불러오는 중입니다…</p>';return}
+ if(!me){renderJoin();return}
  const cls=CLASSES.find(x=>x.id===me.cls)||CLASSES[0];
  const day=(me.days||{})[editDay]||{r:[],s:{}};
- const prev=(me.days||{})[addD(editDay,-1)];
- const dx=dayXP(day,me.cls,prev&&(prev.r||[]).length>=3);
- top.innerHTML=`<div class="me">${sprite(me,c.lvl)}<div>
-  <div class="nm">${esc(me.nick)}</div>
-  <div class="ttl">Lv.${c.lvl} ${title(c.lvl)} · ${cls.name}</div>
-  <div class="xpbar"><i style="width:${pct}%"></i></div>
-  <div class="small" style="color:#d6defe">경험치 ${c.total.toLocaleString()} · 다음 레벨까지 ${(c.nxt-c.total).toLocaleString()}</div>
-  <div class="st">${STATS.map(s=>`<div>${s} ${5+Math.floor(c.by[s]/100)}<span><i style="width:${Math.round(c.by[s]/mx*100)}%;background:${SCOL[s]}"></i></span></div>`).join('')}</div>
-  <div class="badges"><b>시즌 ${c.season.toLocaleString()}점</b><b>이번 주 ${c.week.toLocaleString()}</b><b>루틴 연속 ${c.streak}일</b><b>${esc(CFG.squads[me.squad]||'무소속')} 파티</b></div>
- </div></div>
- <div class="today"><h3><span>${editDay===TODAY?'오늘':'어제'} 기록</span><span class="seg"><button data-day="${TODAY}" class="${editDay===TODAY?'on':''}">오늘</button><button data-day="${addD(TODAY,-1)}" class="${editDay!==TODAY?'on':''}">어제</button></span></h3>
+ const dx=dayXP(day,me.cls,okDay(me,addD(editDay,-1)));
+ side.className='panel rec';
+ side.innerHTML=`<h3><span>${editDay===TODAY?'오늘':'어제'}의 기록</span><span class="seg"><button data-day="${TODAY}" class="${editDay===TODAY?'on':''}">오늘</button><button data-day="${addD(TODAY,-1)}" class="${editDay!==TODAY?'on':''}">어제</button></span></h3>
   <b>생활 루틴</b>
   <div class="rts">${CFG.routines.map((r,i)=>{const on=(day.r||[]).includes(i);return `<button class="rt ${on?'on':''}" data-rt="${i}" aria-pressed="${on}"><span class="bx">${on?'✓':''}</span>${esc(r.name)}<small>+${r.xp}</small></button>`}).join('')}</div>
   <b>영업 활동</b>
-  <div class="sl">${SALES.map(s=>`<div class="sr"><b>${s.name} <small>+${s.xp}${cls.bonus.includes(s.id)?' ×1.3':''}</small></b><button data-s="${s.id}" data-d="-1" aria-label="${s.name} 빼기">−</button><output>${(day.s||{})[s.id]||0}</output><button data-s="${s.id}" data-d="1" aria-label="${s.name} 더하기">+</button></div>`).join('')}</div>
-  <div class="gain">${editDay===TODAY?'오늘':'어제'} 얻은 경험치 +${dx.t}${dx.ok?' · 루틴 3개 달성':' · 루틴 3개 이상이면 연속 보너스'}</div>
- </div>`;
+  <div class="sl">${SALES.map(s=>`<div class="sr"><b>${s.name} <small>+${s.xp}${s.note?' · '+s.note:''}${cls.bonus.includes(s.id)?' · ×1.3':''}${s.gold?` · 골드 ${s.gold}`:''}</small></b><button data-s="${s.id}" data-d="-1" aria-label="${s.name} 빼기">−</button><output>${(day.s||{})[s.id]||0}</output><button data-s="${s.id}" data-d="1" aria-label="${s.name} 더하기">+</button></div>`).join('')}</div>
+  <div class="gain"><span>경험치 +${dx.t}</span><span>골드 +${dx.g}</span><span>${dx.ok?'루틴 3개 달성':'루틴 3개 → 연속 보너스'}</span></div>`;
 }
 function renderJoin(){
- $('top').innerHTML=`<div class="join"><h3>길드 가입: 내 캐릭터 만들기</h3>
-  <label>닉네임<input id="jNick" maxlength="12" placeholder="예: 김팀장" autocomplete="off"></label>
-  <div><b>직업</b><div class="cls">${CLASSES.map(c=>`<button data-cls="${c.id}" class="${joinPick.cls===c.id?'on':''}"><b>${c.name}</b><span class="small">${c.desc}</span></button>`).join('')}</div></div>
-  <label>파티<select id="jSq">${CFG.squads.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('')}</select></label>
-  <div><b>옷 색깔</b><div class="sw">${COLORS.map(c=>`<button data-col="${c}" style="background:${c}" class="${joinPick.color===c?'on':''}" aria-label="색 ${c}"></button>`).join('')}</div></div>
-  <button class="main" id="jGo">가입하고 시작하기</button></div>
-  <div class="me" style="align-self:start">${sprite({color:joinPick.color,cls:joinPick.cls},1)}<div><div class="nm">새 캐릭터</div><div class="ttl">Lv.1 수습 설계사</div><p style="color:#d6defe;margin-top:8px">매일 루틴을 체크하고 영업 활동을 기록하면 레벨이 오릅니다. Lv.5 넥타이, Lv.10 서류가방, Lv.15 망토, Lv.20 왕관.</p></div></div>`;
+ const side=$('side');side.className='panel';
+ side.innerHTML=`<h3>길드 가입 · 캐릭터 만들기</h3>
+  <label>닉네임<input id="jNick" maxlength="12" placeholder="예: 김팀장" autocomplete="off" value="${esc(joinPick.nick||'')}"></label>
+  <p style="margin:12px 0 6px"><b>캐릭터</b></p>
+  <div class="chars">${CHARS.map(c=>`<button data-char="${c}" class="${joinPick.char===c?'on':''}" aria-label="캐릭터 ${c}"><img alt="" data-port="${c}"></button>`).join('')}</div>
+  <p style="margin:12px 0 6px"><b>직업</b></p>
+  <div class="cls">${CLASSES.map(c=>`<button data-cls="${c.id}" class="${joinPick.cls===c.id?'on':''}"><b>${c.name}</b><span class="small">${c.desc}</span></button>`).join('')}</div>
+  <label style="margin-top:12px">파티<select id="jSq">${CFG.squads.map((s,i)=>`<option value="${i}" ${+joinPick.squad===i?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+  <button class="main" id="jGo" style="margin-top:14px;width:100%">가입하고 시작하기</button>`;
+ side.querySelectorAll('img[data-port]').forEach(i=>setImg(i,portrait('c:'+i.dataset.port,{char:i.dataset.port})));
 }
 function list(){return Object.values(players).filter(p=>p&&p.nick).map(p=>({p,c:calc(p)}))}
+const pk=x=>'p:'+charKey(x.p)+':'+(x.c.lvl>=20?20:x.c.lvl>=15?15:x.c.lvl>=10?10:x.c.lvl>=5?5:1);
+const pimg=x=>portrait(pk(x),{char:charKey(x.p),lvl:x.c.lvl});
 function renderRank(){
  const L=list();
  $('rkTitle').textContent=`${CFG.season.name} 랭킹`;
  $('rkSub').textContent=`${CFG.season.start} ~ ${CFG.season.end} · 길드원 ${L.length}명${demo?' · 예시 팀원으로 보는 미리보기':''}`;
- if(!L.length){$('rkInd').innerHTML='<li class="empty" style="display:block">아직 가입한 길드원이 없습니다. 위에서 첫 캐릭터를 만들어 보세요.</li>';$('rkSq').innerHTML='';$('rival').innerHTML='';return}
+ if(!L.length){$('podium').innerHTML='';$('rkInd').innerHTML='<li class="empty" style="display:block">아직 가입한 길드원이 없습니다. 위에서 첫 캐릭터를 만들어 보세요.</li>';$('rkSq').innerHTML='';$('rival').innerHTML='';return}
  L.sort((a,b)=>b.c.season-a.c.season);
- $('rkInd').innerHTML=L.map((x,i)=>`<li class="${x.p===me?'mine':''}"><span class="n">${i+1}</span>${sprite(x.p,x.c.lvl)}<span><b>${esc(x.p.nick)}</b><small>Lv.${x.c.lvl} ${title(x.c.lvl)} · ${esc(CFG.squads[x.p.squad]||'')}</small></span><span class="p">${x.c.season.toLocaleString()}</span></li>`).join('');
+ const top=[L[1],L[0],L[2]],hh=[90,130,70],col=['#d9e2ef','#ffc93c','#d08a4a'],rk=[2,1,3];
+ $('podium').innerHTML=top.map((x,i)=>x?`<div class="pod"><img alt="" data-pi="${i}"><div class="blk" style="background:${col[i]};min-height:${hh[i]}px"><span class="rk">${rk[i]}</span><b>${esc(x.p.nick)}</b><span class="small">${x.c.season.toLocaleString()}점</span></div></div>`:'<div></div>').join('');
+ $('podium').querySelectorAll('img[data-pi]').forEach(im=>setImg(im,pimg(top[+im.dataset.pi])));
+ $('rkInd').innerHTML=L.map((x,i)=>`<li class="${x.p===me?'mine':''}"><span class="n">${i+1}</span><img alt="" data-ri="${i}"><span><b>${esc(x.p.nick)}</b><small>Lv.${x.c.lvl} ${title(x.c.lvl)} · ${esc(CFG.squads[x.p.squad]||'')}</small></span><span class="p">${x.c.season.toLocaleString()}</span></li>`).join('');
+ $('rkInd').querySelectorAll('img[data-ri]').forEach(im=>setImg(im,pimg(L[+im.dataset.ri])));
  const sq=CFG.squads.map((n,i)=>{const m=L.filter(x=>x.p.squad===i);return {n,cnt:m.length,avg:m.length?Math.round(m.reduce((a,x)=>a+x.c.week,0)/m.length):0}});
- const mx=Math.max(1,...sq.map(s=>s.avg));const cols=['#ff5a3c','#2f5cf0','#ffb000','#1f9e6e','#8a4fff'];
- $('rkSq').innerHTML=sq.map((s,i)=>`<div class="sqr"><b>${esc(s.n)} <span class="small sub">${s.cnt}명</span></b><i style="width:${Math.max(2,s.avg/mx*100)}%;background:${cols[i%cols.length]}"></i><b style="text-align:right">${s.avg.toLocaleString()}</b></div>`).join('')+`<p class="small sub" style="margin-top:4px">인원이 달라도 공정하게 1인 평균으로 겨룹니다. 우승 보상: ${esc(CFG.squadReward)}</p>`;
+ const mx=Math.max(1,...sq.map(s=>s.avg)),cols=['#ff5a3c','#3a6df0','#ffc93c','#5cc46a','#ff6fc8'];
+ $('rkSq').innerHTML=sq.map((s,i)=>`<div class="sqr"><span>${esc(s.n)} <span class="small sub">${s.cnt}명</span></span><i style="width:${Math.max(3,s.avg/mx*100)}%;background:${cols[i%cols.length]}"></i><span style="text-align:right">${s.avg.toLocaleString()}</span></div>`).join('')+`<p class="small sub" style="margin:4px 0 0">인원이 달라도 1인 평균으로 겨룹니다. 우승 보상: ${esc(CFG.squadReward)}</p>`;
  renderRival(L);
 }
 function renderRival(L){
  const box=$('rival');
- if(!me){box.innerHTML='<div class="empty">가입하면 라이벌을 지정할 수 있습니다.</div>';return}
- const others=L.filter(x=>x.p!==me);
- const rv=others.find(x=>x.p.uid===me.rival);
- const mine=L.find(x=>x.p===me);
+ if(!me){box.innerHTML='<p class="sub" style="margin:0">가입하면 라이벌을 지정할 수 있습니다.</p>';return}
+ const others=L.filter(x=>x.p!==me),rv=others.find(x=>x.p.uid===me.rival),mine=L.find(x=>x.p===me);
  const sel=`<label>라이벌 고르기<select id="rvSel"><option value="">선택 안 함</option>${others.map(x=>`<option value="${esc(x.p.uid)}" ${x.p.uid===me.rival?'selected':''}>${esc(x.p.nick)}</option>`).join('')}</select></label>`;
- if(!rv){box.innerHTML=`<div class="vs">${sel}<p class="small sub">한 명을 골라 이번 주 경험치로 1:1 대결합니다. 상대에게 알림은 가지 않습니다.</p></div>`;return}
+ if(!rv){box.innerHTML=`${sel}<p class="small sub" style="margin:0">한 명을 골라 이번 주 경험치로 1:1 대결합니다. 상대에게 알림은 가지 않습니다.</p>`;return}
  const a=mine.c.week,b=rv.c.week;
- box.innerHTML=`<div class="vs"><div class="vsr"><div>${sprite(me,mine.c.lvl)}<div><b>${esc(me.nick)}</b></div><div class="p" style="color:${a>=b?'var(--coral)':'inherit'}">${a.toLocaleString()}</div></div><div class="x">VS</div><div>${sprite(rv.p,rv.c.lvl)}<div><b>${esc(rv.p.nick)}</b></div><div class="p" style="color:${b>a?'var(--coral)':'inherit'}">${b.toLocaleString()}</div></div></div>
- <p style="margin:0;text-align:center;font-weight:700">${a===b?'접전 중!':a>b?`${(a-b).toLocaleString()} 앞서는 중`:`${(b-a).toLocaleString()} 뒤지는 중 · 따라잡을 시간!`}</p>${sel}</div>`;
+ box.innerHTML=`<div class="vsr"><div><img alt="" id="rvA"><b>${esc(me.nick)}</b><div class="p" style="color:${a>=b?'var(--coral)':'inherit'}">${a.toLocaleString()}</div></div><div class="x">VS</div><div><img alt="" id="rvB"><b>${esc(rv.p.nick)}</b><div class="p" style="color:${b>a?'var(--coral)':'inherit'}">${b.toLocaleString()}</div></div></div>
+ <p style="margin:0;text-align:center;font-weight:900">${a===b?'접전 중!':a>b?`${(a-b).toLocaleString()} 앞서는 중`:`${(b-a).toLocaleString()} 뒤지는 중 · 따라잡을 시간!`}</p>${sel}`;
+ setImg($('rvA'),pimg(mine));setImg($('rvB'),pimg(rv));
 }
 const MNAME={call:'콜·문자',meet:'상담',anal:'보장분석',deal:'계약',ref:'소개',care:'유지관리',routineDays:'루틴 개근일'};
 function renderQuest(){
  if(!me){$('quests').innerHTML='<div class="empty">가입하면 내 퀘스트 진행도가 보입니다.</div>';return}
  const sum=weekSum(me,monday(TODAY));
- $('quests').innerHTML=CFG.quests.map(q=>{const v=sum[q.metric]||0,ok=v>=q.target;return `<div class="qi ${ok?'ok':''}"><div><b>${ok?'완료 · ':''}${esc(q.name)}</b><span>${v} / ${q.target} ${esc(MNAME[q.metric]||q.metric)} · +${q.xp} 경험치</span></div><div class="bar"><i style="width:${Math.min(100,v/q.target*100)}%"></i></div></div>`}).join('');
+ $('quests').innerHTML=CFG.quests.map(q=>{const v=sum[q.metric]||0,ok=v>=q.target;return `<div class="panel qi ${ok?'ok':''}"><b>${ok?'완료! ':''}${esc(q.name)}</b><span class="small">${v} / ${q.target} ${esc(MNAME[q.metric]||q.metric)} · 경험치 +${q.xp} · 골드 +50</span><div class="bar"><i style="width:${Math.min(100,v/q.target*100)}%"></i></div></div>`}).join('');
+}
+function renderShop(){
+ const c=me?calc(me):null,gold=c?Math.max(0,c.gold):0;
+ $('shopSub').textContent=`${me?`보유 골드 ${gold.toLocaleString()} · `:''}골드는 계약·소개·퀘스트·레벨업으로 모읍니다. 상점 물건은 꾸미기 전용이라 순위에는 영향이 없습니다.`;
+ const card=(it,kind)=>{const own=me&&(me.owned||[]).includes(it.id),eq=kind==='pet'&&me&&me.pet===it.id;
+  const btn=!me?'<button disabled>가입 후 구매</button>':own?(kind==='pet'?`<button data-equip="${it.id}">${eq?'데리고 다니는 중':'데리고 다니기'}</button>`:'<button disabled>섬에 놓임</button>'):`<button class="gold" data-buy="${it.id}" ${gold<it.price?'disabled':''}>구매</button>`;
+  return `<div class="panel item ${eq?'eq':''}"><img alt="" data-it="${it.id}"><b>${it.name}</b><span class="price">${COIN}${it.price.toLocaleString()}</span>${btn}</div>`};
+ $('shopPets').innerHTML=PETS.map(x=>card(x,'pet')).join('');
+ $('shopDecor').innerHTML=DECOR.map(x=>card(x,'decor')).join('');
+ document.querySelectorAll('img[data-it]').forEach(i=>setImg(i,itemShot(i.dataset.it)));
 }
 function renderReward(){
- const T=[...CFG.tiers].sort((a,b)=>a.pts-b.pts);
- const pts=me?calc(me).season:0;
- const max=T.length?T[T.length-1].pts:1;
- const nx=T.find(t=>t.pts>pts);
+ const T=[...CFG.tiers].sort((a,b)=>a.pts-b.pts),pts=me?calc(me).season:0,max=T.length?T[T.length-1].pts:1,nx=T.find(t=>t.pts>pts);
  $('rwTitle').textContent=`${CFG.season.name} 리워드 로드`;
- $('rwSub').textContent=me?(nx?`지금 ${pts.toLocaleString()}점 · ${esc(nx.name)}까지 ${(nx.pts-pts).toLocaleString()}점 남음`:`${pts.toLocaleString()}점 · 모든 단계 달성!`):'시즌 점수에 따라 받는 보상 단계입니다.';
+ $('rwSub').textContent=me?(nx?`지금 ${pts.toLocaleString()}점 · ${nx.name}까지 ${(nx.pts-pts).toLocaleString()}점 남음`:`${pts.toLocaleString()}점 · 모든 단계 달성!`):'시즌 점수에 따라 받는 보상 단계입니다.';
  $('rwBar').style.width=Math.min(100,pts/max*100)+'%';
- $('road').innerHTML=T.map(t=>`<div class="tier ${pts>=t.pts?'got':t===nx?'next':''}"><small>${t.pts.toLocaleString()}점</small><b>${esc(t.name)}</b><span>${esc(t.reward)}</span><small>${pts>=t.pts?'달성':t===nx?'다음 목표':''}</small></div>`).join('');
+ $('road').innerHTML=T.map(t=>`<div class="panel tier ${pts>=t.pts?'got':t===nx?'next':''}"><span class="small">${t.pts.toLocaleString()}점</span><b>${esc(t.name)}</b><span>${esc(t.reward)}</span><span class="small">${pts>=t.pts?'달성!':t===nx?'다음 목표':''}</span></div>`).join('');
 }
 function renderFeed(){
  const items=[];
  list().forEach(({p})=>{for(let i=0;i<3;i++){const d=addD(TODAY,-i),x=(p.days||{})[d];if(!x)continue;
-  const parts=SALES.filter(s=>(x.s||{})[s.id]).map(s=>`${s.name.split(' ')[0]} ${x.s[s.id]}`);const r=(x.r||[]).length;
-  if(!parts.length&&!r)continue;items.push({d,html:`<b>${esc(p.nick)}</b> · ${i===0?'오늘':i===1?'어제':'그저께'} · 루틴 ${r}/${CFG.routines.length}${parts.length?' · '+esc(parts.join(', ')):''}${(x.s||{}).deal?' · 계약 축하!':''}`})}});
+  const parts=SALES.filter(s=>(x.s||{})[s.id]).map(s=>`${s.name.split(' ')[0]} ${x.s[s.id]}`),r=(x.r||[]).length;if(!parts.length&&!r)continue;
+  items.push({d,html:`<b>${esc(p.nick)}</b> · ${i===0?'오늘':i===1?'어제':'그저께'} · 루틴 ${r}/${CFG.routines.length}${parts.length?' · '+esc(parts.join(', ')):''}${(x.s||{}).deal?' · 계약 축하!':''}`})}});
  items.sort((a,b)=>b.d.localeCompare(a.d));
  $('feedList').innerHTML=items.length?items.slice(0,30).map(i=>`<li>${i.html}</li>`).join(''):'<li class="empty">최근 3일 기록이 아직 없습니다.</li>';
 }
 function renderRules(){
- $('ruleBox').innerHTML=`<div><b>생활 루틴</b><ul>${CFG.routines.map(r=>`<li>${esc(r.name)} · ${esc(r.stat)} +${r.xp}</li>`).join('')}</ul></div>
- <div><b>영업 활동 (하루 상한)</b><ul>${SALES.map(s=>`<li>${s.name} · ${s.stat} +${s.xp} (최대 ${s.cap})</li>`).join('')}</ul></div>
- <div><b>보너스</b><ul><li>루틴 3개 이상을 이틀 연속 → +20</li><li>직업 특기 활동 +30%</li><li>주간 퀘스트 달성 보너스</li><li>레벨: 경험치 40×레벨² 마다 상승</li></ul></div>`;
+ $('ruleBox').innerHTML=`<div class="panel"><b>생활 루틴</b><ul>${CFG.routines.map(r=>`<li>${esc(r.name)} · ${esc(r.stat)} +${r.xp}</li>`).join('')}</ul></div>
+ <div class="panel"><b>영업 활동 (하루 상한)</b><ul>${SALES.map(s=>`<li>${s.name} · ${s.stat} +${s.xp}${s.note?' ('+s.note+')':''} · 최대 ${s.cap}${s.gold?` · 골드 ${s.gold}`:''}</li>`).join('')}</ul></div>
+ <div class="panel"><b>보너스 · 레벨 · 골드</b><ul><li>루틴 3개 이상 이틀 연속 → +20</li><li>직업 특기 활동 +30%</li><li>레벨 n까지 누적 경험치 ${LVK}×(n−1)²</li><li>골드: 계약 100 · 소개 50 · 퀘스트 50 · 레벨업 100</li><li>Lv.5 동 · Lv.10 은 · Lv.15 금 받침대, Lv.20 보석 왕관</li></ul></div>`;
 }
-function renderAll(){renderTop();renderRank();renderQuest();renderReward();renderFeed();renderRules()}
+function renderAll(){renderHud();renderStage();renderSide();renderRank();renderQuest();renderShop();renderReward();renderFeed();renderRules()}
 function fillEditor(){
  $('eName').value=CFG.season.name;$('eStart').value=CFG.season.start;$('eEnd').value=CFG.season.end;
  $('eSq').value=CFG.squads.join(', ');$('eSqR').value=CFG.squadReward;
@@ -431,21 +592,20 @@ function fillEditor(){
 /* ---------- data ---------- */
 function myDay(){me.days=me.days||{};const d=me.days[editDay]||{r:[],s:{}};me.days[editDay]={r:[...(d.r||[])],s:{...(d.s||{})}};return me.days[editDay]}
 function prune(){const cut=addD(TODAY,-120);Object.keys(me.days||{}).forEach(k=>{if(k<cut)delete me.days[k]})}
-function queueSave(){
- clearTimeout(saveTimer);saveTimer=setTimeout(save,700);
-}
+function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(save,700)}
 async function save(){
- saveTimer=null;
- if(demo||!db){players[uid]=me;return}
+ saveTimer=null;if(demo||!db){players[uid]=me;return}
  if(saving){dirty=true;return}
  saving=true;prune();
- try{await db.doc('players/'+uid).set(JSON.parse(JSON.stringify(me)));status('저장됨')}
- catch(e){status(e.code==='quota_exceeded'?'저장 공간이 가득 찼습니다':'저장하지 못했습니다. 다시 눌러 주세요');}
+ try{await db.doc('players/'+uid).set(JSON.parse(JSON.stringify(me)))}
+ catch(e){toast(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼습니다':'저장하지 못했습니다. 잠시 후 다시 눌러 주세요')}
  saving=false;if(dirty){dirty=false;save()}
 }
 function sanitizeP(raw,id){
  if(!raw||typeof raw!=='object')return null;
- const p={uid:id,nick:String(raw.nick||'').slice(0,12),cls:String(raw.cls||'pioneer'),color:String(raw.color||'#2f5cf0'),squad:+raw.squad||0,rival:String(raw.rival||''),days:{}};
+ const ok=x=>PETS.some(p=>p.id===x)||DECOR.some(d=>d.id===x);
+ const p={uid:id,nick:String(raw.nick||'').slice(0,12),cls:String(raw.cls||'pioneer'),char:CHARS.includes(raw.char)?raw.char:'',squad:+raw.squad||0,rival:String(raw.rival||''),
+  owned:Array.isArray(raw.owned)?raw.owned.filter(ok):[],pet:PETS.some(x=>x.id===raw.pet)?raw.pet:'',days:{}};
  if(raw.days&&typeof raw.days==='object')for(const [k,v] of Object.entries(raw.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!v)continue;
   p.days[k]={r:Array.isArray(v.r)?v.r.filter(n=>Number.isInteger(n)):[],s:{}};SALES.forEach(s=>{const n=+((v.s||{})[s.id]||0);if(n>0)p.days[k].s[s.id]=Math.min(999,Math.floor(n))})}
  return p;
@@ -463,62 +623,67 @@ function sanitizeC(raw){
  return c;
 }
 function demoTeam(){
- const mk=(nick,cls,color,squad,f)=>{const p={uid:'demo-'+nick,nick,cls,color,squad,days:{}};
-  for(let i=0;i<14;i++){const d=addD(TODAY,-i);p.days[d]={r:[0,1,2,3,4,5].filter(()=>Math.random()<f),s:{call:Math.round(20*f+Math.random()*15),meet:Math.round(Math.random()*3*f),anal:Math.round(Math.random()*2),deal:Math.random()<f*.35?1:0,ref:Math.random()<.15?1:0,care:Math.round(Math.random()*4)}}}return p};
- return [mk('박선배','counsel','#ff5a3c',0,.8),mk('이매니저','analyst','#1f9e6e',1,.6),mk('최신입','pioneer','#8a4fff',2,.7),mk('정실장','keeper','#ff9f1c',1,.5)];
+ const mk=(nick,cls,char,squad,f,days,owned,pet)=>{const p={uid:'demo-'+nick,nick,cls,char,squad,owned,pet,days:{}};
+  for(let i=0;i<days;i++){const d=addD(TODAY,-i);p.days[d]={r:[0,1,2,3,4,5].filter(()=>Math.random()<f),s:{call:Math.round(20*f+Math.random()*15),meet:Math.round(Math.random()*3*f),anal:Math.round(Math.random()*2),deal:Math.random()<f*.35?1:0,ref:Math.random()<.15?1:0,care:Math.round(Math.random()*4)}}}return p};
+ return [mk('박선배','counsel','mini_female_b',0,.85,90,['cat'],'cat'),mk('이매니저','analyst','mini_male_c',1,.65,60,[],''),mk('최신입','pioneer','mini_male_e',2,.7,25,['pug'],'pug'),mk('정실장','keeper','mini_female_d',1,.55,40,[],'')];
 }
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.day){editDay=t.dataset.day;renderTop();return}
- if(t.dataset.rt!==undefined&&me){const d=myDay(),i=+t.dataset.rt;d.r=d.r.includes(i)?d.r.filter(x=>x!==i):[...d.r,i];
-  if(d.r.length===3)toast('루틴 3개 달성! 내일도 하면 연속 보너스');queueSave();renderAll();return}
- if(t.dataset.s&&me){const d=myDay(),s=SALES.find(x=>x.id===t.dataset.s);const before=calc(me).lvl;
-  d.s[s.id]=Math.max(0,Math.min(s.cap,(d.s[s.id]||0)+ +t.dataset.d));if(!d.s[s.id])delete d.s[s.id];
-  const after=calc(me).lvl;if(after>before)toast(`레벨 업! Lv.${after} ${title(after)}`);else if(s.id==='deal'&&+t.dataset.d>0)toast('계약 성공! +60 경험치');
+ if(t.dataset.day){editDay=t.dataset.day;renderSide();return}
+ if(t.dataset.rt!==undefined&&me){const d=myDay(),i=+t.dataset.rt,on=!d.r.includes(i);d.r=on?[...d.r,i]:d.r.filter(x=>x!==i);
+  if(on){floatText('+'+CFG.routines[i].xp+' XP');G.act&&G.act('emote-yes')}
+  if(on&&d.r.length===3)toast('루틴 3개 달성! 내일도 하면 연속 보너스');queueSave();renderAll();return}
+ if(t.dataset.s&&me){const d=myDay(),s=SALES.find(x=>x.id===t.dataset.s),up=+t.dataset.d>0,before=calc(me).lvl;
+  const v=Math.max(0,Math.min(s.cap,(d.s[s.id]||0)+ +t.dataset.d));if(v===(d.s[s.id]||0)){if(up)toast(`${s.name}은 하루 ${s.cap}건까지 기록됩니다`);return}
+  d.s[s.id]=v;if(!v)delete d.s[s.id];const after=calc(me).lvl;
+  if(after>before){toast(`레벨 업! Lv.${after} ${title(after)} · 골드 +100`);floatText('LEVEL UP!');G.act&&G.act('jump')}
+  else if(up&&s.id==='deal'){toast('계약 성공! 경험치 +120 · 골드 +100');floatText('+120 XP');G.act&&G.act('jump')}
+  else if(up)floatText('+'+s.xp+' XP');
   queueSave();renderAll();return}
- if(t.dataset.cls){joinPick.cls=t.dataset.cls;joinPick.nick=$('jNick').value;renderJoin();$('jNick').value=joinPick.nick||'';return}
- if(t.dataset.col){joinPick.color=t.dataset.col;joinPick.nick=$('jNick').value;joinPick.squad=+$('jSq').value;renderJoin();$('jNick').value=joinPick.nick||'';$('jSq').value=joinPick.squad;return}
+ if(t.dataset.char){joinPick.char=t.dataset.char;joinPick.nick=$('jNick').value;joinPick.squad=$('jSq').value;renderJoin();renderStage();return}
+ if(t.dataset.cls){joinPick.cls=t.dataset.cls;joinPick.nick=$('jNick').value;joinPick.squad=$('jSq').value;renderJoin();renderStage();return}
  if(t.id==='jGo'){const nick=$('jNick').value.trim();if(!nick){toast('닉네임을 입력해 주세요');$('jNick').focus();return}
-  me={uid,nick:nick.slice(0,12),cls:joinPick.cls,color:joinPick.color,squad:+$('jSq').value,rival:'',days:{}};players[uid]=me;joined=true;
+  me={uid,nick:nick.slice(0,12),cls:joinPick.cls,char:joinPick.char,squad:+$('jSq').value,rival:'',owned:[],pet:'',days:{}};players[uid]=me;joined=true;
   save();toast('길드에 오신 걸 환영합니다!');renderAll();return}
+ if(t.dataset.buy&&me){const it=PETS.find(x=>x.id===t.dataset.buy)||DECOR.find(x=>x.id===t.dataset.buy);if(!it)return;
+  if(calc(me).gold<it.price){toast('골드가 부족합니다');return}
+  me.owned=[...(me.owned||[]),it.id];if(PETS.includes(it))me.pet=it.id;toast(`${it.name} 획득!`);queueSave();renderAll();return}
+ if(t.dataset.equip&&me){me.pet=me.pet===t.dataset.equip?'':t.dataset.equip;queueSave();renderAll();return}
  if(t.id==='eSave')saveCfg();
 });
 document.addEventListener('change',e=>{if(e.target.id==='rvSel'&&me){me.rival=e.target.value;queueSave();renderRank()}});
 async function saveCfg(){
  const lines=id=>$(id).value.split('\n').map(l=>l.split(',').map(s=>s.trim())).filter(a=>a[0]);
- const raw={season:{name:$('eName').value.trim()||CFG.season.name,start:$('eStart').value||CFG.season.start,end:$('eEnd').value||CFG.season.end},
+ CFG=sanitizeC({season:{name:$('eName').value.trim()||CFG.season.name,start:$('eStart').value||CFG.season.start,end:$('eEnd').value||CFG.season.end},
   squads:$('eSq').value.split(',').map(s=>s.trim()).filter(Boolean),squadReward:$('eSqR').value.trim(),
   tiers:lines('eTier').map(a=>({name:a[0],pts:+a[1]||0,reward:a.slice(2).join(', ')})),
   quests:lines('eQ').map(a=>({name:a[0],metric:a[1],target:+a[2]||1,xp:+a[3]||0})),
-  routines:lines('eRt').map(a=>({name:a[0],stat:a[1],xp:+a[2]||0}))};
- CFG=sanitizeC(raw);renderAll();
+  routines:lines('eRt').map(a=>({name:a[0],stat:a[1],xp:+a[2]||0}))});
+ renderAll();
  if(db&&!demo){try{await db.doc('config/main').set(JSON.parse(JSON.stringify(CFG)));toast('설정을 저장했습니다')}catch(e){toast('설정을 저장하지 못했습니다')}}
  else toast('미리보기 모드라 이 화면에만 적용됩니다');
 }
 
 /* ---------- boot ---------- */
 async function boot(){
+ initGL();
+ if(!G.ok)$('stage').insertAdjacentHTML('afterbegin','<div class="nowebgl"><p>이 기기에서는 3D 화면을 그릴 수 없어 기록 기능만 보여 드립니다.</p></div>');
  renderAll();
- const use=window.claude&&window.claude.use;
- if(use){try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(_){db=null}}
+ if(window.claude&&window.claude.use){try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(_){db=null}}
  if(user)try{uid=await user.id();canEdit=!!(await user.canEdit())||!!(await user.isOwner())}catch(_){}
- if(!db||!uid){
-  demo=true;uid='me';status('미리보기 모드 · 기록은 저장되지 않습니다');
-  demoTeam().forEach(p=>players[p.uid]=p);joined=false;$('edBox').hidden=false;fillEditor();renderAll();return;
- }
+ if(!db||!uid){demo=true;uid='me';demoTeam().forEach(p=>players[p.uid]=p);joined=false;$('edBox').hidden=false;fillEditor();renderAll();toast('미리보기 모드 · 기록은 저장되지 않습니다');return}
  $('edBox').hidden=!canEdit;
- const tm=setTimeout(()=>status('길드 데이터에 아직 연결되지 않았습니다'),10000);
+ const tm=setTimeout(()=>toast('길드 데이터에 아직 연결되지 않았습니다'),10000);
  db.doc('config/main').onSnapshot(s=>{CFG=sanitizeC(s.exists?s.data():null);if(canEdit&&!$('edBox').open)fillEditor();renderAll()},()=>{});
  db.collection('players').onSnapshot(snap=>{
   const next={};snap.docs.forEach(d=>{const p=sanitizeP(d.data(),d.id);if(p)next[d.id]=p});
-  if(me&&(saveTimer||saving))next[uid]=me;
-  players=next;
-  if(!snap.metadata.fromCache){clearTimeout(tm);status('길드 연결됨');}
-  if(next[uid]){me=next[uid];joined=true}else if(!snap.metadata.fromCache&&!me){joined=false}
+  if(me&&(saveTimer||saving))next[uid]=me;players=next;
+  if(!snap.metadata.fromCache)clearTimeout(tm);
+  if(next[uid]){me=next[uid];joined=true}else if(!snap.metadata.fromCache&&!me)joined=false;
   renderAll();
- },e=>{clearTimeout(tm);status('길드 데이터를 불러오지 못했습니다')});
+ },()=>{clearTimeout(tm);toast('길드 데이터를 불러오지 못했습니다')});
 }
 boot();
 }
