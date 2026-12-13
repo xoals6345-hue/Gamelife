@@ -17,7 +17,7 @@ DEF_ROUTINES = [('6시 기상', '끈기', 10), ('운동 30분', '체력', 15), (
                 ('하루 일정 계획', '끈기', 10), ('기존 고객 안부 3명', '매력', 15), ('물 2L · 금주', '체력', 10)]
 DEF_QUESTS = [('상담 5건', 'meet', 5, 100), ('루틴 개근 5일', 'routineDays', 5, 60), ('계약 2건', 'deal', 2, 200), ('콜·문자 100건', 'call', 100, 40)]
 DEF_TIERS = [('브론즈', 2500, '커피 쿠폰'), ('실버', 5000, '점심 식사권'), ('골드', 8000, '문화상품권 5만원'), ('레전드', 11000, '시즌 MVP 트로피 + 반차')]
-DEF_SQUADS = ['불꽃', '파도', '번개']
+DEF_SQUADS = ['위드', '어반']
 
 D = lambda s: dt.date.fromisoformat(s)
 S = lambda d: d.isoformat()
@@ -33,7 +33,7 @@ def config(raw, month):
     qs = [(q['name'], q['metric'], q['target'], q['xp']) for q in raw['quests']] if isinstance(raw.get('quests'), list) else DEF_QUESTS
     ts = [(t['name'], t['pts'], t.get('reward', '')) for t in raw.get('tiers') or []] or DEF_TIERS
     return dict(season=season, routines=rts, quests=qs, tiers=sorted(ts, key=lambda t: t[1]),
-                squads=raw.get('squads') or DEF_SQUADS, squadReward=raw.get('squadReward', '우승 파티 전원 커피 쿠폰'))
+                squads=raw.get('squads') or DEF_SQUADS, squadReward=raw.get('squadReward', '우승 지점 전원 커피 쿠폰'))
 
 def sales_xp(sid, xp, cap, n):
     if sid == 'call': return min(n, 30) + max(0, min(n, 60) - 30) // 2
@@ -97,7 +97,7 @@ def main():
         for name, pts, reward in C['tiers']:
             if c['season'] >= pts: tier = (name, pts, reward)
         nxt = next((t for t in C['tiers'] if t[1] > c['season']), None)
-        rows.append(dict(uid=uid, nick=p['nick'], squad=C['squads'][p.get('squad', 0)] if 0 <= int(p.get('squad', 0)) < len(C['squads']) else '무소속',
+        rows.append(dict(uid=uid, nick=p['nick'], squad=C['squads'][int(p.get('squad', 0) or 0) % len(C['squads'])],  # 페이지와 같이 나머지로 지점 배정
                          **c, tier=tier[0] if tier else None, reward=tier[2] if tier else None,
                          nextTier=nxt[0] if nxt else None, toNext=(nxt[1] - c['season']) if nxt else 0))
     rows.sort(key=lambda r: -r['season'])

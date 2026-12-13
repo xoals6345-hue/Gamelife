@@ -16,7 +16,7 @@ body{background:#cfeeff;background-image:radial-gradient(circle at 20% 20%,#fff6
 button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-#app{position:relative;max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--sky);overflow:hidden;box-shadow:0 0 0 3px var(--ink),0 0 40px #0003}
+#app{position:relative;max-width:820px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--sky);overflow:hidden;box-shadow:0 0 0 3px var(--ink),0 0 40px #0003}
 .top{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;background:linear-gradient(#5a4fc7,#4335a8);color:#fff;border-bottom:3px solid var(--ink);z-index:5}
 .me{display:flex;align-items:center;gap:6px;flex:1 1 auto;color:#fff;text-align:left}
 .face{flex:none;width:44px;height:44px;border-radius:14px;background:#fff;border:2.5px solid var(--ink);overflow:hidden;display:grid;place-items:center}
@@ -199,9 +199,96 @@ textarea.t{min-height:110px;font-family:ui-monospace,monospace;font-size:14px}
 .feed li{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:6px 10px;font-size:13px}
 .credit{font-size:12px;color:#6d68a0;text-align:center;padding:12px}
 @media(prefers-reduced-motion:reduce){.walk,.walk2,.bob,.node.cur,.chest.ready,.shine::before{animation:none}.dmg{animation-duration:.01s}}
+
+/* ===== 2020s polish ===== */
+body{background:linear-gradient(160deg,#bfe6ff,#ffe3f3 60%,#fff4d6)}
+#app{box-shadow:0 0 0 2px #2b2550,0 20px 60px #4a3aa533}
+.top{background:linear-gradient(120deg,#5b4cf0,#8a5cff 55%,#ff6fae);border-bottom:0;box-shadow:0 4px 18px #5b4cf055}
+.cur{background:#ffffff26;border:1.5px solid #ffffff55;backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 #ffffff55}
+.face{border:2px solid #fff;box-shadow:0 2px 8px #2b255055;background:linear-gradient(#fff,#ffe8f3)}
+.xpb{background:#ffffff33;border:0;height:7px}.xpb i{box-shadow:0 0 8px #7cf0a0}
+.nav{background:linear-gradient(#ffffffee,#f1ecff);border-top:0;box-shadow:0 -6px 20px #4a3aa522;backdrop-filter:blur(8px)}
+.nav button{transition:color .15s}
+.nav button.on{background:none;color:#5b4cf0}
+.nav button.on::before{content:"";position:absolute;inset:4px 10px;border-radius:16px;background:linear-gradient(#fff6c9,#ffd84d);box-shadow:inset 0 2px 0 #fff,0 3px 8px #ffb02055;z-index:-1}
+.nav button{z-index:0}
+.card{border:2px solid #2b2550;background:linear-gradient(#fff,#f8f6ff);box-shadow:0 4px 0 #2b2550,0 12px 24px #5a4fc71f}
+.btn{border-width:2px;box-shadow:inset 0 2px 0 #ffffffb0,inset 0 -4px 0 #2b25501f,0 4px 0 #2b2550,0 8px 16px #2b255033;position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;left:10%;right:10%;top:3px;height:30%;border-radius:999px;background:linear-gradient(#ffffff80,#fff0);pointer-events:none}
+.btn.p{background:linear-gradient(#ff8cc2,#ff4d97)}.btn.b{background:linear-gradient(#86adff,#4a74f0)}.btn.m{background:linear-gradient(#7fe8c4,#22b98a)}
+.btn.p,.btn.b{text-shadow:0 1px 0 #2b2550aa,0 0 3px #2b255066}
+.btn:active{box-shadow:inset 0 2px 0 #ffffffb0,0 1px 0 #2b2550}
+.btn.g::after{display:none}
+.seg{border:2px solid #2b2550;box-shadow:0 3px 0 #2b2550;background:#fff}
+.seg button.on{background:var(--c,#ffd34d);color:#fff;text-shadow:0 1px 0 #2b255088;box-shadow:inset 0 2px 0 #ffffff88,0 3px 8px color-mix(in srgb,var(--c,#ffd34d) 45%,transparent)}
+.recbtn{border-width:2px;background:linear-gradient(120deg,#ff6fae,#ff8f6b);box-shadow:inset 0 2px 0 #ffffff88,0 5px 0 #2b2550,0 12px 24px #ff6fae55;position:relative;overflow:hidden}
+.recbtn::after{content:"";position:absolute;top:-40%;left:-30%;width:40%;height:180%;background:linear-gradient(90deg,#fff0,#fff6,#fff0);transform:rotate(20deg);animation:sweep 4s ease-in-out infinite}
+@keyframes sweep{0%,60%{left:-40%}100%{left:130%}}
+.scene{height:clamp(300px,42vh,380px);border-bottom:0;box-shadow:inset 0 -14px 20px -14px #2b255055}
+.actor svg.av,.bt svg,.prev svg,.cdoll svg{filter:drop-shadow(0 4px 6px #2b255040)}
+.actor .nm{background:linear-gradient(#3b3370ee,#2b2550ee);box-shadow:0 2px 6px #0003}
+.actor.mine .nm{background:linear-gradient(#ff7eb6,#ff4d97)}
+.side button,.side2 button{border-width:2px;background:linear-gradient(#fff,#f1ecff);box-shadow:inset 0 2px 0 #fff,0 3px 0 #2b2550,0 6px 14px #2b255033}
+.bubble{border-width:2px;box-shadow:0 4px 12px #2b255033}
+.mote{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(#fff,#fff0 70%);pointer-events:none;animation:float 7s linear infinite;opacity:0;z-index:2}
+@keyframes float{10%{opacity:.9}90%{opacity:.7}100%{transform:translate(20px,-180px);opacity:0}}
+.mod{background:#1b164099;backdrop-filter:blur(4px)}
+.sheet,.pop{border-width:2px;background:linear-gradient(#fff,#f3f0ff);box-shadow:0 -10px 40px #1b164055}
+.node{border-width:2px;background:linear-gradient(#fff,#efeaff);box-shadow:inset 0 2px 0 #fff,0 3px 0 #2b2550,0 6px 12px #2b255022}
+.node.boss{background:linear-gradient(#ffd6d6,#ff7f7f)}
+.node.lock{background:#e4e0f5;box-shadow:none}
+.bar{border-width:1.5px;background:#ece8fb;box-shadow:inset 0 2px 3px #2b255022}
+.bar i{box-shadow:inset 0 2px 0 #ffffff88}
+.item{border-width:2px;box-shadow:0 3px 0 #2b2550}
+.item.rSR{background:linear-gradient(#fff,#efe3ff)}.item.rSSR{background:linear-gradient(#fffbe6,#ffe2f1);box-shadow:0 3px 0 #2b2550,0 0 14px #ffd34d88}
+.item.rR{background:linear-gradient(#fff,#e6efff)}
+.dlg .box{border-width:2px;background:linear-gradient(#fff,#f6f3ff);box-shadow:0 5px 0 #2b2550,0 14px 30px #0005}
+/* colorful tabs */
+.ctabs{display:flex;gap:6px;margin-bottom:-2px;position:relative;z-index:1;overflow-x:auto}
+.ctabs button{flex:1 0 auto;min-height:46px;padding:4px 14px;border-radius:16px 16px 0 0;border:2px solid #2b2550;border-bottom:0;font:16px "Jua",sans-serif;color:#2b2550;background:color-mix(in srgb,var(--c) 28%,#fff)}
+.ctabs button.on{background:linear-gradient(#ffffff40,#fff0) var(--c);color:#fff;text-shadow:0 1px 0 #2b2550aa,0 0 4px #2b255066;min-height:52px;box-shadow:inset 0 2px 0 #ffffff99}
+.ctabs small{font-size:11px;opacity:.9}
+.cpanel{border:2px solid #2b2550;border-radius:0 0 18px 18px;padding:10px 12px;background:linear-gradient(color-mix(in srgb,var(--c) 22%,#fff),#fff 70%);box-shadow:0 4px 0 #2b2550}
+.olab{margin:6px 0 2px;font:17px "Jua",sans-serif;color:color-mix(in srgb,var(--c) 70%,#2b2550)}
+.opt button{border-width:2px}
+.opt button.on{background:var(--c);outline:3px solid color-mix(in srgb,var(--c) 50%,#fff)}
+.jobs button{border-width:2px}
+.jobs button.on{background:color-mix(in srgb,var(--c) 25%,#fff);outline:3px solid var(--c)}
+.creator{background:linear-gradient(160deg,#cdeeff,#ffe6f4 60%,#fff4d6)}
+.prev{position:relative;overflow:hidden;height:250px;border:2px solid #2b2550;box-shadow:0 4px 0 #2b2550,0 12px 24px #5a4fc722;align-items:end;justify-items:center;padding:0}
+.prev .bob{position:relative;z-index:1}
+.prev svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.prev .bob svg{width:160px;height:220px;margin-bottom:6px}
+.closet{display:grid;gap:12px}
+.cdoll{position:relative;overflow:hidden;height:250px;padding:0;display:grid;place-items:end center}
+.cdoll .bob{position:relative;z-index:1;margin-bottom:8px}
+.cpet{position:absolute;right:16%;bottom:18px;z-index:1}
+.cinfo{position:absolute;left:8px;right:8px;top:8px;z-index:1;background:#ffffffd9;border-radius:12px;padding:4px 10px;font-size:13px;font-weight:700;text-align:center}
+@media(min-width:640px){
+ .cwrap{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:18px;align-items:start}
+ .cleft{position:sticky;top:0}
+ .prev{height:330px}.prev .bob svg{width:200px;height:270px}
+ .closet{grid-template-columns:minmax(240px,300px) minmax(0,1fr);align-items:start}
+ .cdoll{height:340px;position:sticky;top:0}
+ .quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.recbtn::after,.mote{animation:none;display:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gFace" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#b8584a" stop-opacity=".22"/></radialGradient>
+<linearGradient id="gHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a1240" stop-opacity=".3"/></linearGradient>
+<linearGradient id="gCloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a1240" stop-opacity=".28"/></linearGradient>
+<linearGradient id="gIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1240" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient>
+<radialGradient id="gBody" cx=".32" cy=".26" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a1240" stop-opacity=".3"/></radialGradient>
+<radialGradient id="gSun"><stop offset="0" stop-color="#fffbe6"/><stop offset=".25" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+<linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7b47a"/><stop offset="1" stop-color="#b9783f"/></linearGradient>
+<linearGradient id="gShadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a1240" stop-opacity=".25"/></linearGradient>
+<linearGradient id="gHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient>
+<filter id="fBlur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.5"/></filter>
+<filter id="fBlush" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+</defs></svg>
 <div id="app">
  <header class="top">
   <button class="me" id="meBtn" aria-label="내 캐릭터 정보">
@@ -274,7 +361,7 @@ const LVK=180,lvOf=x=>Math.floor(Math.sqrt(x/LVK))+1;
 const lastDay=ds(new Date(+MONTH.slice(0,4),+MONTH.slice(5,7),0));
 const DEF={
  season:{name:`${+MONTH.slice(5,7)}월 시즌`,start:MONTH+'-01',end:lastDay},
- squads:['불꽃','파도','번개'],squadReward:'우승 파티 전원 커피 쿠폰',
+ squads:['위드','어반'],squadReward:'우승 지점 전원 커피 쿠폰',
  routines:[{name:'6시 기상',stat:'끈기',xp:10},{name:'운동 30분',stat:'체력',xp:15},{name:'독서·보험 공부 20분',stat:'지력',xp:15},
   {name:'하루 일정 계획',stat:'끈기',xp:10},{name:'기존 고객 안부 3명',stat:'매력',xp:15},{name:'물 2L · 금주',stat:'체력',xp:10}],
  quests:[{name:'상담 5건',metric:'meet',target:5,xp:100},{name:'루틴 개근 5일',metric:'routineDays',target:5,xp:60},
@@ -347,7 +434,7 @@ function hairBack(st,c){
  const P={2:'M22 58C20 26 42 14 60 14C79 14 100 26 98 58L98 88C92 94 85 90 84 86L36 86C35 90 28 94 22 88Z',
   3:'M22 58C20 26 42 14 60 14C79 14 100 26 98 58L102 114C94 122 84 116 82 104L38 104C36 116 26 122 18 114Z',
   4:'M24 56C22 28 42 16 60 16C78 16 98 28 96 56Z',5:'M24 56C22 28 42 16 60 16C78 16 98 28 96 56Z'};
- let s=P[st]?`<path d="${P[st]}" fill="${c}" ${K}/>`:'';
+ let s=P[st]?`<path d="${P[st]}" fill="${c}" ${K}/><path d="${P[st]}" fill="url(#gHair)"/>`:'';
  if(st===4)s+=`<path d="M22 46C6 54 8 92 18 106C22 90 22 70 30 56Z" fill="${c}" ${K}/><path d="M98 46C114 54 112 92 102 106C98 90 98 70 90 56Z" fill="${c}" ${K}/><circle cx="25" cy="47" r="4.5" fill="#ff7eb6" ${K}/><circle cx="95" cy="47" r="4.5" fill="#ff7eb6" ${K}/>`;
  if(st===5)s+=`<circle cx="60" cy="13" r="12" fill="${c}" ${K}/>`;
  return s;
@@ -359,14 +446,14 @@ function hairFront(st,c){
   'M25 62C22 28 42 16 60 16C79 16 98 28 95 62C93 50 90 44 86 40C80 46 72 44 66 36C60 44 46 46 38 40C32 46 28 52 25 62Z',
   'M26 58C24 28 44 16 60 16C78 16 97 28 94 58C90 46 84 40 76 38C70 44 50 44 44 38C36 40 30 46 26 58Z',
   'M26 58C24 30 44 20 60 20C78 20 97 30 94 58C88 46 80 38 70 36L66 44L60 36L54 44L50 36C40 38 32 46 26 58Z'];
- return `<path d="${F[st]||F[0]}" fill="${c}" ${K}/><path d="M38 28Q50 20 64 22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>`;
+ return `<path d="${F[st]||F[0]}" fill="${c}" ${K}/><path d="${F[st]||F[0]}" fill="url(#gHair)"/><path d="M36 30Q48 20 66 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M72 24q6 1 10 5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>`;
 }
 function eyes(st,c){
  const one=x=>{
   if(st===1)return `<path d="M${x-6} 66q6-7 12 0" fill="none" stroke="#2b2550" stroke-width="3" stroke-linecap="round"/>`;
   if(st===3)return `<path d="M${x-6} 63q6 5 12 0" fill="none" stroke="#2b2550" stroke-width="3" stroke-linecap="round"/><path d="M${x-7} 59l3 2M${x+7} 59l-3 2" stroke="#2b2550" stroke-width="2" stroke-linecap="round"/>`;
   const b=st===2?1.15:1;
-  return `<ellipse cx="${x}" cy="64" rx="${6*b}" ry="${8*b}" fill="#2b2550"/><ellipse cx="${x}" cy="66.5" rx="${4.6*b}" ry="${5.2*b}" fill="${c}"/><circle cx="${x-2}" cy="61" r="${2.6*b}" fill="#fff"/><circle cx="${x+2.4}" cy="68" r="1.3" fill="#fff"/>${st===2?`<path d="M${x+5} 55l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#fff"/>`:''}`};
+  return `<ellipse cx="${x}" cy="64" rx="${6*b}" ry="${8*b}" fill="#2b2550"/><ellipse cx="${x}" cy="66.5" rx="${4.6*b}" ry="${5.2*b}" fill="${c}"/><ellipse cx="${x}" cy="66.5" rx="${4.6*b}" ry="${5.2*b}" fill="url(#gIris)"/><circle cx="${x-2}" cy="61" r="${2.6*b}" fill="#fff"/><circle cx="${x+2.4}" cy="68" r="1.3" fill="#fff"/>${st===2?`<path d="M${x+5} 55l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#fff"/>`:''}`};
  return one(47)+one(73);
 }
 function outfit(o){
@@ -412,17 +499,17 @@ function avatar(p,opt={}){
  const skin=SKIN[L.skin|0]||SKIN[0],hc=HAIRC[L.hc|0]||HAIRC[0],ec=EYEC[L.ec|0]||EYEC[0],hs=L.hair|0;
  const of=E.outfit||job.outfit,oc=(OUTC[of]||OUTC.suit)[0];
  const body=`${acc(E.acc,0)}
- <ellipse cx="60" cy="150" rx="26" ry="5" fill="#000" opacity=".18"/>
+ <ellipse cx="60" cy="150" rx="28" ry="5.5" fill="#1a1240" opacity=".22" filter="url(#fBlush)"/>
  <rect x="48" y="120" width="10" height="22" rx="5" fill="${skin}" ${K}/><rect x="62" y="120" width="10" height="22" rx="5" fill="${skin}" ${K}/>
  <path d="M44 147q0-9 10-9 6 0 6 9z" fill="#5a4fc7" ${K}/><path d="M60 147q0-9 6-9 10 0 10 9z" fill="#5a4fc7" ${K}/>
  <rect x="32" y="92" width="11" height="26" rx="5.5" fill="${oc}" ${K} transform="rotate(14 37 92)"/><rect x="77" y="92" width="11" height="26" rx="5.5" fill="${oc}" ${K} transform="rotate(-14 83 92)"/>
  <circle cx="33" cy="118" r="5.5" fill="${skin}" ${K}/><circle cx="87" cy="118" r="5.5" fill="${skin}" ${K}/>
- ${outfit(of)}`;
+ ${outfit(of)}<path d="M41 96Q41 88 50 88H70Q79 88 79 96V124Q60 130 41 124Z" fill="url(#gCloth)"/><rect x="48" y="120" width="24" height="22" fill="url(#gShadeV)" opacity=".6"/>`;
  const head=`${hairBack(hs,hc)}
  <circle cx="27" cy="64" r="6" fill="${skin}" ${K}/><circle cx="93" cy="64" r="6" fill="${skin}" ${K}/>
- <ellipse cx="60" cy="58" rx="34" ry="32" fill="${skin}" ${K}/>
+ <ellipse cx="60" cy="58" rx="34" ry="32" fill="${skin}" ${K}/><ellipse cx="60" cy="58" rx="33" ry="31" fill="url(#gFace)"/>
  ${eyes(L.eye|0,ec)}
- <ellipse cx="38" cy="75" rx="6" ry="3.5" fill="#ff8aa8" opacity=".55"/><ellipse cx="82" cy="75" rx="6" ry="3.5" fill="#ff8aa8" opacity=".55"/>
+ <g filter="url(#fBlush)"><ellipse cx="38" cy="75" rx="7" ry="4" fill="#ff7a9e" opacity=".6"/><ellipse cx="82" cy="75" rx="7" ry="4" fill="#ff7a9e" opacity=".6"/></g><path d="M35 74l2-2M39 74l2-2M79 74l2-2M83 74l2-2" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
  ${opt.sad?'<path d="M55 80q5-5 10 0" fill="none" stroke="#2b2550" stroke-width="2.2" stroke-linecap="round"/>':'<path d="M55 77q5 5 10 0" fill="#ff6b8a" stroke="#2b2550" stroke-width="2.2" stroke-linecap="round"/>'}
  ${hairFront(hs,hc)}${hat(E.hat,hc)}${acc(E.acc,1)}`;
  return `<svg class="${opt.cls??'av'}" viewBox="${opt.head?'16 -8 88 100':'0 -12 120 168'}" aria-hidden="true">${opt.head?'':body}${head}</svg>`;
@@ -437,7 +524,7 @@ function pet(id){
   p_cat:`<path d="M12 22 14 6 24 16ZM48 22 46 6 36 16Z" fill="#9aa0b8" stroke="#2b2550" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="30" cy="34" rx="20" ry="17" fill="#b7bcd1" stroke="#2b2550" stroke-width="3"/><circle cx="23" cy="33" r="3" fill="#2b2550"/><circle cx="37" cy="33" r="3" fill="#2b2550"/><path d="M27 39q3 3 6 0M10 36H4M50 36h6" stroke="#2b2550" stroke-width="2" fill="none"/>`,
   p_dragon:`<path d="M10 28C2 18 6 10 16 16ZM50 28C58 18 54 10 44 16Z" fill="#ffb0d4" stroke="#2b2550" stroke-width="2.5"/><path d="M22 20l-2-9 7 6M38 20l2-9-7 6" fill="#ffd34d" stroke="#2b2550" stroke-width="2"/><ellipse cx="30" cy="34" rx="19" ry="17" fill="#9ee6ff" stroke="#2b2550" stroke-width="3"/><circle cx="23" cy="32" r="3.2" fill="#2b2550"/><circle cx="37" cy="32" r="3.2" fill="#2b2550"/><circle cx="22" cy="31" r="1.2" fill="#fff"/><circle cx="36" cy="31" r="1.2" fill="#fff"/><ellipse cx="30" cy="42" rx="8" ry="5" fill="#fff6d0" stroke="#2b2550" stroke-width="2"/>`,
  };
- return P[id]?`<svg viewBox="0 0 60 60" aria-hidden="true">${P[id]}</svg>`:'';
+ return P[id]?`<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="55" rx="18" ry="3.5" fill="#1a1240" opacity=".2" filter="url(#fBlush)"/>${P[id]}<ellipse cx="30" cy="34" rx="20" ry="18" fill="url(#gBody)" opacity=".8"/><ellipse cx="21" cy="24" rx="5" ry="3" fill="#fff" opacity=".7" transform="rotate(-30 21 24)"/></svg>`:'';
 }
 function monster(k,boss,cls='mon'){
  const crown=boss?'<path d="M50 16 48 2l10 8 12-10 12 10 10-8-2 14Z" fill="#ffd34d" stroke="#2b2550" stroke-width="3" stroke-linejoin="round"/>':'';
@@ -448,7 +535,7 @@ function monster(k,boss,cls='mon'){
   bat:`<path d="M48 80C20 50 4 70 6 96C20 86 30 96 40 100ZM92 80C120 50 136 70 134 96C120 86 110 96 100 100Z" fill="#6c5cff" stroke="#2b2550" stroke-width="4" stroke-linejoin="round"/><path d="M48 62 52 40 64 56M92 62 88 40 76 56" fill="#ffd34d" stroke="#2b2550" stroke-width="4" stroke-linejoin="round"/><circle cx="70" cy="88" r="34" fill="#ffd34d" stroke="#2b2550" stroke-width="4"/><circle cx="58" cy="84" r="6" fill="#2b2550"/><circle cx="82" cy="84" r="6" fill="#2b2550"/><path d="M62 102l4 6 4-6 4 6 4-6" stroke="#2b2550" stroke-width="3" fill="#fff" stroke-linejoin="round"/><path d="M112 36l-8 14h8l-6 14" stroke="#ff8a3d" stroke-width="4" fill="none" stroke-linejoin="round"/>`,
   dragon:`<path d="M36 70C6 40 2 70 10 92C20 82 28 86 36 92ZM104 70C134 40 138 70 130 92C120 82 112 86 104 92Z" fill="#ffb0d4" stroke="#2b2550" stroke-width="4" stroke-linejoin="round"/><path d="M44 60 36 32l20 18M96 60l8-28-20 18" fill="#ffd34d" stroke="#2b2550" stroke-width="4" stroke-linejoin="round"/><ellipse cx="70" cy="92" rx="44" ry="40" fill="#ff6b6b" stroke="#2b2550" stroke-width="4"/><ellipse cx="70" cy="110" rx="24" ry="17" fill="#ffe8a8" stroke="#2b2550" stroke-width="3"/><path d="M48 76l14 6M92 76l-14 6" stroke="#2b2550" stroke-width="4" stroke-linecap="round"/><circle cx="56" cy="88" r="6" fill="#2b2550"/><circle cx="84" cy="88" r="6" fill="#2b2550"/><path d="M62 104l4 5 4-5 4 5 4-5" stroke="#2b2550" stroke-width="3" fill="#fff"/>`,
  };
- return `<svg class="${cls}" viewBox="0 -4 140 140" aria-hidden="true">${M[k]||M.jelly}${crown}</svg>`;
+ return `<svg class="${cls}" viewBox="0 -4 140 140" aria-hidden="true"><ellipse cx="70" cy="132" rx="48" ry="6" fill="#1a1240" opacity=".25" filter="url(#fBlush)"/>${M[k]||M.jelly}<ellipse cx="70" cy="88" rx="52" ry="44" fill="url(#gBody)" opacity=".75" style="mix-blend-mode:soft-light"/><ellipse cx="48" cy="62" rx="11" ry="6" fill="#fff" opacity=".65" transform="rotate(-30 48 62)"/><circle cx="38" cy="74" r="3" fill="#fff" opacity=".6"/>${crown}</svg>`;
 }
 function bg(kind){
  const T={town:['#9ddcff','#e6f7ff','#7fd37a','#5bb85a'],forest:['#8fd0b0','#e8fff2','#5fbf6a','#3f9e55'],desert:['#ffd59a','#fff3dc','#f2c46b','#dba64f'],
@@ -462,12 +549,16 @@ function bg(kind){
  if(kind==='castle'||kind==='raid')deco=`<g ${G} fill="#5b4f86"><rect x="170" y="90" width="140" height="124"/><rect x="150" y="70" width="36" height="144"/><rect x="294" y="70" width="36" height="144"/><path d="M146 72l22-30 22 30zM290 72l22-30 22 30z" fill="#ff6b6b"/><path d="M220 214v-40a20 20 0 0 1 40 0v40" fill="#2b2550"/></g><circle cx="80" cy="60" r="18" fill="#fff6c8" opacity=".9"/>`;
  return `<svg class="bg" viewBox="0 0 480 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T[0]}"/><stop offset="1" stop-color="${T[1]}"/></linearGradient></defs>
  <rect width="480" height="260" fill="url(#sk${kind})"/>
- <g fill="#fff" opacity=".85"><ellipse cx="80" cy="50" rx="34" ry="12"/><ellipse cx="104" cy="42" rx="22" ry="14"/><ellipse cx="360" cy="34" rx="40" ry="12"/><ellipse cx="386" cy="26" rx="22" ry="13"/></g>
- <path d="M0 190Q80 140 170 175T340 165T480 170V260H0Z" fill="${T[2]}" opacity=".55"/>
+ <circle cx="${kind==='castle'||kind==='raid'?80:400}" cy="48" r="90" fill="url(#gSun)" opacity="${kind==='castle'||kind==='raid'?.45:.95}"/>
+ <g fill="#fff" opacity=".16"><path d="M400 20 250 260H300Z"/><path d="M400 20 340 260H372Z"/><path d="M400 20 150 260H175Z"/></g>
+ <g fill="#fff" opacity=".85" filter="url(#fBlur)"><ellipse cx="80" cy="50" rx="34" ry="12"/><ellipse cx="104" cy="42" rx="22" ry="14"/><ellipse cx="360" cy="34" rx="40" ry="12"/><ellipse cx="386" cy="26" rx="22" ry="13"/></g>
+ <path d="M0 170Q90 120 200 160T400 140T480 150V260H0Z" fill="${T[2]}" opacity=".45" filter="url(#fBlur)"/><path d="M0 190Q80 140 170 175T340 165T480 170V260H0Z" fill="${T[2]}" opacity=".75"/><rect y="120" width="480" height="100" fill="url(#gHaze)"/>
  ${deco}
- <path d="M0 214Q240 204 480 214V260H0Z" fill="${T[3]}" stroke="#2b2550" stroke-width="3"/>
- <path d="M0 228H480V260H0Z" fill="#c98b5a"/><path d="M0 228H480" stroke="#2b2550" stroke-width="3"/>
- ${Array.from({length:16},(_,i)=>`<circle cx="${i*32+10}" cy="244" r="3" fill="#a86f40"/>`).join('')}
+ <path d="M0 214Q240 204 480 214V260H0Z" fill="${T[3]}" stroke="#2b2550" stroke-width="2.5"/><path d="M0 214Q240 204 480 214V230H0Z" fill="url(#gShadeV)"/>
+ ${Array.from({length:22},(_,i)=>`<path d="M${i*22+6} 216q3-9 5 0q3-7 4 0" fill="${T[3]}" stroke="#2b2550" stroke-width="1.5"/>`).join('')}
+ <path d="M0 228Q240 222 480 228V260H0Z" fill="url(#gGround)"/><path d="M0 228Q240 222 480 228" fill="none" stroke="#2b2550" stroke-width="2.5"/>
+ ${Array.from({length:14},(_,i)=>`<ellipse cx="${i*36+14}" cy="${244+(i%3)*4}" rx="${5+i%3*2}" ry="2.6" fill="#fff" opacity=".22"/>`).join('')}
+ <g fill="#fff">${Array.from({length:10},(_,i)=>`<circle cx="${(i*53+30)%480}" cy="${40+(i*37)%150}" r="${1.2+(i%3)*.8}" opacity="${.35+(i%4)*.15}"/>`).join('')}</g>
  </svg>`;
 }
 
@@ -513,7 +604,7 @@ const title=l=>l>=20?'레전드':l>=15?'마스터':l>=10?'베테랑':l>=5?'정�
 
 /* ============ state & persistence ============ */
 let db=null,user=null,uid=null,canEdit=false,demo=false,joined=null;
-let players={},me=null,tab='home',sub={arena:'duel',shop:'gacha'},editDay=TODAY;
+let players={},me=null,tab='home',sub={arena:'duel',shop:'gacha',closet:'hat'},editDay=TODAY;
 let saveTimer=null,saving=false,dirty=false,busy=false;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2400)}
 function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(save,600)}
@@ -553,7 +644,8 @@ function sanitizeC(raw){
 }
 const A=()=>{me.act=me.act||{};return me.act[TODAY]=me.act[TODAY]||{st:0,adv:0,ar:0,arW:0,rd:0}};
 const list=()=>Object.values(players).filter(p=>p&&p.nick).map(p=>({p,c:calc(p)}));
-const party=()=>list().filter(x=>me&&x.p.squad===me.squad);
+const sq=p=>((p.squad|0)%CFG.squads.length+CFG.squads.length)%CFG.squads.length,sqN=p=>CFG.squads[sq(p)]||'';
+const party=()=>list().filter(x=>me&&sq(x.p)===sq(me));
 
 /* ============ shell ============ */
 const TABS=[['home','마을',IC.home],['adv','모험',IC.adv],['party','파티',IC.party],['arena','아레나',IC.arena],['shop','캡슐',IC.gacha]];
@@ -585,7 +677,7 @@ const quiet=()=>!$('mod')&&!$('creator')&&!busy;
 
 /* ---------- 마을 ---------- */
 function vHome(){
- const c=calc(me),b=badges(),others=list().filter(x=>x.p!==me).sort((x,y)=>(y.p.squad===me.squad)-(x.p.squad===me.squad)||y.c.week-x.c.week).slice(0,3);
+ const c=calc(me),b=badges(),others=list().filter(x=>x.p!==me).sort((x,y)=>(sq(y.p)===sq(me))-(sq(x.p)===sq(me))||y.c.week-x.c.week).slice(0,3);
  const pos=[[50,'walk'],[16,'walk2'],[80,'walk'],[33,'walk2']];
  const actors=[{p:me,mine:1},...others].map((x,i)=>`<div class="actor ${x.mine?'mine':''} ${RM?'':pos[i][1]}" style="left:${pos[i][0]}%;z-index:${x.mine?3:1}"><div class="bob" style="animation-delay:-${i*.4}s">${avatar(x.p)}</div><span class="nm">${x.mine?'나 · ':''}${esc(x.p.nick)}</span></div>${x.p.eq&&x.p.eq.pet?`<div class="pet ${RM?'':pos[i][1]}" style="left:calc(${pos[i][0]}% + 34px)"><div class="bob">${pet(x.p.eq.pet)}</div></div>`:''}`).join('');
  const td=(me.days||{})[TODAY]||{r:[],s:{}};
@@ -593,7 +685,7 @@ function vHome(){
  $('main').innerHTML=`<div class="scene">${bg('town')}
   <div class="side"><button data-open="att" aria-label="출석 체크">${IC.cal}출석${b.att?'<span class="dot"></span>':''}</button><button data-open="mis" aria-label="일일 미션">${IC.mis}미션${b.mis?'<span class="dot"></span>':''}</button><button data-open="pass" aria-label="시즌 패스">${IC.pass}패스${b.pass?'<span class="dot"></span>':''}</button></div>
   <div class="side2"><button data-open="news" aria-label="팀 소식">${IC.news}소식</button><button data-open="info" aria-label="규칙과 리더 설정">${IC.gear}규칙</button></div>
-  <div class="bubble">${esc(lines[new Date().getMinutes()%3])}</div>${actors}</div>
+  <div class="bubble">${esc(lines[new Date().getMinutes()%3])}</div>${actors}${RM?'':Array.from({length:9},(_,i)=>`<i class="mote" style="left:${8+i*10}%;bottom:${30+(i%3)*20}px;animation-delay:-${i*.8}s"></i>`).join('')}</div>
  <div class="pad">
   <button class="recbtn" data-open="rec">${IC.pen}<span><b>오늘의 기록하기</b>루틴과 영업 활동을 기록하면 경험치·골드·행동력을 받아요</span></button>
   <div class="quick">
@@ -634,7 +726,7 @@ function chestRow(arr,st,key,cl){
 function vParty(){
  const r=raidState(),w=wbState(),c=calc(me),a=(me.act||{})[TODAY]||{};
  $('main').innerHTML=`<div class="pad">
- <div class="h">주간 파티 레이드<span class="sub">${esc(CFG.squads[me.squad]||'')} 파티 · ${r?r.rows.length:0}명</span></div>
+ <div class="h">주간 지점 레이드<span class="sub">${esc(sqN(me))} 지점 · ${r?r.rows.length:0}명</span></div>
  ${r?`<div class="bossbox">${bg('raid')}<div class="bn">${esc(r.B.n)}</div>${monster(r.B.m,1)}<div class="hpw"><div class="bar hp"><i style="width:${(1-r.pct)*100}%"></i></div><div class="hpt"><span>남은 HP ${fmt(Math.max(0,r.hp-r.dmg))} / ${fmt(r.hp)}</span><span>${Math.round(r.pct*100)}%</span></div></div></div>
  <div class="card" style="margin-top:10px"><p style="margin:0 0 8px">파티원이 이번 주에 얻은 <b>경험치만큼 자동으로 공격</b>해요. 하루 ${RD_DAY}번, 행동력 10으로 직접 공격할 수도 있어요.</p>
   <div class="row"><button class="btn p" data-raid="1" ${c.st<10||r.pct>=1||(a.rd||0)>=RD_DAY?'disabled':''}>${sz(IC.arena,22)} 공격 (${RD_DAY-(a.rd||0)}/${RD_DAY})</button><span class="sub">한 방 ${fmt(Math.round(c.power*.25))} 피해</span></div>
@@ -647,27 +739,40 @@ function vParty(){
 }
 
 /* ---------- 아레나 (경쟁) ---------- */
+async function shareText(text){
+ try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);toast('복사했어요. 카카오톡 단톡방에 붙여 넣으세요');return}catch(_){}
+ modal(`<button class="x" data-close aria-label="닫기">×</button><div class="h" style="margin-top:0">카톡에 붙여 넣을 글</div><p class="sub" style="text-align:left;margin:0 0 6px">글을 길게 눌러 전체 선택 → 복사한 뒤 단톡방에 붙여 넣으세요.</p><textarea class="t" readonly style="min-height:220px;font-family:inherit">${esc(text)}</textarea>`);
+ const ta=document.querySelector('#mod textarea');if(ta){ta.focus();ta.select()}
+}
+function shareMsg(kind){
+ const L=list(),S=CFG.season;
+ if(kind==='squad'){const r=CFG.squads.map((n,i)=>{const m=L.filter(x=>sq(x.p)===i);return {n,c:m.length,a:m.length?Math.round(m.reduce((s,x)=>s+x.c.week,0)/m.length):0}}).sort((a,b)=>b.a-a.a);
+  return `[영업 길드] 이번 주 지점 대항전 (${WEEK}~)\n`+r.map((x,i)=>`${i+1}위 ${x.n} 지점 · 1인 평균 ${fmt(x.a)}점 (${x.c}명)`).join('\n')+`\n우승 보상: ${CFG.squadReward}\n오늘도 기록하고 함께 레이드 보스 잡아요! 💪`}
+ const r=[...L].sort((a,b)=>b.c.season-a.c.season);
+ return `[영업 길드] ${S.name} 랭킹 (${TODAY} 기준)\n`+r.slice(0,10).map((x,i)=>{const t=[...CFG.tiers].reverse().find(t=>x.c.season>=t.pts);return `${i+1}위 ${x.p.nick} (${sqN(x.p)}) ${fmt(x.c.season)}점${t?' · '+t.name:''}`}).join('\n')+`\n보상은 리더 확인 후 지급돼요.`;
+}
 function rankList(L,f,u){
  const s=[...L].sort((a,b)=>f(b)-f(a));
- return `<ol class="rank">${s.map((x,i)=>`<li class="${x.p===me?'mine':''}"><span class="n">${i<3?['🥇','🥈','🥉'][i]:i+1}</span>${avatar(x.p,{head:1,cls:''})}<span><b>${esc(x.p.nick)}</b><small>Lv.${x.c.lvl} · ${esc(CFG.squads[x.p.squad]||'')}</small></span><span class="p">${fmt(f(x))}${u}</span></li>`).join('')}</ol>`;
+ return `<ol class="rank">${s.map((x,i)=>`<li class="${x.p===me?'mine':''}"><span class="n">${i<3?['🥇','🥈','🥉'][i]:i+1}</span>${avatar(x.p,{head:1,cls:''})}<span><b>${esc(x.p.nick)}</b><small>Lv.${x.c.lvl} · ${esc(sqN(x.p))}</small></span><span class="p">${fmt(f(x))}${u}</span></li>`).join('')}</ol>`;
 }
 function vArena(){
  const c=calc(me),a=(me.act||{})[TODAY]||{},left=AR_DAY-(a.ar||0),L=list(),S=sub.arena;let body='';
  if(S==='duel'){
   const foes=L.filter(x=>x.p!==me).sort((x,y)=>Math.abs(x.c.power-c.power)-Math.abs(y.c.power-c.power));
   body=`<div class="card"><b class="j" style="font-size:20px">내 전투력 ${fmt(c.power)}</b><br><span class="sub">오늘 도전권 ${left}/${AR_DAY} · 승리 시 골드 30, 아레나 점수 +10 (패배 +3)</span></div>
-  <div style="display:grid;gap:8px;margin-top:10px">${foes.length?foes.map(x=>`<div class="card foe">${avatar(x.p,{cls:''})}<span><b>${esc(x.p.nick)}</b><span class="sub">Lv.${x.c.lvl} ${title(x.c.lvl)} · ${esc(CFG.squads[x.p.squad]||'')}<br>전투력 ${fmt(x.c.power)}</span></span><button class="btn b" data-duel="${esc(x.p.uid)}" ${left<1?'disabled':''}>도전</button></div>`).join(''):'<div class="card sub">아직 겨룰 길드원이 없어요.</div>'}</div>
+  <div style="display:grid;gap:8px;margin-top:10px">${foes.length?foes.map(x=>`<div class="card foe">${avatar(x.p,{cls:''})}<span><b>${esc(x.p.nick)}</b><span class="sub">Lv.${x.c.lvl} ${title(x.c.lvl)} · ${esc(sqN(x.p))}<br>전투력 ${fmt(x.c.power)}</span></span><button class="btn b" data-duel="${esc(x.p.uid)}" ${left<1?'disabled':''}>도전</button></div>`).join(''):'<div class="card sub">아직 겨룰 길드원이 없어요.</div>'}</div>
   <div class="h" style="margin-top:14px">아레나 순위<span class="sub">이번 시즌</span></div>${rankList(L,x=>x.c.arS,'점')}`;
  }else if(S==='season'){
-  body=`<p class="sub" style="margin:0 0 8px">${esc(CFG.season.start)} ~ ${esc(CFG.season.end)} · 기록으로 얻은 경험치가 시즌 점수예요. 리더 보상은 이 순위로 정해요.</p>${rankList(L,x=>x.c.season,'점')}
+  body=`<button class="btn" data-share="season" style="width:100%;margin-bottom:10px;background:linear-gradient(#ffe95c,#fcd500)">💬 카카오톡으로 랭킹 공유</button><p class="sub" style="margin:0 0 8px">${esc(CFG.season.start)} ~ ${esc(CFG.season.end)} · 기록으로 얻은 경험치가 시즌 점수예요. 리더 보상은 이 순위로 정해요.</p>${rankList(L,x=>x.c.season,'점')}
   <div class="card" style="margin-top:10px"><b class="j" style="font-size:18px">리더 보상 단계</b>${CFG.tiers.map(t=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span><b>${esc(t.name)}</b> · ${esc(t.reward)}</span><span class="tag ${c.season>=t.pts?'r-SSR':'r-N'}">${fmt(t.pts)}점</span></div>`).join('')}<p class="sub" style="margin:8px 0 0">보상 내용은 예시예요. 리더가 규칙 → 리더 설정에서 바꿀 수 있어요.</p></div>`;
  }else{
-  const sq=CFG.squads.map((n,i)=>{const m=L.filter(x=>x.p.squad===i);return {n,cnt:m.length,avg:m.length?Math.round(m.reduce((s,x)=>s+x.c.week,0)/m.length):0}}).sort((x,y)=>y.avg-x.avg);
-  const mx=Math.max(1,...sq.map(s=>s.avg)),cols=['#ff5a5a','#5b8cff','#ffd34d','#5fd6b0','#ff7eb6','#a77bff'];
-  body=`<div class="card"><b class="j" style="font-size:20px">파티 대항전 · 이번 주</b><p class="sub" style="margin:2px 0 4px">인원이 달라도 공정하게 1인 평균 경험치로 겨뤄요. 우승 보상: ${esc(CFG.squadReward)}</p>
-  ${sq.map((s,i)=>`<div class="sqr"><span>${i===0&&s.avg?'👑 ':''}${esc(s.n)} <span class="sub">${s.cnt}명</span></span><i style="width:${Math.max(4,s.avg/mx*100)}%;background:${cols[i%cols.length]}"></i><span style="text-align:right">${fmt(s.avg)}</span></div>`).join('')}</div>`;
+  const sqs=CFG.squads.map((n,i)=>{const m=L.filter(x=>sq(x.p)===i);return {n,cnt:m.length,avg:m.length?Math.round(m.reduce((s,x)=>s+x.c.week,0)/m.length):0}}).sort((x,y)=>y.avg-x.avg);
+  const mx=Math.max(1,...sqs.map(s=>s.avg)),cols=['#ff5a5a','#5b8cff','#ffd34d','#5fd6b0','#ff7eb6','#a77bff'];
+  body=`<div class="card"><b class="j" style="font-size:20px">지점 대항전 · 이번 주</b><p class="sub" style="margin:2px 0 4px">인원이 달라도 공정하게 1인 평균 경험치로 겨뤄요. 우승 보상: ${esc(CFG.squadReward)}</p>
+  ${sqs.map((s,i)=>`<div class="sqr"><span>${i===0&&s.avg?'👑 ':''}${esc(s.n)} <span class="sub">${s.cnt}명</span></span><i style="width:${Math.max(4,s.avg/mx*100)}%;background:${cols[i%cols.length]}"></i><span style="text-align:right">${fmt(s.avg)}</span></div>`).join('')}<button class="btn" data-share="squad" style="width:100%;margin-top:12px;background:linear-gradient(#ffe95c,#fcd500)">💬 카카오톡으로 결과 공유</button></div>`;
  }
- $('main').innerHTML=`<div class="pad"><div class="seg" role="tablist">${[['duel','1:1 대결'],['squad','파티 대항전'],['season','시즌 랭킹']].map(([k,n])=>`<button data-sub="arena:${k}" class="${S===k?'on':''}" role="tab" aria-selected="${S===k}">${n}</button>`).join('')}</div>${body}</div>`;
+ $('main').innerHTML=`<div class="pad"><div class="seg" role="tablist">${[['duel','1:1 대결','#5b8cff'],['squad','지점 대항전','#ff6fae'],['season','시즌 랭킹','#ff9f43']].map(([k,n,c])=>`<button data-sub="arena:${k}" style="--c:${c}" class="${S===k?'on':''}" role="tab" aria-selected="${S===k}">${n}</button>`).join('')}</div>${body}</div>`;
 }
 
 /* ---------- 캡슐 / 옷장 / 상점 ---------- */
@@ -685,13 +790,15 @@ function vShop(){
    <p class="sub" style="margin:8px 0 0">중복은 골드로 바뀌어요. 꾸미기 아이템은 전투력만 조금 올리고 <b>시즌 점수·리더 보상엔 영향이 없어요.</b></p></div>
    <div class="card" style="margin-top:10px"><b>보석 모으는 곳</b><p class="sub" style="margin:4px 0 6px">출석 · 미션 올클리어 · 모험 첫 클리어 · 레이드 상자 · 시즌 패스</p><div class="row">${Object.entries(RW).map(([r,w])=>`<span class="tag r-${r}">${r} ${w}%</span>`).join('')}</div></div>`;
  }else if(S==='closet'){
-  const slots=[['hat','모자'],['outfit','옷'],['acc','소품'],['pet','펫']];
-  body=`<div class="card" style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center"><div style="text-align:center">${sz(avatar(me,{cls:''}),120,160)}</div><div>${me.eq.pet?sz(pet(me.eq.pet),60):''}<p class="sub" style="margin:4px 0">장착 효과: 전투력 +${Object.values(me.eq).reduce((s,id)=>s+(RPOW[(itemOf(id)||{}).r]||0),0)}<br>모은 아이템 ${inv.length}/${ITEMS.length}</p><button class="btn g" data-open="look" style="font-size:15px">얼굴·머리 바꾸기</button></div></div>
-  ${slots.map(([s,n])=>`<div class="h" style="font-size:19px;margin-top:12px">${n}</div><div class="items">${ITEMS.filter(i=>i.slot===s).map(i=>{const own=inv.includes(i.id),eq=me.eq[s]===i.id;return `<button class="item ${eq?'eq':''} ${own?'':'lockd'}" data-equip="${i.id}" ${own?'':'disabled'}><span class="tag r-${i.r}">${i.r}</span>${itemIcon(i)}${esc(i.name)}<span class="sub">${eq?'착용 중':own?'눌러서 착용':'미보유'}</span></button>`}).join('')}</div>`).join('')}`;
+  const slots=[['hat','모자','#ff6fae'],['outfit','옷','#8b6cff'],['acc','소품','#ff9f43'],['pet','펫','#25c290']],cur=slots.find(x=>x[0]===sub.closet)||slots[0];
+  body=`<div class="closet"><div class="card cdoll" style="--c:${cur[2]}">${bg('town')}<div class="bob">${sz(avatar(me,{cls:''}),150,200)}</div>${me.eq.pet?`<div class="cpet">${sz(pet(me.eq.pet),64)}</div>`:''}<div class="cinfo">장착 효과 전투력 +${Object.values(me.eq).reduce((a,id)=>a+(RPOW[(itemOf(id)||{}).r]||0),0)} · 모은 아이템 ${inv.length}/${ITEMS.length}</div></div>
+  <div><button class="btn g" data-open="look" style="width:100%;margin-bottom:10px">얼굴·머리 바꾸기</button>
+  <div class="ctabs" role="tablist">${slots.map(([k,n,c])=>`<button role="tab" data-ctab2="${k}" aria-selected="${k===cur[0]}" class="${k===cur[0]?'on':''}" style="--c:${c}">${n} <small>${ITEMS.filter(i=>i.slot===k&&inv.includes(i.id)).length}/${ITEMS.filter(i=>i.slot===k).length}</small></button>`).join('')}</div>
+  <div class="cpanel" style="--c:${cur[2]}"><div class="items">${ITEMS.filter(i=>i.slot===cur[0]).map(i=>{const own=inv.includes(i.id),eq=me.eq[cur[0]]===i.id;return `<button class="item r${i.r} ${eq?'eq':''} ${own?'':'lockd'}" data-equip="${i.id}" ${own?'':'disabled'}><span class="tag r-${i.r}">${i.r}</span>${itemIcon(i)}${esc(i.name)}<span class="sub">${eq?'착용 중':own?'눌러서 착용':'미보유'}</span></button>`}).join('')}</div></div></div></div>`;
  }else{
   body=`<p class="sub" style="margin:0 0 8px">N·R 아이템은 골드로 바로 살 수 있어요. SR·SSR은 캡슐에서만 나와요.</p><div class="items">${ITEMS.filter(i=>SHOPP[i.r]).map(i=>{const own=inv.includes(i.id);return `<div class="item"><span class="tag r-${i.r}">${i.r}</span>${itemIcon(i)}${esc(i.name)}<button class="btn ${own?'g':''}" style="min-height:38px;font-size:14px;padding:2px 10px" data-buy="${i.id}" ${own||c.gold<SHOPP[i.r]?'disabled':''}>${own?'보유':sz(IC.go,16)+fmt(SHOPP[i.r])}</button></div>`}).join('')}</div>`;
  }
- $('main').innerHTML=`<div class="pad"><div class="seg" role="tablist">${[['gacha','행운 캡슐'],['closet','옷장'],['store','골드 상점']].map(([k,n])=>`<button data-sub="shop:${k}" class="${S===k?'on':''}" role="tab" aria-selected="${S===k}">${n}</button>`).join('')}</div>${body}</div>`;
+ $('main').innerHTML=`<div class="pad"><div class="seg" role="tablist">${[['gacha','행운 캡슐','#ff6fae'],['closet','옷장 꾸미기','#8b6cff'],['store','골드 상점','#ff9f43']].map(([k,n,c])=>`<button data-sub="shop:${k}" style="--c:${c}" class="${S===k?'on':''}" role="tab" aria-selected="${S===k}">${n}</button>`).join('')}</div>${body}</div>`;
 }
 
 /* ============ modals ============ */
@@ -749,11 +856,11 @@ function openInfo(){
  modal(`<button class="x" data-close aria-label="닫기">×</button><div class="h" style="margin-top:0">게임 규칙</div>
  <div class="card"><b>경험치 = 시즌 점수</b><p class="sub" style="margin:4px 0 0">루틴: ${CFG.routines.map(r=>`${esc(r.name)} +${r.xp}`).join(', ')}<br>영업: ${SALES.map(s=>`${s.name} +${s.xp} (하루 ${s.cap}건까지)`).join(', ')}<br>루틴 3개 이상 이틀 연속 +20, 직업 특기 +30%, 주간 길드 퀘스트 보너스. 레벨 n까지 누적 경험치 ${LVK}×(n−1)².</p></div>
  <div class="card" style="margin-top:8px"><b>재화</b><p class="sub" style="margin:4px 0 0">행동력: 매일 30 + 루틴당 10 + 상담·계약 등으로 충전 (최대 160), 모험·레이드에 써요.<br>골드: 계약 100 · 소개 50 · 레벨업 100 · 미션 · 모험 · 아레나 승리 · 퀘스트. 상점에서 써요.<br>보석: 시작 300 · 출석 · 미션 올클리어 · 모험 첫 클리어 · 레이드 상자 · 시즌 패스. 행운 캡슐에 써요.</p></div>
- <div class="card" style="margin-top:8px"><b>협동과 경쟁</b><p class="sub" style="margin:4px 0 0">파티 레이드: 파티원의 이번 주 경험치 합 + 직접 공격으로 보스를 쓰러뜨려요. 월드 보스: 길드 전체 시즌 점수로 공격해요.<br>아레나 1:1은 하루 ${AR_DAY}번, 파티 대항전은 1인 평균, 시즌 랭킹이 리더 보상 기준이에요.</p></div>
+ <div class="card" style="margin-top:8px"><b>협동과 경쟁</b><p class="sub" style="margin:4px 0 0">파티 레이드: 파티원의 이번 주 경험치 합 + 직접 공격으로 보스를 쓰러뜨려요. 월드 보스: 길드 전체 시즌 점수로 공격해요.<br>아레나 1:1은 하루 ${AR_DAY}번, 지점 대항전은 1인 평균, 시즌 랭킹이 리더 보상 기준이에요.</p></div>
  <p class="credit">캐릭터·몬스터·마을 그림은 모두 이 게임을 위해 새로 그린 오리지널 일러스트예요.</p>
  ${canEdit||demo?`<details class="card" style="margin-top:8px"><summary class="j" style="font-size:18px;cursor:pointer;min-height:32px">리더 설정</summary>
   <label class="f">시즌 이름<input class="t" id="eName"></label><label class="f">시작일<input class="t" id="eStart" type="date"></label><label class="f">종료일<input class="t" id="eEnd" type="date"></label>
-  <label class="f">파티 이름 (쉼표로 구분)<input class="t" id="eSq"></label><label class="f">파티 대항전 우승 보상<input class="t" id="eSqR"></label>
+  <label class="f">지점 이름 (쉼표로 구분, 예: 위드, 어반)<input class="t" id="eSq"></label><label class="f">지점 대항전 우승 보상<input class="t" id="eSqR"></label>
   <label class="f">리워드 단계: 이름,점수,보상<textarea class="t" id="eTier"></textarea></label><label class="f">주간 퀘스트: 이름,항목,목표,경험치<textarea class="t" id="eQ"></textarea></label>
   <label class="f">생활 루틴: 이름,능력치,경험치<textarea class="t" id="eRt"></textarea></label>
   <p class="sub">퀘스트 항목: call · meet · anal · deal · ref · care · routineDays. 능력치: 체력 · 지력 · 매력 · 끈기</p><button class="btn p" id="eSave" style="width:100%">설정 저장</button></details>`:''}`);
@@ -762,29 +869,30 @@ function openInfo(){
 }
 function openMe(){
  const c=calc(me),job=JOBS.find(j=>j.id===me.cls);
- modal(`<button class="x" data-close aria-label="닫기">×</button><div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;text-align:left">${sz(avatar(me,{cls:''}),120,160)}<div><div class="big" style="font-size:24px">${esc(me.nick)}</div><b>Lv.${c.lvl} ${title(c.lvl)}</b><br><span class="sub">${job.name} · ${esc(CFG.squads[me.squad]||'')} 파티</span><div class="bar" style="margin-top:6px"><i style="width:${Math.round((c.total-c.cur)/(c.nxt-c.cur)*100)}%"></i></div><span class="sub">경험치 ${fmt(c.total)} / ${fmt(c.nxt)}</span></div></div>
+ modal(`<button class="x" data-close aria-label="닫기">×</button><div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;text-align:left">${sz(avatar(me,{cls:''}),120,160)}<div><div class="big" style="font-size:24px">${esc(me.nick)}</div><b>Lv.${c.lvl} ${title(c.lvl)}</b><br><span class="sub">${job.name} · ${esc(sqN(me))} 지점</span><div class="bar" style="margin-top:6px"><i style="width:${Math.round((c.total-c.cur)/(c.nxt-c.cur)*100)}%"></i></div><span class="sub">경험치 ${fmt(c.total)} / ${fmt(c.nxt)}</span></div></div>
  <div class="card" style="margin-top:10px;text-align:left">${STATS.map(s=>`<div class="row" style="justify-content:space-between"><b>${s}</b><span>${c.stats[s]}</span></div><div class="bar" style="height:10px;margin-bottom:6px"><i style="width:${Math.min(100,c.stats[s])}%"></i></div>`).join('')}<div class="row" style="justify-content:space-between"><b>전투력</b><b class="j" style="font-size:20px">${fmt(c.power)}</b></div></div>
  <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-open="look">얼굴·머리 바꾸기</button><button class="btn g" data-story="-1">프롤로그 보기</button></div>`,1);
 }
 
 /* character creator */
 let draft=null;
+const CTABS=[['hair','헤어','#ff6fae'],['eye','눈','#5b8cff'],['skin','피부','#ff9f43'],['job','직업·지점','#25c290']];
 function openCreator(edit){
- if(!draft)draft=edit?{look:{...me.look},cls:me.cls,edit:1}:{look:{skin:0,hair:(Math.random()*6)|0,hc:(Math.random()*7)|0,eye:0,ec:0},cls:'counsel',squad:0,nick:''};
+ if(!draft)draft=edit?{look:{...me.look},cls:me.cls,edit:1,tab:'hair'}:{look:{skin:0,hair:(Math.random()*6)|0,hc:(Math.random()*7)|0,eye:0,ec:0},cls:'counsel',squad:0,nick:'',tab:'hair'};
  let el=$('creator');if(!el){el=document.createElement('div');el.className='creator';el.id='creator';$('app').appendChild(el)}
- const L=draft.look,E=draft.edit;
- const opt=(k,n,lab,col)=>`<div class="opt" role="group" aria-label="${lab}">${Array.from({length:n},(_,i)=>`<button data-lk="${k}:${i}" class="${L[k]===i?'on':''}" aria-label="${lab} ${i+1}" aria-pressed="${L[k]===i}">${col?`<span class="sw" style="background:${col[i]}"></span>`:avatar({look:{...L,[k]:i},cls:draft.cls},{head:1,cls:''})}</button>`).join('')}</div>`;
- el.innerHTML=`<div class="h j" style="font-size:26px">${E?'얼굴·머리 바꾸기':'캐릭터 만들기'}</div>
- <div class="prev"><div class="bob">${avatar({look:L,cls:draft.cls},{cls:''})}</div></div>
- ${E?'':`<label class="f">닉네임<input class="t" id="cNick" maxlength="12" placeholder="예: 김팀장" autocomplete="off" value="${esc(draft.nick)}"></label>`}
- <p class="j" style="margin:10px 0 0;font-size:17px">헤어</p>${opt('hair',6,'헤어')}
- <p class="j" style="margin:2px 0 0;font-size:17px">헤어 색</p>${opt('hc',HAIRC.length,'헤어 색',HAIRC)}
- <p class="j" style="margin:2px 0 0;font-size:17px">눈</p>${opt('eye',4,'눈')}
- <p class="j" style="margin:2px 0 0;font-size:17px">눈동자 색</p>${opt('ec',EYEC.length,'눈동자 색',EYEC)}
- <p class="j" style="margin:2px 0 0;font-size:17px">피부</p>${opt('skin',SKIN.length,'피부',SKIN)}
- ${E?'':`<p class="j" style="margin:4px 0 4px;font-size:17px">직업 (기본 옷이 바뀌어요)</p><div class="jobs">${JOBS.map(j=>`<button data-job="${j.id}" class="${draft.cls===j.id?'on':''}" aria-pressed="${draft.cls===j.id}"><b class="j" style="font-size:17px">${j.name}</b><br><span class="sub">${j.desc}</span></button>`).join('')}</div>
- <label class="f">파티<select class="t" id="cSq">${CFG.squads.map((s,i)=>`<option value="${i}" ${+draft.squad===i?'selected':''}>${esc(s)}</option>`).join('')}</select></label>`}
- <div class="row" style="margin:14px 0 30px"><button class="btn p" id="cGo" style="flex:1">${E?'저장':'모험 시작!'}</button>${E?'<button class="btn g" id="cCancel">취소</button>':''}</div>`;
+ const L=draft.look,E=draft.edit,tabs=CTABS.filter(t=>!(E&&t[0]==='job')),T=tabs.find(t=>t[0]===draft.tab)||tabs[0],col=T[2];
+ const opt=(k,n,lab,cs)=>`<p class="olab">${lab}</p><div class="opt" role="group" aria-label="${lab}">${Array.from({length:n},(_,i)=>`<button data-lk="${k}:${i}" class="${L[k]===i?'on':''}" aria-label="${lab} ${i+1}" aria-pressed="${L[k]===i}">${cs?`<span class="sw" style="background:${cs[i]}"></span>`:avatar({look:{...L,[k]:i},cls:draft.cls},{head:1,cls:''})}</button>`).join('')}</div>`;
+ const panel=T[0]==='hair'?opt('hair',6,'헤어 스타일')+opt('hc',HAIRC.length,'헤어 색',HAIRC)
+  :T[0]==='eye'?opt('eye',4,'눈 모양')+opt('ec',EYEC.length,'눈동자 색',EYEC)
+  :T[0]==='skin'?opt('skin',SKIN.length,'피부 톤',SKIN)
+  :`<p class="olab">직업 (기본 옷이 바뀌어요)</p><div class="jobs">${JOBS.map(j=>`<button data-job="${j.id}" class="${draft.cls===j.id?'on':''}" aria-pressed="${draft.cls===j.id}"><b class="j" style="font-size:17px">${j.name}</b><br><span class="sub">${j.desc}</span></button>`).join('')}</div>
+   <p class="olab">지점</p><div class="jobs">${CFG.squads.map((n,i)=>`<button data-sqd="${i}" class="${(draft.squad|0)===i?'on':''}" aria-pressed="${(draft.squad|0)===i}"><b class="j" style="font-size:20px">${esc(n)}</b><br><span class="sub">${esc(n)} 지점 팀원과 한 파티</span></button>`).join('')}</div>`;
+ el.innerHTML=`<div class="cwrap"><div class="cleft"><div class="h j" style="font-size:26px">${E?'얼굴·머리 바꾸기':'캐릭터 만들기'}</div>
+ <div class="prev">${bg('town')}<div class="bob">${avatar({look:L,cls:draft.cls},{cls:''})}</div></div>
+ ${E?'':`<label class="f">닉네임<input class="t" id="cNick" maxlength="12" placeholder="예: 김팀장" autocomplete="off" value="${esc(draft.nick)}"></label>`}</div>
+ <div class="cright"><div class="ctabs" role="tablist">${tabs.map(([k,n,c])=>`<button role="tab" data-ctab="${k}" aria-selected="${k===T[0]}" class="${k===T[0]?'on':''}" style="--c:${c}">${n}</button>`).join('')}</div>
+ <div class="cpanel" style="--c:${col}">${panel}</div>
+ <div class="row" style="margin:14px 0 30px"><button class="btn p" id="cGo" style="flex:1">${E?'저장':'모험 시작!'}</button>${E?'<button class="btn g" id="cCancel">취소</button>':''}</div></div></div>`;
 }
 function closeCreator(){const e=$('creator');if(e)e.remove();draft=null}
 
@@ -870,7 +978,7 @@ function pull(n){
 /* ============ events ============ */
 function myDay(){me.days=me.days||{};const d=me.days[editDay]||{};me.days[editDay]={r:[...(d.r||[])],s:{...(d.s||{})}};return me.days[editDay]}
 function lvCheck(before){const a=calc(me).lvl;if(a>before)toast(`🎉 레벨 업! Lv.${a} ${title(a)} · 골드 +100`)}
-function grabDraft(){if($('cNick'))draft.nick=$('cNick').value;if($('cSq'))draft.squad=+$('cSq').value}
+function grabDraft(){if($('cNick'))draft.nick=$('cNick').value}
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t||t.disabled)return;const D=t.dataset;
  if(D.tab){tab=D.tab;const m=$('mod');if(m)m.remove();render();$('main').scrollTop=0;return}
@@ -890,6 +998,7 @@ document.addEventListener('click',async e=>{
  if(D.chest){const [k,i]=D.chest.split(':'),key=k==='raid'?WEEK:MONTH,g=me.claim[k][key]=me.claim[k][key]||[];if(g.includes(+i))return;g.push(+i);queueSave();const x=(k==='raid'?RAIDC:WBC)[+i];reward(k==='raid'?'레이드 보상!':'월드 보스 보상!',[['ge',x[1]],['go',x[2]]]);return}
  if(D.stage!==undefined){doStage(+D.stage);return}
  if(D.story!==undefined){const ci=+D.story,m=$('mod');if(m)m.remove();if(ci<0)await dialog(PRO);else await dialog(CH[ci].intro,{m:CH[ci].mon,n:CH[ci].bn});render();return}
+ if(D.share){shareText(shareMsg(D.share));return}
  if(D.raid){doRaid();return}
  if(D.duel){doDuel(D.duel);return}
  if(D.pull){pull(+D.pull);return}
@@ -897,6 +1006,9 @@ document.addEventListener('click',async e=>{
  if(D.buy){const it=itemOf(D.buy),c=calc(me);if(!it||me.inv.includes(it.id)||c.gold<SHOPP[it.r])return;me.spent.gold+=SHOPP[it.r];me.inv.push(it.id);me.eq[it.slot]=it.id;queueSave();reward('구매 완료! 바로 착용했어요',[['item',0,it]]);return}
  if(D.lk){grabDraft();const [k,v]=D.lk.split(':');draft.look[k]=+v;openCreator(draft.edit);return}
  if(D.job){grabDraft();draft.cls=D.job;openCreator(0);return}
+ if(D.sqd!==undefined){grabDraft();draft.squad=+D.sqd;openCreator(0);return}
+ if(D.ctab){grabDraft();draft.tab=D.ctab;openCreator(draft.edit);return}
+ if(D.ctab2){sub.closet=D.ctab2;render();return}
  if(t.id==='cCancel'){closeCreator();render();return}
  if(t.id==='cGo'){
   if(draft.edit){me.look={...draft.look};closeCreator();queueSave();render();toast('새 모습이 저장됐어요!');return}
