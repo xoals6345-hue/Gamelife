@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>영업 길드</title>
-<meta name="claude:search" content="팀원들이 매일 생활 루틴과 영업 활동을 기록하면 귀여운 2D 치비 캐릭터가 성장하는 모바일 RPG 스타일 팀 게임. 포근 마을을 지키는 5장짜리 스토리 모험, 파티원이 함께 잡는 주간 레이드와 길드 월드 보스, 팀원과 겨루는 아레나와 시즌 랭킹, 출석·일일 미션·시즌 패스·행운 캡슐 뽑기와 옷장 꾸미기가 있다. 하늘색 마을 배경과 사탕색 버튼, 하단 탭 메뉴가 있는 휴대폰 게임 화면.">
+<meta name="claude:search" content="팀원들이 매일 생활 루틴과 영업 활동을 기록하면 귀여운 2D 치비 캐릭터가 성장하는 모바일 RPG 스타일 팀 게임. 지방에서 인천으로 올라온 새내기 설계사가 부평·주안·송도·인천항 고객들의 보험 사연을 해결하는 5장짜리 스토리 모험, 파티원이 함께 잡는 주간 레이드와 길드 월드 보스, 팀원과 겨루는 아레나와 시즌 랭킹, 출석·일일 미션·시즌 패스·행운 캡슐 뽑기와 옷장 꾸미기가 있다. 하늘색 마을 배경과 사탕색 버튼, 하단 탭 메뉴가 있는 휴대폰 게임 화면.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -85,11 +85,12 @@ svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .node small{position:absolute;bottom:1px;font-size:10px;color:var(--org);font-family:"Noto Sans KR",sans-serif;font-weight:900}
 .chapcard{overflow:hidden;padding:0}
 .chapcard .ban{height:110px;position:relative;border-bottom:3px solid var(--ink)}
-.chapcard .ban .mon{position:absolute;right:10px;bottom:2px;width:96px;height:96px}
+.chapcard .ban .epf{position:absolute;right:14px;bottom:4px;--w:62px}
 .chapcard .ban b{position:absolute;left:12px;top:10px;font:24px "Jua",sans-serif;color:#fff;-webkit-text-stroke:1px var(--ink);text-shadow:0 2px 0 var(--ink)}
 .chapcard .in{padding:10px 12px 12px}
+.next{margin-top:10px;background:#fff8e1;border:2px dashed #ffb020;border-radius:12px;padding:6px 10px;font-size:13px}.next b{display:block;font:15px "Jua",sans-serif}
 .bossbox{position:relative;height:210px;border-radius:18px;overflow:hidden;border:3px solid var(--ink)}
-.bossbox .mon{position:absolute;left:50%;bottom:30px;width:150px;height:150px;transform:translateX(-50%)}
+.bossbox .epf{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);--w:92px}
 .bossbox .bn{position:absolute;left:10px;top:8px;right:10px;color:#fff;font:20px "Jua",sans-serif;text-shadow:0 2px 0 var(--ink)}
 .bossbox .hpw{position:absolute;left:10px;right:10px;bottom:8px}
 .hpt{display:flex;justify-content:space-between;color:#fff;font-weight:900;text-shadow:0 1px 0 #000,0 0 3px #000;font-size:13px}
@@ -162,7 +163,7 @@ svg.bg{position:absolute;inset:0;width:100%;height:100%}
 @keyframes spin{to{transform:rotate(1turn)}}
 .dlg{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(#1b164022,#1b1640dd);cursor:pointer}
 .dlg .who{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px;height:230px}
-.dlg .who svg{width:150px;height:210px;transition:filter .2s,transform .2s}
+.dlg .who>svg{width:150px;height:210px;transition:filter .2s,transform .2s}
 .dlg .who svg.dim{filter:brightness(.45);transform:scale(.9)}
 .dlg .box{margin:0 10px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:12px 14px 12px;min-height:124px;text-align:left}
 .dlg .box b{display:inline-block;background:var(--pur);color:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:0 10px;font:17px "Jua",sans-serif;margin:-28px 0 6px}
@@ -171,8 +172,16 @@ svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .bt{position:absolute;inset:0;z-index:25;background:#000;display:flex;flex-direction:column}
 .bt .arena{position:relative;flex:1;overflow:hidden}
 .bt .h1,.bt .m1{position:absolute;bottom:13%;transition:transform .16s}
-.bt .h1{left:4%}.bt .m1{right:4%}
-.bt .h1 svg{width:130px;height:180px}.bt .m1 svg{width:160px;height:160px}
+.bt .h1{left:4%}.bt .m1{right:4%}.bt .m1:has(.epf){right:calc(4% + 40px)}
+.bt .h1 svg{width:130px;height:180px}.bt .m1 .epf{--w:124px}.bt .m1>svg{width:130px;height:180px}
+.epf{position:relative;display:inline-block;width:var(--w,100px)}
+.epf svg.cl{display:block;width:var(--w,100px);height:calc(var(--w,100px)*1.4);filter:drop-shadow(0 4px 6px #2b255040)}
+.epf.big::before{content:"";position:absolute;left:-15%;right:-15%;bottom:0;height:70%;border-radius:50%;background:radial-gradient(#ff6b6b66,#ff6b6b00 70%)}
+.thought{position:absolute;right:-28%;top:-6%;width:52%;aspect-ratio:1;border-radius:50%;background:#fff;border:2px solid #2b2550;display:grid;place-items:center;box-shadow:0 3px 8px #2b255033;z-index:1}
+.thought::after{content:"";position:absolute;left:-6%;bottom:-6%;width:22%;height:22%;border-radius:50%;background:#fff;border:2px solid #2b2550}
+.thought svg{width:72%;height:72%}
+.thought.ok{background:#c9f6df}.thought.ok span{font:clamp(11px,calc(var(--w,100px)*.16),20px) "Jua",sans-serif;color:#1a8c62}
+.dlg .who .epf{--w:120px;margin-right:46px}
 .bt .hpbox{position:absolute;top:10px;left:10px;right:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px;color:#fff;font:15px "Jua",sans-serif;text-shadow:0 2px 0 #000}
 .hit{animation:shake .25s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -398,30 +407,43 @@ const PASS=Array.from({length:22},(_,i)=>({pts:(i+1)*500,...((i+1)%5===0?{gem:80
 const RAIDC=[[.25,20,200],[.5,30,300],[.75,40,400],[1,60,600]],WBC=[[.5,50,500],[1,100,1000]];
 const RAID_HP=4000,WB_HP=6000;
 
-/* story: 오리지널 세계관 '안심 왕국' */
+/* story: 지방에서 인천으로 올라온 새내기 설계사 이야기 (오리지널) */
+const E=(n,ic,t,o)=>({n,ic,t,old:!!o});
 const CH=[
- {name:'포근 마을',mon:'jelly',mn:'근심 젤리',bn:'왕 근심 젤리',bg:'town',
-  intro:[['npc','큰일났네! 마을 우물가에 근심 젤리들이 몰려들었어.'],['npc','"혹시 아프면 어쩌지?" 하는 걱정이 뭉쳐서 생긴 녀석들이지.'],['me','걱정 마세요, 촌장님. 제가 차근차근 달래 볼게요!']],
-  outro:[['boss','말랑… 이제… 덜 걱정돼…'],['npc','장하네! 마을 사람들 얼굴에 웃음이 돌아왔어.'],['npc','그런데 깜빡 숲 쪽에서 이상한 기운이 느껴진다네.']]},
- {name:'깜빡 숲',mon:'ghost',mn:'깜빡 유령',bn:'망각의 유령왕',bg:'forest',
-  intro:[['npc','깜빡 숲은 "나중에 해야지" 하고 잊힌 약속들이 떠도는 곳이야.'],['me','갱신일, 만기일… 잊어버린 것들이 유령이 됐군요.'],['npc','하나씩 기억을 되찾아 주게. 꼼꼼함이 자네 무기야.']],
-  outro:[['boss','기억났어… 고마워…'],['me','이제 길을 잃지 않을 거예요.'],['npc','다음은 서류 사막이네. 어려운 글자들이 모래처럼 쌓였다더군.']]},
- {name:'서류 사막',mon:'golem',mn:'서류 골렘',bn:'약관 대왕 골렘',bg:'desert',
-  intro:[['npc','어려운 말만 잔뜩 쌓여서 아무도 읽지 못하는 서류 골렘이라네.'],['me','쉬운 말로 풀어 주면 무섭지 않을 거예요!'],['npc','분석가의 눈으로 한 장씩 정리해 보게.']],
-  outro:[['boss','이제… 읽을 수 있다…'],['npc','훌륭해! 사막에 시원한 바람이 부는군.'],['npc','하지만 항구에 폭풍이 몰려오고 있어…']]},
- {name:'폭풍 항구',mon:'bat',mn:'번개 박쥐',bn:'폭풍 박쥐 대장',bg:'port',
-  intro:[['npc','갑작스러운 사고처럼, 번개 박쥐는 예고 없이 덮친다네.'],['me','미리 준비한 사람은 폭풍도 견딜 수 있어요.'],['npc','동료들과 함께라면 더 든든하겠지!']],
-  outro:[['boss','찌릿… 항복이다…'],['me','항구 사람들도 안심이에요.'],['npc','이제 마지막이야. 불안의 성에 리스크 드래곤이 기다리고 있네.']]},
- {name:'불안의 성',mon:'dragon',mn:'불안 꼬마용',bn:'리스크 드래곤',bg:'castle',
-  intro:[['boss','크하하! 모든 불확실함은 나의 힘이다!'],['me','불확실함은 사라지지 않아요. 하지만 대비할 수는 있죠!'],['npc','지금까지 쌓은 습관과 신뢰를 믿게!']],
-  outro:[['boss','이, 이 든든함은…! 나보다 크다니…'],['npc','해냈어! 왕국 전체에 안심이 퍼지고 있네!'],['me','혼자가 아니라 길드가 함께였기에 가능했어요.'],['npc','하지만 걱정은 매일 새로 태어나지. 내일도 기록을 이어가 주게!']]},
+ {name:'부평 원룸촌',sub:'첫 출근',bg:'town',
+  intro:[['npc','부평역 근처 원룸촌부터 돌아봐요. 혼자 사는 사람이 많아서 보험을 잊고 사는 경우가 많거든요.'],['me','저도 이 동네 원룸 살아요. 남 얘기 같지 않네요.'],['npc','그러니까 더 잘 들어 줄 수 있을 거예요. 첫 고객을 만나 봐요!']],
+  eps:[E('옆방 민수','hosp','실비 없이 맹장 수술을 받았는데 병원비가 너무 나왔어요.'),E('편의점 알바 지은','bone','계단에서 넘어져 깁스했는데 알바도 못 나가요.'),E('배달 라이더 준호','car','오토바이 타다 사고 날까 봐 매일 불안해요.'),E('원룸 새댁 수아','doc','엄마가 들어 준 보험이 뭔지 하나도 몰라요.')],
+  boss:E('집주인 할머니','money','보험료는 매달 20만 원씩 나가는데 뭐가 보장되는지 모르겠어.',1),
+  outro:[['boss','이렇게 하나하나 정리해 주니 속이 다 시원하구먼. 우리 아들한테도 소개해 줄게.'],['npc','첫 소개 고객! 신뢰는 이렇게 쌓이는 거예요.'],['npc','다음은 주안 시장이에요. 상인분들은 바빠서 보험 얘기 들을 틈이 없죠.']]},
+ {name:'주안 시장',sub:'상인들의 하루',bg:'market',
+  intro:[['npc','시장 사장님들은 하루 벌어 하루 사는 분이 많아요. 쉬는 날이 곧 손해죠.'],['me','저희 부모님도 고향 장터에서 장사하셨어요. 그 마음 알아요.'],['npc','그럼 그 마음으로 다가가 봐요.']],
+  eps:[E('분식집 사장님','fire','작년에 튀김기에서 불이 날 뻔했어요. 가게 보험이 있나 몰라.'),E('과일가게 이모','bone','박스 나르다 허리를 다쳤는데 청구할 수 있는 줄 몰랐어.',1),E('정육점 사장님','heart','혈압약을 먹는데 이제 보험은 안 되겠죠?'),E('떡집 아저씨','money','보험이 일곱 개인데 같은 보장만 겹쳐 있대요.',1)],
+  boss:E('상인회장님','doc','보험 그거 들 때만 친절하고 줄 때는 안 주잖아!',1),
+  outro:[['boss','청구까지 직접 챙겨 주는 설계사는 처음 보네. 상인회에 내가 소개하지.'],['me','시장 분들이 이제 먼저 인사해 주세요!'],['npc','다음은 송도예요. 바쁜 직장인들은 회사 단체보험만 믿는 경우가 많아요.']]},
+ {name:'송도 오피스',sub:'점심시간 10분',bg:'office',
+  intro:[['npc','송도 빌딩숲 직장인들은 시간이 없어요. 점심시간 10분이 기회예요.'],['me','짧고 쉽게, 핵심만 전해 볼게요!']],
+  eps:[E('신입 개발자 도윤','doc','회사 단체보험만 있으면 충분하지 않나요?'),E('퇴사 준비 중인 박 대리','money','회사 나가면 단체보험도 끝난다는 걸 몰랐어요.'),E('예비 신혼부부','heart','결혼 준비하면서 보험도 같이 정리하고 싶어요.'),E('임신 20주 선배','baby','태아보험은 언제까지 들어야 하는 거예요?')],
+  boss:E('깐깐한 재무팀장','doc','약관 한 줄 한 줄 다 따져 봐야 믿겠어요.'),
+  outro:[['boss','숫자로 차근차근 설명해 주니 납득이 되네요. 팀원들 상담도 부탁해요.'],['npc','대단해요! 이번엔 인천항 쪽이에요. 몸 쓰는 일을 하는 분들이 많아요.']]},
+ {name:'인천항 · 월미도',sub:'바닷바람 속 사람들',bg:'port',
+  intro:[['npc','항구에서 일하는 분들은 사고 위험이 커요. 그만큼 준비가 절실하죠.'],['me','현장에 직접 가서 이야기를 들어 볼게요.']],
+  eps:[E('화물차 기사님','car','운전자보험이 자동차보험이랑 뭐가 달라요?',1),E('크레인 기사 형님','bone','현장에서 다치면 산재만으로 될까 걱정이에요.'),E('월미도 카페 사장님','fire','태풍 오면 가게가 물에 잠길까 봐 잠이 안 와요.'),E('선장님 딸 하린','heart','아빠가 배를 타시는데 혹시 무슨 일이 생기면…')],
+  boss:E('사고 난 택시 기사님','car','어제 사고가 났어요. 뭐부터 해야 할지 모르겠어요…',1),
+  outro:[['boss','병원 서류까지 같이 챙겨 줘서 정말 고마워요.'],['me','이럴 때 옆에 있어 주는 게 제 일이에요.'],['npc','…그런데 아까 고향에서 전화 왔다면서요?']]},
+ {name:'다시, 고향으로',sub:'내가 이 일을 하는 이유',bg:'home',
+  intro:[['me','엄마 전화였어요. 아버지가 밭일하시다 쓰러지셨대요…'],['npc','얼른 내려가 봐요. 지점은 우리가 지킬게요.'],['me','(올라오기 전에 아버지 보험을 정리해 드렸었지… 이번엔 내가 제대로 챙겨야 해.)']],
+  eps:[E('놀란 어머니','heart','병원비가 얼마나 나올지 몰라서 손이 떨려…',1),E('고향 친구 동수','doc','너 보험 일 한다며? 우리 아버지 것도 봐 줄 수 있어?'),E('옆집 할아버지','money','나는 보험이 하나도 없는데 괜찮은 거냐?',1),E('마을 이장님','doc','청구 서류가 이렇게 많은데 뭘 내야 하는 겨?',1)],
+  boss:E('아버지','hosp','…괜히 너 고생만 시키는 것 같구나.',1),
+  outro:[['boss','네가 미리 챙겨 준 덕분에 치료에만 마음 쓸 수 있었다. 고맙다, 우리 막내.'],['me','아버지… 제가 왜 이 일을 하는지 이제 알 것 같아요.'],['npc','(전화) 소식 들었어요. 이제 진짜 설계사가 됐네요.'],['me','인천으로 돌아가서 더 많은 사람들의 "만약에"를 지킬게요!'],['npc','내일도 기록을 이어가요. 우리 지점이 함께할게요.']]},
 ];
-const PRO=[['npc','어서 오게, 새내기 설계사! 여기는 안심 왕국의 포근 마을이라네.'],['npc','요즘 사람들의 "걱정"에서 태어난 몬스터들이 왕국을 어지럽히고 있지.'],
- ['npc','든든 길드의 설계사만이 "안심의 방패"로 그들을 달랠 수 있다네.'],['me','제가… 할 수 있을까요?'],
- ['npc','매일의 작은 습관과 진심 어린 상담이 자네를 강하게 만들 걸세. 기록할수록 힘이 자라지!'],['npc','동료들과 힘을 합쳐 불안의 성의 리스크 드래곤을 물리쳐 주게!']];
+const epOf=i=>{const ch=CH[Math.floor(i/5)];return i%5===4?ch.boss:ch.eps[i%5]};
+const PRO=()=>[['me','(새벽 기차 창밖으로 고향 들판이 멀어진다…)'],['me','엄마, 아빠. 인천 가서 꼭 자리 잡을게요.'],
+ ['npc',`어서 와요! 여기가 ${sqN(me)} 지점이에요. 나는 한결 팀장이에요.`],['npc','보험 영업은 물건을 파는 일이 아니라, 누군가의 "만약에"를 같이 준비해 주는 일이에요.'],
+ ['me','인천에 아는 사람이 하나도 없는데… 저 할 수 있을까요?'],['npc','그래서 매일의 기록이 중요해요. 작은 습관 하나, 전화 한 통이 쌓이면 사람들이 먼저 찾아와요.'],['npc','자, 첫 고객부터 만나러 가 볼까요?']];
 const stageReq=i=>150+i*38;
 const stageRw=i=>({gold:100+i*20,gem:i%5===4?30:10});
-const RAIDB=[{m:'jelly',n:'킹 근심 젤리'},{m:'ghost',n:'망각의 유령왕'},{m:'golem',n:'약관 대왕 골렘'},{m:'bat',n:'폭풍 박쥐 대장'},{m:'dragon',n:'리스크 드래곤'}];
+const RAIDB=[E('화재로 가게를 잃은 사장님','fire','하루아침에 가게가 다 탔어요. 다시 시작할 수 있을까요?',1),E('교통사고 난 택배 기사님','car','몇 주를 못 일하는데 생활비가 걱정이에요.'),E('암 진단 받은 동네 형님','hosp','진단받고 나니 앞이 깜깜해요.'),E('갑자기 쓰러진 경비 아저씨','heart','아파트 순찰 중에 쓰러졌는데 가족이 걱정돼요.',1),E('쌍둥이 조산 가족','baby','아기들이 인큐베이터에 있어요. 비용이 무서워요.')];
+const WBE=E('인천 시민들의 보장 공백','doc','보험이 있는지, 뭐가 되는지 모르는 사람들이 아직 너무 많아요.');
 
 /* ============ art: 오리지널 2D 치비 캐릭터 (레이어 조합) ============ */
 const SKIN=['#ffe1c8','#f7c9a3','#e5ab7f','#b9825a'];
@@ -511,10 +533,10 @@ function avatar(p,opt={}){
  ${eyes(L.eye|0,ec)}
  <g filter="url(#fBlush)"><ellipse cx="38" cy="75" rx="7" ry="4" fill="#ff7a9e" opacity=".6"/><ellipse cx="82" cy="75" rx="7" ry="4" fill="#ff7a9e" opacity=".6"/></g><path d="M35 74l2-2M39 74l2-2M79 74l2-2M83 74l2-2" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
  ${opt.sad?'<path d="M55 80q5-5 10 0" fill="none" stroke="#2b2550" stroke-width="2.2" stroke-linecap="round"/>':'<path d="M55 77q5 5 10 0" fill="#ff6b8a" stroke="#2b2550" stroke-width="2.2" stroke-linecap="round"/>'}
- ${hairFront(hs,hc)}${hat(E.hat,hc)}${acc(E.acc,1)}`;
+ ${hairFront(hs,hc)}${hat(E.hat,hc)}${acc(E.acc,1)}${opt.worry?'<path d="M38 50l12 4M82 50l-12 4" stroke="#2b2550" stroke-width="2.6" stroke-linecap="round"/><path d="M92 40q5 8 0 11q-5-3 0-11z" fill="#9ee6ff" stroke="#2b2550" stroke-width="1.8"/>':''}`;
  return `<svg class="${opt.cls??'av'}" viewBox="${opt.head?'16 -8 88 100':'0 -12 120 168'}" aria-hidden="true">${opt.head?'':body}${head}</svg>`;
 }
-const elder=()=>avatar({look:{skin:0,hair:5,hc:8,eye:1,ec:0},cls:'keeper',eq:{outfit:'o_robe',acc:'a_glasses'}},{cls:''});
+const leader=()=>avatar({look:{skin:1,hair:1,hc:0,eye:1,ec:0},cls:'counsel',eq:{outfit:'suit',acc:'a_glasses'}},{cls:''});
 
 function pet(id){
  const P={
@@ -526,27 +548,37 @@ function pet(id){
  };
  return P[id]?`<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="55" rx="18" ry="3.5" fill="#1a1240" opacity=".2" filter="url(#fBlush)"/>${P[id]}<ellipse cx="30" cy="34" rx="20" ry="18" fill="url(#gBody)" opacity=".8"/><ellipse cx="21" cy="24" rx="5" ry="3" fill="#fff" opacity=".7" transform="rotate(-30 21 24)"/></svg>`:'';
 }
-function monster(k,boss,cls='mon'){
- const crown=boss?'<path d="M50 16 48 2l10 8 12-10 12 10 10-8-2 14Z" fill="#ffd34d" stroke="#2b2550" stroke-width="3" stroke-linejoin="round"/>':'';
- const M={
-  jelly:`<path d="M14 128Q6 50 70 40Q134 50 126 128Z" fill="#7ab8ff" stroke="#2b2550" stroke-width="4"/><path d="M34 70q14-18 34-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".6"/><path d="M44 78l16 6M96 78l-16 6" stroke="#2b2550" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="92" r="6" fill="#2b2550"/><circle cx="86" cy="92" r="6" fill="#2b2550"/><path d="M60 110q10-8 20 0" stroke="#2b2550" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M112 62q7 10 0 15q-7-5 0-15z" fill="#bfe9ff" stroke="#2b2550" stroke-width="2.5"/>`,
-  ghost:`<path d="M24 128V70a46 46 0 0 1 92 0V128l-12-10-12 10-11-10-11 10-11-10-12 10-11-10z" fill="#e3d6ff" stroke="#2b2550" stroke-width="4" stroke-linejoin="round"/><circle cx="54" cy="78" r="7" fill="#2b2550"/><circle cx="86" cy="78" r="7" fill="#2b2550"/><ellipse cx="70" cy="98" rx="7" ry="9" fill="#2b2550"/><circle cx="110" cy="40" r="14" fill="#fff" stroke="#2b2550" stroke-width="3"/><path d="M110 32v8l6 4" stroke="#2b2550" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-  golem:`<rect x="12" y="70" width="22" height="40" rx="6" fill="#f2e6c9" stroke="#2b2550" stroke-width="4"/><rect x="106" y="70" width="22" height="40" rx="6" fill="#f2e6c9" stroke="#2b2550" stroke-width="4"/><rect x="30" y="44" width="80" height="84" rx="8" fill="#f2e6c9" stroke="#2b2550" stroke-width="4"/><path d="M40 60h60M40 108h60M40 118h44" stroke="#c9b48a" stroke-width="4"/><path d="M48 72l14 6M92 72l-14 6" stroke="#2b2550" stroke-width="4" stroke-linecap="round"/><circle cx="56" cy="86" r="5" fill="#2b2550"/><circle cx="84" cy="86" r="5" fill="#2b2550"/><path d="M58 98h24" stroke="#2b2550" stroke-width="4" stroke-linecap="round"/>`,
-  bat:`<path d="M48 80C20 50 4 70 6 96C20 86 30 96 40 100ZM92 80C120 50 136 70 134 96C120 86 110 96 100 100Z" fill="#6c5cff" stroke="#2b2550" stroke-width="4" stroke-linejoin="round"/><path d="M48 62 52 40 64 56M92 62 88 40 76 56" fill="#ffd34d" stroke="#2b2550" stroke-width="4" stroke-linejoin="round"/><circle cx="70" cy="88" r="34" fill="#ffd34d" stroke="#2b2550" stroke-width="4"/><circle cx="58" cy="84" r="6" fill="#2b2550"/><circle cx="82" cy="84" r="6" fill="#2b2550"/><path d="M62 102l4 6 4-6 4 6 4-6" stroke="#2b2550" stroke-width="3" fill="#fff" stroke-linejoin="round"/><path d="M112 36l-8 14h8l-6 14" stroke="#ff8a3d" stroke-width="4" fill="none" stroke-linejoin="round"/>`,
-  dragon:`<path d="M36 70C6 40 2 70 10 92C20 82 28 86 36 92ZM104 70C134 40 138 70 130 92C120 82 112 86 104 92Z" fill="#ffb0d4" stroke="#2b2550" stroke-width="4" stroke-linejoin="round"/><path d="M44 60 36 32l20 18M96 60l8-28-20 18" fill="#ffd34d" stroke="#2b2550" stroke-width="4" stroke-linejoin="round"/><ellipse cx="70" cy="92" rx="44" ry="40" fill="#ff6b6b" stroke="#2b2550" stroke-width="4"/><ellipse cx="70" cy="110" rx="24" ry="17" fill="#ffe8a8" stroke="#2b2550" stroke-width="3"/><path d="M48 76l14 6M92 76l-14 6" stroke="#2b2550" stroke-width="4" stroke-linecap="round"/><circle cx="56" cy="88" r="6" fill="#2b2550"/><circle cx="84" cy="88" r="6" fill="#2b2550"/><path d="M62 104l4 5 4-5 4 5 4-5" stroke="#2b2550" stroke-width="3" fill="#fff"/>`,
- };
- return `<svg class="${cls}" viewBox="0 -4 140 140" aria-hidden="true"><ellipse cx="70" cy="132" rx="48" ry="6" fill="#1a1240" opacity=".25" filter="url(#fBlush)"/>${M[k]||M.jelly}<ellipse cx="70" cy="88" rx="52" ry="44" fill="url(#gBody)" opacity=".75" style="mix-blend-mode:soft-light"/><ellipse cx="48" cy="62" rx="11" ry="6" fill="#fff" opacity=".65" transform="rotate(-30 48 62)"/><circle cx="38" cy="74" r="3" fill="#fff" opacity=".6"/>${crown}</svg>`;
+const EPI={hosp:'<rect x="6" y="6" width="20" height="20" rx="5" fill="#fff" stroke="#2b2550" stroke-width="2"/><path d="M16 10v12M10 16h12" stroke="#ff5a5a" stroke-width="4" stroke-linecap="round"/>',
+ bone:'<path d="M8 11a3 3 0 1 1 4-4l9 9a3 3 0 1 1-4 4 3 3 0 1 1 4 4l-9-9a3 3 0 1 1-4-4z" fill="#fff" stroke="#2b2550" stroke-width="2"/><rect x="5" y="20" width="10" height="8" rx="2" fill="#9ec0ff" stroke="#2b2550" stroke-width="1.6"/>',
+ car:'<path d="M5 20l3-7h16l3 7v5H5z" fill="#ff8a3d" stroke="#2b2550" stroke-width="2" stroke-linejoin="round"/><path d="M10 13l2-4h8l2 4" fill="#bfe9ff" stroke="#2b2550" stroke-width="1.6"/><circle cx="10" cy="25" r="3" fill="#2b2550"/><circle cx="22" cy="25" r="3" fill="#2b2550"/>',
+ fire:'<path d="M16 4c2 5 8 7 8 14a8 8 0 0 1-16 0c0-4 3-6 4-9 1 3 3 3 4 1-1-2-1-4 0-6z" fill="#ff6b3d" stroke="#2b2550" stroke-width="2" stroke-linejoin="round"/><path d="M16 15c2 2 4 3 4 6a4 4 0 0 1-8 0c0-2 2-3 4-6z" fill="#ffd34d"/>',
+ doc:'<rect x="8" y="4" width="16" height="22" rx="2" fill="#fff" stroke="#2b2550" stroke-width="2"/><path d="M11 10h10M11 14h10M11 18h6" stroke="#2b2550" stroke-width="1.8" stroke-linecap="round"/><text x="24" y="28" font-family="Jua,sans-serif" font-size="13" fill="#ff5a5a" stroke="#2b2550" stroke-width=".6">?</text>',
+ money:'<circle cx="16" cy="16" r="10" fill="#ffd34d" stroke="#2b2550" stroke-width="2"/><path d="M16 10v12M13 13h4.5a2 2 0 0 1 0 4h-3a2 2 0 0 0 0 4H19" fill="none" stroke="#b77c00" stroke-width="1.8" stroke-linecap="round"/>',
+ heart:'<path d="M16 27S5 20 5 12a5.5 5.5 0 0 1 11-2 5.5 5.5 0 0 1 11 2c0 8-11 15-11 15z" fill="#ff6fae" stroke="#2b2550" stroke-width="2" stroke-linejoin="round"/><path d="M8 15h5l2-4 3 8 2-4h4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>',
+ baby:'<circle cx="16" cy="17" r="9" fill="#ffe1c8" stroke="#2b2550" stroke-width="2"/><path d="M13 8q3-4 6 0" fill="none" stroke="#2b2550" stroke-width="2"/><circle cx="13" cy="17" r="1.3" fill="#2b2550"/><circle cx="19" cy="17" r="1.3" fill="#2b2550"/><path d="M14 21q2 1.5 4 0" stroke="#2b2550" stroke-width="1.4" fill="none"/>'};
+const OUTS=['jacket','suit','vest','cardi','o_hoodie','o_jersey'];
+function client(ep,happy){
+ const h=hash(ep.n);
+ const look=ep.old?{skin:h%3,hair:[5,1,2][h%3],hc:8,eye:happy?3:1,ec:0}:{skin:h%4,hair:h%6,hc:(h>>3)%8,eye:happy?3:(h>>5)%3,ec:(h>>7)%5};
+ return {look,cls:'counsel',eq:{outfit:OUTS[(h>>9)%OUTS.length]}};
+}
+function epFig(ep,boss,o={}){
+ const happy=!!o.happy;
+ return `<div class="epf ${boss?'big':''} ${happy?'ok':''}">${happy?'<div class="thought ok"><span>해결!</span></div>':`<div class="thought"><svg viewBox="0 0 32 32" aria-hidden="true">${EPI[ep.ic]||EPI.doc}</svg></div>`}${avatar(client(ep,happy),{cls:'cl',sad:!happy,worry:!happy})}</div>`;
 }
 function bg(kind){
  const T={town:['#9ddcff','#e6f7ff','#7fd37a','#5bb85a'],forest:['#8fd0b0','#e8fff2','#5fbf6a','#3f9e55'],desert:['#ffd59a','#fff3dc','#f2c46b','#dba64f'],
-  port:['#7fb4ff','#d6e8ff','#7fd3c4','#4fb3a8'],castle:['#7a6bb8','#d9c9ff','#8a7fb0','#6b5f96'],raid:['#4a3a8a','#a991e8','#6b5f96','#4d4378']}[kind];
+  port:['#7fb4ff','#d6e8ff','#7fd3c4','#4fb3a8'],market:['#ffcf9e','#fff3e3','#f5c27a','#e0a957'],office:['#8fd0ff','#eef8ff','#a8c8e8','#7fb0d8'],home:['#ffb98a','#ffeedd','#a5d67f','#79b85a'],castle:['#7a6bb8','#d9c9ff','#8a7fb0','#6b5f96'],raid:['#4a3a8a','#a991e8','#6b5f96','#4d4378']}[kind];
  const G='stroke="#2b2550" stroke-width="2.5" stroke-linejoin="round"';
  let deco='';
- if(kind==='town')deco=`<g ${G}><rect x="40" y="150" width="60" height="64" fill="#fff3e6"/><path d="M32 152 70 118l38 34Z" fill="#ff8a8a"/><rect x="62" y="180" width="16" height="34" fill="#c98b5a"/><rect x="190" y="164" width="44" height="50" fill="#e8fff2"/><path d="M184 166 212 138l28 28Z" fill="#ffd34d"/><rect x="330" y="140" width="80" height="74" fill="#fff"/><path d="M320 142 370 100l50 42Z" fill="#7a9cff"/><path d="M370 100V64"/><path d="M370 64l22 8-22 8z" fill="#ffd34d"/><rect x="358" y="178" width="24" height="36" fill="#c98b5a"/></g><text x="370" y="166" font-family="Jua,sans-serif" font-size="13" text-anchor="middle" fill="#2b2550">든든 길드</text>`;
+ if(kind==='town')deco=`<g ${G}><rect x="40" y="150" width="60" height="64" fill="#fff3e6"/><path d="M32 152 70 118l38 34Z" fill="#ff8a8a"/><rect x="62" y="180" width="16" height="34" fill="#c98b5a"/><rect x="190" y="164" width="44" height="50" fill="#e8fff2"/><path d="M184 166 212 138l28 28Z" fill="#ffd34d"/><rect x="330" y="140" width="80" height="74" fill="#fff"/><path d="M320 142 370 100l50 42Z" fill="#7a9cff"/><path d="M370 100V64"/><path d="M370 64l22 8-22 8z" fill="#ffd34d"/><rect x="358" y="178" width="24" height="36" fill="#c98b5a"/></g><text x="370" y="166" font-family="Jua,sans-serif" font-size="13" text-anchor="middle" fill="#2b2550">보험 지점</text>`;
  if(kind==='forest')deco=[30,110,330,400,240].map((x,i)=>`<g ${G}><rect x="${x+14}" y="${150-i*4}" width="10" height="${66+i*4}" fill="#9a6a3e"/><circle cx="${x+19}" cy="${132-i*4}" r="${30-i*2}" fill="${i%2?'#4fae6a':'#6fcf7a'}"/></g>`).join('')+'<circle cx="180" cy="80" r="6" fill="#fffb"/><circle cx="300" cy="60" r="4" fill="#fffb"/>';
  if(kind==='desert')deco=`<g ${G}><path d="M60 214V140q0-10 10-10t10 10v74M60 172q-14 0-14-14M80 162q14 0 14-14" fill="#5fbf6a"/><path d="M300 214l40-64 40 64z" fill="#ffe0a3"/><rect x="200" y="186" width="30" height="24" rx="3" fill="#fff" transform="rotate(-10 215 198)"/><rect x="410" y="190" width="26" height="20" rx="3" fill="#fff" transform="rotate(12 423 200)"/><circle cx="400" cy="60" r="26" fill="#fff3a8"/></g>`;
+ if(kind==='market')deco=`<g ${G}>${[30,150,270,390].map((x,i)=>`<rect x="${x}" y="160" width="90" height="54" fill="#fff3e6"/><path d="M${x-6} 160h102l-8-26H${x+2}z" fill="${['#ff6b6b','#5b8cff','#ffb020','#25c290'][i]}"/><path d="M${x+14} 134l-4 26M${x+38} 134v26M${x+62} 134l4 26" stroke="#fff" stroke-width="5"/><rect x="${x+6}" y="182" width="78" height="14" rx="3" fill="#c98b5a"/>`).join('')}</g>${[40,60,170,190,300,320,410,430].map((x,i)=>`<circle cx="${x}" cy="180" r="7" fill="${['#ff5a5a','#ffb020','#9be06a','#ff8ab8'][i%4]}" stroke="#2b2550" stroke-width="1.5"/>`).join('')}<text x="240" y="122" font-family="Jua,sans-serif" font-size="18" text-anchor="middle" fill="#2b2550">주안 시장</text>`;
+ if(kind==='office')deco=`<g ${G}>${[[20,70,70],[100,40,60],[170,90,80],[260,20,70],[340,60,60],[410,100,60]].map(([x,y,w],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${214-y}" fill="${['#cfe6ff','#e6f0ff','#bcd8f5','#dbe9ff','#c6dcf8','#e9f1ff'][i]}"/>${Array.from({length:Math.floor((200-y)/22)},(_,r)=>`<rect x="${x+8}" y="${y+12+r*22}" width="${w-16}" height="10" fill="#ffffffaa" stroke="none"/>`).join('')}`).join('')}</g>`;
+ if(kind==='home')deco=`<g ${G}><path d="M0 150Q80 90 160 140T320 120T480 140V214H0Z" fill="#8cc6a0"/>${Array.from({length:6},(_,i)=>`<path d="M${i*80} 196h80" stroke="#6fae5a" stroke-width="2"/>`).join('')}<rect x="300" y="160" width="90" height="54" fill="#fff6e6"/><path d="M288 164q57-34 114 0q-10-4-14 6H302q-4-10-14-6z" fill="#5a6d8a"/><rect x="334" y="182" width="22" height="32" fill="#c98b5a"/><rect x="80" y="150" width="10" height="64" fill="#9a6a3e"/><circle cx="85" cy="138" r="26" fill="#6fcf7a"/></g>${[70,92,98,76].map((x,i)=>`<circle cx="${x}" cy="${130+i*6}" r="4" fill="#ff8a3d"/>`).join('')}`;
  if(kind==='port')deco=`<rect x="0" y="176" width="480" height="40" fill="#5b8cff" opacity=".6"/><g ${G}><path d="M300 186h90l-12 18h-66z" fill="#c98b5a"/><path d="M342 186V124l34 46z" fill="#fff"/><rect x="40" y="140" width="50" height="74" fill="#fff"/><path d="M34 142 65 114l31 28z" fill="#ff8a8a"/></g><path d="M200 40l-14 24h12l-10 22" stroke="#ffd34d" stroke-width="5" fill="none"/>`;
- if(kind==='castle'||kind==='raid')deco=`<g ${G} fill="#5b4f86"><rect x="170" y="90" width="140" height="124"/><rect x="150" y="70" width="36" height="144"/><rect x="294" y="70" width="36" height="144"/><path d="M146 72l22-30 22 30zM290 72l22-30 22 30z" fill="#ff6b6b"/><path d="M220 214v-40a20 20 0 0 1 40 0v40" fill="#2b2550"/></g><circle cx="80" cy="60" r="18" fill="#fff6c8" opacity=".9"/>`;
+ if(kind==='castle'||kind==='raid')deco=`<g ${G}>${[[10,90,60],[80,50,70],[160,110,60],[230,30,80],[320,80,60],[390,60,80]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${214-y}" fill="#3f3a78"/>${Array.from({length:Math.floor((200-y)/20)},(_,r)=>Array.from({length:3},(_,c)=>`<rect x="${x+8+c*(w-16)/3}" y="${y+12+r*20}" width="${(w-16)/3-4}" height="8" fill="${(r+c+x)%3?'#ffe08a':'#5a5499'}" stroke="none"/>`).join('')).join('')}`).join('')}</g><circle cx="80" cy="40" r="16" fill="#fff6c8" opacity=".9"/><text x="440" y="30" font-size="14" fill="#fff" opacity=".7">✦</text>`;
  return `<svg class="bg" viewBox="0 0 480 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T[0]}"/><stop offset="1" stop-color="${T[1]}"/></linearGradient></defs>
  <rect width="480" height="260" fill="url(#sk${kind})"/>
  <circle cx="${kind==='castle'||kind==='raid'?80:400}" cy="48" r="90" fill="url(#gSun)" opacity="${kind==='castle'||kind==='raid'?.45:.95}"/>
@@ -702,12 +734,12 @@ function vHome(){
 /* ---------- 모험 (스토리) ---------- */
 function vAdv(){
  const c=calc(me),cur=c.cleared;
- $('main').innerHTML=`<div class="pad"><div class="h">모험 · 안심 왕국 이야기<span class="sub">한 번에 행동력 10</span></div>
- ${CH.map((ch,ci)=>{const lock=cur<ci*5;return `<div class="card chapcard" style="margin-bottom:12px;${lock?'filter:grayscale(.65)':''}"><div class="ban">${bg(ch.bg)}<b>${ci+1}장 · ${ch.name}</b>${monster(ch.mon,0)}</div>
-  <div class="in"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="sub">${lock?'이전 장을 클리어하면 열려요':`적: ${ch.mn} · 보스: ${ch.bn}`}</span>${lock?'':`<button class="btn g" style="min-height:36px;font-size:14px;padding:2px 10px;flex:none" data-story="${ci}">이야기</button>`}</div>
-  <div class="chap">${[0,1,2,3,4].map(s=>{const i=ci*5+s,done=i<cur,isCur=i===cur;return `<button class="node ${s===4?'boss':''} ${i>cur?'lock':''} ${isCur?'cur':''}" data-stage="${i}" ${i>cur?'disabled':''} aria-label="${ci+1}-${s+1} 스테이지${done?' 클리어':''}">${s===4?'BOSS':`${ci+1}-${s+1}`}${done?'<small>★★★</small>':isCur?`<small>${fmt(stageReq(i))}</small>`:''}</button>`}).join('')}</div></div></div>`}).join('')}
- ${cur>=25?'<div class="card" style="text-align:center"><b class="j" style="font-size:22px">모든 장 클리어!</b><p class="sub">파티 레이드와 아레나에서 계속 겨뤄 보세요.</p></div>':''}
- <p class="sub" style="text-align:center">노란 숫자는 권장 전투력이에요. 내 전투력 ${fmt(c.power)} · 기록할수록 능력치가 올라요.</p></div>`;
+ $('main').innerHTML=`<div class="pad"><div class="h">모험 · 인천 상경기<span class="sub">한 번에 행동력 10</span></div>
+ ${CH.map((ch,ci)=>{const lock=cur<ci*5;return `<div class="card chapcard" style="margin-bottom:12px;${lock?'filter:grayscale(.65)':''}"><div class="ban">${bg(ch.bg)}<b>${ci+1}장 · ${ch.name}</b>${epFig(lock?ch.eps[0]:epOf(Math.min(Math.max(cur,ci*5),ci*5+4)),0,{happy:cur>=ci*5+5})}</div>
+  <div class="in"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="sub">${lock?'이전 장을 클리어하면 열려요':`${ch.sub} · 고객 ${Math.min(5,Math.max(0,cur-ci*5))}/5 해결`}</span>${lock?'':`<button class="btn g" style="min-height:36px;font-size:14px;padding:2px 10px;flex:none" data-story="${ci}">이야기</button>`}</div>
+  <div class="chap">${[0,1,2,3,4].map(s=>{const i=ci*5+s,done=i<cur,isCur=i===cur;return `<button class="node ${s===4?'boss':''} ${i>cur?'lock':''} ${isCur?'cur':''}" data-stage="${i}" ${i>cur?'disabled':''} aria-label="${ci+1}-${s+1} 스테이지${done?' 클리어':''}">${s===4?'BOSS':`${ci+1}-${s+1}`}${done?'<small>★★★</small>':isCur?`<small>${fmt(stageReq(i))}</small>`:''}</button>`}).join('')}</div>${!lock&&cur>=ci*5&&cur<ci*5+5?(()=>{const ep=epOf(cur);return `<div class="next"><b>다음 고객 · ${esc(ep.n)}</b>"${esc(ep.t)}"</div>`})():''}</div></div>`}).join('')}
+ ${cur>=25?'<div class="card" style="text-align:center"><b class="j" style="font-size:22px">인천 상경기 완결!</b><p class="sub">지점 레이드와 아레나에서 계속 성장해 보세요.</p></div>':''}
+ <p class="sub" style="text-align:center">노란 숫자는 상담에 필요한 권장 전투력이에요. 내 전투력 ${fmt(c.power)} · 기록할수록 능력치가 올라요.</p></div>`;
 }
 
 /* ---------- 파티 (협동) ---------- */
@@ -727,14 +759,14 @@ function vParty(){
  const r=raidState(),w=wbState(),c=calc(me),a=(me.act||{})[TODAY]||{};
  $('main').innerHTML=`<div class="pad">
  <div class="h">주간 지점 레이드<span class="sub">${esc(sqN(me))} 지점 · ${r?r.rows.length:0}명</span></div>
- ${r?`<div class="bossbox">${bg('raid')}<div class="bn">${esc(r.B.n)}</div>${monster(r.B.m,1)}<div class="hpw"><div class="bar hp"><i style="width:${(1-r.pct)*100}%"></i></div><div class="hpt"><span>남은 HP ${fmt(Math.max(0,r.hp-r.dmg))} / ${fmt(r.hp)}</span><span>${Math.round(r.pct*100)}%</span></div></div></div>
- <div class="card" style="margin-top:10px"><p style="margin:0 0 8px">파티원이 이번 주에 얻은 <b>경험치만큼 자동으로 공격</b>해요. 하루 ${RD_DAY}번, 행동력 10으로 직접 공격할 수도 있어요.</p>
-  <div class="row"><button class="btn p" data-raid="1" ${c.st<10||r.pct>=1||(a.rd||0)>=RD_DAY?'disabled':''}>${sz(IC.arena,22)} 공격 (${RD_DAY-(a.rd||0)}/${RD_DAY})</button><span class="sub">한 방 ${fmt(Math.round(c.power*.25))} 피해</span></div>
+ ${r?`<div class="bossbox">${bg('raid')}<div class="bn">${esc(r.B.n)}</div>${epFig(r.B,1,{happy:r.pct>=1})}<div class="hpw"><div class="bar hp"><i style="width:${(1-r.pct)*100}%"></i></div><div class="hpt"><span>남은 걱정 ${fmt(Math.max(0,r.hp-r.dmg))} / ${fmt(r.hp)}</span><span>${Math.round(r.pct*100)}%</span></div></div></div>
+ <div class="card" style="margin-top:10px"><p style="margin:0 0 4px;font-weight:700">"${esc(r.B.t)}"</p><p class="sub" style="margin:0 0 8px">이번 주 지점 공동 고객이에요. 지점원들이 얻은 <b>경험치만큼 걱정이 줄어들고</b>, 하루 ${RD_DAY}번 행동력 10으로 직접 상담할 수도 있어요.</p>
+  <div class="row"><button class="btn p" data-raid="1" ${c.st<10||r.pct>=1||(a.rd||0)>=RD_DAY?'disabled':''}>💬 직접 상담 (${RD_DAY-(a.rd||0)}/${RD_DAY})</button><span class="sub">한 번에 걱정 −${fmt(Math.round(c.power*.25))}</span></div>
   ${chestRow(RAIDC,r,WEEK,'raid')}
   <div class="contrib">${r.rows.map(x=>`<div>${avatar(x.x.p,{head:1,cls:''})}<span>${esc(x.x.p.nick)}${x.x.p===me?' (나)':''}<div class="bar" style="height:10px"><i style="width:${r.dmg?x.dmg/r.dmg*100:0}%"></i></div></span><b style="text-align:right">${fmt(x.dmg)}</b></div>`).join('')}</div></div>`:'<div class="card">파티원이 없어요.</div>'}
- <div class="h" style="margin-top:16px">길드 월드 보스<span class="sub">${esc(CFG.season.name)} · 길드 전체</span></div>
- ${w?`<div class="bossbox" style="height:180px">${bg('castle')}<div class="bn">거대 리스크 드래곤</div>${monster('dragon',1)}<div class="hpw"><div class="bar hp"><i style="width:${(1-w.pct)*100}%"></i></div><div class="hpt"><span>길드원 ${w.L.length}명의 시즌 점수 합계</span><span>${Math.round(w.pct*100)}%</span></div></div></div>
- <div class="card" style="margin-top:10px"><p class="sub" style="margin:0">모두의 시즌 점수가 쌓일수록 쓰러져요. 혼자서는 못 잡는 보스예요!</p>${chestRow(WBC,w,MONTH,'wb')}</div>`:''}
+ <div class="h" style="margin-top:16px">길드 공동 미션<span class="sub">${esc(CFG.season.name)} · 길드 전체</span></div>
+ ${w?`<div class="bossbox" style="height:200px">${bg('raid')}<div class="bn">${esc(WBE.n)}</div>${epFig(WBE,1,{happy:w.pct>=1})}<div class="hpw"><div class="bar hp"><i style="width:${(1-w.pct)*100}%"></i></div><div class="hpt"><span>길드원 ${w.L.length}명의 시즌 점수 합계</span><span>${Math.round(w.pct*100)}%</span></div></div></div>
+ <div class="card" style="margin-top:10px"><p class="sub" style="margin:0">"${esc(WBE.t)}" 모두의 시즌 점수가 쌓일수록 공백이 메워져요. 혼자서는 못 하는 일이에요!</p>${chestRow(WBC,w,MONTH,'wb')}</div>`:''}
  </div>`;
 }
 
@@ -900,8 +932,8 @@ function closeCreator(){const e=$('creator');if(e)e.remove();draft=null}
 function dialog(lines,boss){
  return new Promise(res=>{
   busy=true;let i=0;const d=document.createElement('div');d.className='dlg';d.setAttribute('role','dialog');d.tabIndex=0;$('app').appendChild(d);
-  const draw=()=>{const [w,t]=lines[i];const name=w==='npc'?'봄이 촌장':w==='me'?esc(me.nick):esc(boss?boss.n:'???');
-   const L=avatar(me,{cls:w==='me'?'':'dim'}),R=w==='boss'&&boss?monster(boss.m,1,''):elder().replace('class=""',`class="${w==='npc'?'':'dim'}"`);
+  const draw=()=>{const [w,t]=lines[i];const name=w==='npc'?'한결 팀장':w==='me'?esc(me.nick):esc(boss?boss.n:'???');
+   const L=avatar(me,{cls:w==='me'?'':'dim'}),R=w==='boss'&&boss?epFig(boss,0,{happy:!!boss.happy}):leader().replace('class=""',`class="${w==='npc'?'':'dim'}"`);
    d.innerHTML=`<div class="who">${L}${R}</div><div class="box"><b>${name}</b><p>${esc(t)}</p><small>눌러서 계속 ▶ ${i+1}/${lines.length}</small></div>`};
   const next=()=>{i++;if(i>=lines.length){d.remove();busy=false;res()}else draw()};
   draw();d.focus();d.addEventListener('click',next);d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}});
@@ -911,23 +943,23 @@ function dialog(lines,boss){
 /* battle (자동 전투 연출) */
 async function battle(o){
  busy=true;const R=rng(o.seed);const b=document.createElement('div');b.className='bt';
- b.innerHTML=`<div class="arena">${bg(o.bg)}<div class="hpbox"><div>${esc(me.nick)}<div class="bar"><i id="bh" style="width:100%"></i></div></div><div style="text-align:right">${esc(o.foeName)}<div class="bar hp"><i id="bm" style="width:100%"></i></div></div></div>
+ b.innerHTML=`<div class="arena">${bg(o.bg)}<div class="hpbox"><div>${esc(me.nick)}${o.talk?' · 멘탈':''}<div class="bar"><i id="bh" style="width:100%"></i></div></div><div style="text-align:right">${esc(o.foeName)}${o.talk?' · 걱정':''}<div class="bar hp"><i id="bm" style="width:100%"></i></div></div></div>
  <div class="h1" id="bH">${avatar(me,{cls:''})}</div><div class="m1" id="bM">${o.foeHtml}</div></div>
- <div class="foot"><span id="bLog">전투 시작!</span><button class="btn g" id="bSkip" style="min-height:40px;font-size:15px">건너뛰기 ▶▶</button></div>`;
+ <div class="foot"><span id="bLog">${o.talk?'상담 시작!':'전투 시작!'}</span><button class="btn g" id="bSkip" style="min-height:40px;font-size:15px">건너뛰기 ▶▶</button></div>`;
  $('app').appendChild(b);let skip=false;b.querySelector('#bSkip').onclick=()=>skip=true;
- let hH=o.heroHp,hM=o.foeHp;const hMax=hH,mMax=hM;let win=false;
+ const TK=o.talk;let hH=o.heroHp,hM=o.foeHp;const hMax=hH,mMax=hM;let win=false;
  const H=b.querySelector('#bH'),M=b.querySelector('#bM'),ar=b.querySelector('.arena'),log=b.querySelector('#bLog');
- const num=(el,v,cr)=>{const n=document.createElement('div');n.className='dmg'+(cr?' cr':'');n.textContent=fmt(v)+(cr?'!':'');const rc=el.getBoundingClientRect(),ra=ar.getBoundingClientRect();n.style.left=(rc.left-ra.left+rc.width/2-24)+'px';n.style.top=(rc.top-ra.top+10)+'px';ar.appendChild(n);setTimeout(()=>n.remove(),1000)};
+ const num=(el,v,cr)=>{const n=document.createElement('div');n.className='dmg'+(cr?' cr':'');n.textContent=(o.talk&&el===M?'걱정 −':'')+fmt(v)+(cr?'!':'');const rc=el.getBoundingClientRect(),ra=ar.getBoundingClientRect();n.style.left=(rc.left-ra.left+rc.width/2-24)+'px';n.style.top=(rc.top-ra.top+10)+'px';ar.appendChild(n);setTimeout(()=>n.remove(),1000)};
  await wait(300);
  for(let r=0;r<14;r++){
   const cr=R()<.15,d=Math.round(o.heroAtk*(.8+R()*.4)*(cr?1.8:1));hM-=d;
-  if(!skip){log.textContent=cr?'크리티컬!':'공격!';H.style.transform='translateX(60px)';await wait(150);H.style.transform='';M.classList.add('hit');num(M,d,cr);await wait(280);M.classList.remove('hit')}
+  if(!skip){log.textContent=TK?(cr?'딱 맞는 해결책 제시!':['공감하며 경청','보장분석으로 정리','쉬운 말로 설명','청구 방법 안내'][r%4]):(cr?'크리티컬!':'공격!');H.style.transform='translateX(60px)';await wait(150);H.style.transform='';M.classList.add('hit');num(M,d,cr);await wait(280);M.classList.remove('hit')}
   b.querySelector('#bm').style.width=Math.max(0,hM/mMax*100)+'%';if(hM<=0){win=true;break}
   const d2=Math.round(o.foeAtk*(.8+R()*.4));hH-=d2;
-  if(!skip){log.textContent='반격을 받았어요';M.style.transform='translateX(-60px)';await wait(150);M.style.transform='';H.classList.add('hit');num(H,d2);await wait(300);H.classList.remove('hit')}
+  if(!skip){log.textContent=TK?['"생각 좀 해 볼게요…"','"보험은 다 비슷하던데…"','"요즘 돈이 빠듯해서요"','"가족이랑 상의해 볼게요"'][r%4]:'반격을 받았어요';M.style.transform='translateX(-60px)';await wait(150);M.style.transform='';H.classList.add('hit');num(H,d2);await wait(300);H.classList.remove('hit')}
   b.querySelector('#bh').style.width=Math.max(0,hH/hMax*100)+'%';if(hH<=0)break;
  }
- log.textContent=win?'승리!':'패배…';await wait(skip?60:600);b.remove();busy=false;
+ if(win&&o.done)M.innerHTML=o.done;log.textContent=win?(TK?'상담 성공! 걱정이 풀렸어요':'승리!'):(TK?'오늘은 여기까지… 다시 찾아가요':'패배…');await wait(skip?300:900);b.remove();busy=false;
  return {win,stars:win?(hH/hMax>.66?3:hH/hMax>.33?2:1):0};
 }
 
@@ -935,21 +967,22 @@ async function battle(o){
 async function doStage(i){
  const c=calc(me);if(c.st<10){toast('행동력이 부족해요. 기록하면 충전돼요!');return}
  if(i>c.cleared)return;
- const ch=CH[Math.floor(i/5)],boss=i%5===4,req=stageReq(i);
- if(i%5===0&&(me.story.seen|0)<=Math.floor(i/5)){await dialog(ch.intro,{m:ch.mon,n:ch.bn});me.story.seen=Math.floor(i/5)+1}
+ const ch=CH[Math.floor(i/5)],boss=i%5===4,req=stageReq(i),ep=epOf(i);
+ if(i%5===0&&(me.story.seen|0)<=Math.floor(i/5)){await dialog(ch.intro,ch.eps[0]);me.story.seen=Math.floor(i/5)+1}
+ await dialog([['boss',ep.t]],ep);
  A().st+=10;A().adv+=1;queueSave();renderTop();
- const res=await battle({bg:ch.bg,foeHtml:monster(ch.mon,boss,''),foeName:boss?ch.bn:ch.mn,heroHp:c.power,heroAtk:c.power*.28,foeHp:req*1.1,foeAtk:req*.22,seed:Date.now()});
+ const res=await battle({talk:1,bg:ch.bg,foeHtml:epFig(ep,boss),done:epFig(ep,boss,{happy:1}),foeName:ep.n,heroHp:c.power,heroAtk:c.power*.28,foeHp:req*1.1,foeAtk:req*.22,seed:Date.now()});
  if(res.win){
   const first=i===me.story.c;if(first)me.story.c=i+1;queueSave();
-  if(boss&&first)await dialog(ch.outro,{m:ch.mon,n:ch.bn});
-  const r=stageRw(i);reward(`${'★'.repeat(res.stars)} 클리어!`,first?[['go',r.gold],['ge',r.gem]]:[],first?(boss&&i<24?`<p>${CH[Math.floor(i/5)+1].name}이(가) 열렸어요!</p>`:''):'<p class="sub">이미 클리어한 스테이지예요. 미션은 채워졌어요.</p>');
- }else modal(`<div class="big">아쉬워요!</div>${sz(avatar(me,{sad:1,cls:''}),110,150)}<p>권장 전투력 ${fmt(req)} · 내 전투력 ${fmt(c.power)}</p><p class="sub">루틴과 영업 활동을 기록하면 능력치가 올라 더 강해져요. 옷장에서 장비를 껴도 조금 강해져요.</p><button class="btn" data-close style="width:100%">확인</button>`,1);
+  if(boss&&first)await dialog(ch.outro,{...ep,happy:1});
+  const r=stageRw(i);reward(`${'★'.repeat(res.stars)} 상담 성공!`,first?[['go',r.gold],['ge',r.gem]]:[],first?(boss&&i<24?`<p>${Math.floor(i/5)+2}장 「${CH[Math.floor(i/5)+1].name}」이 열렸어요!</p>`:''):'<p class="sub">이미 도와드린 고객이에요. 미션은 채워졌어요.</p>');
+ }else modal(`<div class="big">다음에 다시 찾아가요</div>${sz(avatar(me,{sad:1,cls:''}),110,150)}<p>권장 전투력 ${fmt(req)} · 내 전투력 ${fmt(c.power)}</p><p class="sub">루틴과 영업 활동을 기록하면 능력치가 올라 더 강해져요. 옷장에서 장비를 껴도 조금 강해져요.</p><button class="btn" data-close style="width:100%">확인</button>`,1);
  render();
 }
 async function doDuel(fid){
  const foe=list().find(x=>x.p.uid===fid);if(!foe)return;const a=A();if(a.ar>=AR_DAY){toast('오늘 도전권을 모두 썼어요');return}
  const c=calc(me);a.ar+=1;queueSave();
- const res=await battle({bg:'castle',foeHtml:avatar(foe.p,{cls:''}).replace('<svg','<svg style="transform:scaleX(-1)"'),foeName:foe.p.nick,heroHp:c.power,heroAtk:c.power*.28,foeHp:foe.c.power,foeAtk:foe.c.power*.28,seed:hash(TODAY+uid+fid+a.ar)});
+ const res=await battle({bg:'office',foeHtml:avatar(foe.p,{cls:''}).replace('<svg','<svg style="transform:scaleX(-1)"'),foeName:foe.p.nick,heroHp:c.power,heroAtk:c.power*.28,foeHp:foe.c.power,foeAtk:foe.c.power*.28,seed:hash(TODAY+uid+fid+a.ar)});
  if(res.win){A().arW+=1;queueSave();reward('아레나 승리!',[['go',30]],'<p class="sub">아레나 점수 +10</p>')}
  else modal(`<div class="big">패배…</div><p>${esc(foe.p.nick)}님이 이겼어요. 아레나 점수 +3</p><button class="btn" data-close style="width:100%">확인</button>`,1);
  render();
@@ -957,8 +990,8 @@ async function doDuel(fid){
 async function doRaid(){
  const c=calc(me),a=A();if(c.st<10||a.rd>=RD_DAY)return;a.st+=10;a.rd+=1;queueSave();
  const r=raidState(),hit=Math.round(c.power*.25);
- await battle({bg:'raid',foeHtml:monster(r.B.m,1,''),foeName:r.B.n,heroHp:c.power,heroAtk:hit/3,foeHp:hit,foeAtk:c.power*.04,seed:Date.now()});
- toast(`${fmt(hit)} 피해! 파티원들과 함께 쓰러뜨려요`);render();
+ await battle({talk:1,bg:'raid',foeHtml:epFig(r.B,1),foeName:r.B.n,heroHp:c.power,heroAtk:hit/3,foeHp:hit,foeAtk:c.power*.04,seed:Date.now()});
+ toast(`걱정 −${fmt(hit)}! 지점원들과 함께 도와드려요`);render();
 }
 function pull(n){
  const c=calc(me),cost=n===10?G10:G1;if(c.gem<cost){toast('보석이 부족해요');return}
@@ -997,7 +1030,7 @@ document.addEventListener('click',async e=>{
  if(D.pass!==undefined){const i=+D.pass;if(me.claim.pass.includes(i))return;me.claim.pass.push(i);queueSave();renderTop();renderNav();openPass();const p=PASS[i];toast(p.gem?`보석 +${p.gem}`:`골드 +${p.gold}`);return}
  if(D.chest){const [k,i]=D.chest.split(':'),key=k==='raid'?WEEK:MONTH,g=me.claim[k][key]=me.claim[k][key]||[];if(g.includes(+i))return;g.push(+i);queueSave();const x=(k==='raid'?RAIDC:WBC)[+i];reward(k==='raid'?'레이드 보상!':'월드 보스 보상!',[['ge',x[1]],['go',x[2]]]);return}
  if(D.stage!==undefined){doStage(+D.stage);return}
- if(D.story!==undefined){const ci=+D.story,m=$('mod');if(m)m.remove();if(ci<0)await dialog(PRO);else await dialog(CH[ci].intro,{m:CH[ci].mon,n:CH[ci].bn});render();return}
+ if(D.story!==undefined){const ci=+D.story,m=$('mod');if(m)m.remove();if(ci<0)await dialog(PRO());else await dialog(CH[ci].intro,CH[ci].eps[0]);render();return}
  if(D.share){shareText(shareMsg(D.share));return}
  if(D.raid){doRaid();return}
  if(D.duel){doDuel(D.duel);return}
@@ -1014,7 +1047,7 @@ document.addEventListener('click',async e=>{
   if(draft.edit){me.look={...draft.look};closeCreator();queueSave();render();toast('새 모습이 저장됐어요!');return}
   grabDraft();const nick=draft.nick.trim();if(!nick){toast('닉네임을 입력해 주세요');$('cNick').focus();return}
   me={uid,nick:nick.slice(0,12),cls:draft.cls,squad:draft.squad|0,look:{...draft.look},eq:{},inv:[],spent:{gold:0,gem:0},claim:{att:[],mis:{},pass:[],raid:{},wb:{}},story:{c:0,seen:0},gacha:{n:0,pity:0},act:{},days:{}};
-  players[uid]=me;joined=true;closeCreator();save();render();await dialog(PRO);render();toast(`시작 보석 ${GEM0}개가 지급됐어요!`);return}
+  players[uid]=me;joined=true;closeCreator();save();render();await dialog(PRO());render();toast(`시작 보석 ${GEM0}개가 지급됐어요!`);return}
  if(t.id==='eSave'){saveCfg();return}
 });
 async function saveCfg(){
