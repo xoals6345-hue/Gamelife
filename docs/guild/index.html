@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영업 길드</title>
+<meta name="claude:search" content="팀원들이 매일 생활 루틴과 영업 활동을 체크하면 경험치가 쌓여 각자의 캐릭터가 레벨업하는 팀 RPG. 개인 시즌 랭킹, 파티 대항전, 라이벌 1대1 대결, 주간 퀘스트와 시즌 리워드 단계가 있고 리더가 규칙과 보상을 정한다. 파란 바탕에 픽셀풍 캐릭터 카드가 있는 길드 게시판 같은 화면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1430);--ink:light-dark(#141a33,#eef1ff);--sub:light-dark(#4b5373,#aab3d6);--line:light-dark(#dfe3f2,#26305a);--panel:light-dark(#eef2ff,#151e44);--card:light-dark(#ffffff,#1b2550);--blue:#1f44c8;--blue2:#2f5cf0;--coral:#ff5a3c;--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.6vw,46px)}
+h2{font-size:clamp(24px,3.2vw,34px);margin-bottom:8px}
+h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sub{color:var(--sub)}
+.small{font-size:13px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:10px;border:0;cursor:pointer;padding:8px 14px;font-weight:700;background:var(--panel);color:var(--ink)}
+button.main{background:var(--coral);color:#fff}
+input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
+textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:15px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+label{display:grid;gap:4px;font-weight:700;font-size:15px}
+
+/* hero */
+.hero{background:linear-gradient(180deg,#183ab3,#2650e2);color:#fff}
+.hero .sub{color:#d6defe}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:18px}
+.status{font-size:14px;color:#d6defe}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.me{background:#0f2378;border-radius:20px;padding:18px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;box-shadow:0 14px 0 rgba(0,0,0,.18)}
+@media(max-width:460px){.me{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.me svg{width:150px;height:170px}
+.nm{font:28px "Black Han Sans",sans-serif}
+.ttl{color:var(--sun);font-weight:700}
+.xpbar{height:14px;border-radius:7px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0 2px}
+.xpbar i{display:block;height:100%;background:var(--sun);border-radius:7px}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin-top:10px;text-align:left}
+.st div{font-size:14px}
+.st span{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:2px}
+.st span i{display:block;height:100%;border-radius:4px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.badges b{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
+.today{background:#fff;color:#141a33;border-radius:20px;padding:16px 18px}
+.today h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;gap:6px}
+.seg button{font:700 14px "Noto Sans KR",sans-serif;min-height:36px;padding:4px 12px;background:#e8ecfa;color:#1a2a7a;font-size:14px}
+.seg button.on{background:var(--blue2);color:#fff}
+.rts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0 14px}
+.rt{display:flex;align-items:center;gap:8px;text-align:left;background:#eef2ff;color:#141a33;font-weight:500;font-size:15px}
+.rt.on{background:var(--blue2);color:#fff}
+.rt .bx{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid currentColor;display:grid;place-items:center;font-size:13px}
+.rt small{margin-left:auto;font-size:13px;opacity:.8}
+.sl{display:grid;gap:6px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) 44px 48px 44px;align-items:center;gap:6px}
+.sr b{font-weight:500}.sr b small{color:#6a7299;font-size:13px}
+.sr button{padding:0;background:#e8ecfa;color:#1a2a7a;font-size:20px}
+.sr output{text-align:center;font:22px "Black Han Sans",sans-serif}
+.gain{margin-top:12px;background:var(--sun);border-radius:12px;padding:8px 12px;font-weight:700}
+.join{background:#fff;color:#141a33;border-radius:20px;padding:18px;display:grid;gap:12px}
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.cls button{display:grid;gap:2px;text-align:left;background:#eef2ff;color:#141a33;font-weight:500;padding:10px}
+.cls button.on{outline:3px solid var(--coral)}
+.cls button b{font-weight:700}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:44px;padding:0;border-radius:50%}
+.sw button.on{outline:3px solid #141a33;outline-offset:2px}
+
+/* sections */
+.tabs{display:flex;gap:8px;padding:10px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px;margin-top:14px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rank li{display:grid;grid-template-columns:30px 44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.rank li.mine{border-color:var(--coral);border-width:2px}
+.rank .n{font:22px "Black Han Sans",sans-serif;color:var(--sub);text-align:center}
+.rank li:first-child .n{color:var(--coral)}
+.rank svg{width:44px;height:50px}
+.rank .p{font:20px "Black Han Sans",sans-serif;white-space:nowrap}
+.rank small{display:block;color:var(--sub);font-size:13px}
+.sq{display:grid;gap:10px}
+.sqr{display:grid;grid-template-columns:90px minmax(0,1fr) 70px;gap:10px;align-items:center}
+.sqr i{display:block;height:24px;border-radius:6px}
+.sqr b{font-weight:700}
+.vs{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.vsr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center}
+.vsr svg{width:70px;height:80px}
+.vsr .p{font:26px "Black Han Sans",sans-serif}
+.vsr .x{font:22px "Black Han Sans",sans-serif;color:var(--coral)}
+.q{display:grid;gap:8px}
+.qi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.qi .bar{height:10px;border-radius:5px;background:var(--panel);margin-top:6px;overflow:hidden}
+.qi .bar i{display:block;height:100%;background:var(--blue2)}
+.qi.ok .bar i{background:var(--coral)}
+.qi div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.tier{border-radius:16px;padding:14px;background:var(--card);border:2px solid var(--line);display:grid;gap:4px}
+.tier.got{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tier.next{border-color:var(--coral)}
+.tier b{font:22px "Black Han Sans",sans-serif}
+.tier small{font-size:13px;opacity:.85}
+.prog{height:16px;border-radius:8px;background:var(--panel);overflow:hidden;margin-top:14px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--coral))}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.feed li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+.feed b{font-weight:700}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:10px}
+.rules div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.rules ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+details.ed{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+details.ed summary{cursor:pointer;font-weight:700;min-height:30px}
+.edg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:10px 0}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#141a33;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:5;max-width:90vw}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div class="head">
+   <div><h1>영업 길드</h1><p class="sub" style="margin:4px 0 0">루틴과 영업 목표를 채울 때마다 내 캐릭터가 자랍니다.</p></div>
+   <div class="status" id="status">불러오는 중…</div>
+  </div>
+  <div class="grid2" id="top"></div>
+ </div>
+</header>
+
+<nav class="tabs" aria-label="섹션">
+ <a href="#ranking">랭킹</a><a href="#quest">주간 퀘스트</a><a href="#reward">시즌 리워드</a><a href="#feed">팀 소식</a><a href="#rules">규칙</a>
+</nav>
+
+<section class="band" id="ranking">
+ <div class="wrap">
+  <h2 id="rkTitle">시즌 랭킹</h2>
+  <p class="sub" id="rkSub"></p>
+  <div class="cols">
+   <div><h3>개인 · 시즌 점수</h3><ol class="rank" id="rkInd"></ol></div>
+   <div><h3>파티 대항전 · 이번 주 1인 평균</h3><div class="sq" id="rkSq"></div>
+    <h3 style="margin-top:22px">라이벌 1:1 · 이번 주</h3><div id="rival"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="quest" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>이번 주 퀘스트</h2>
+  <p class="sub">월요일~일요일 기록으로 자동 판정, 달성하면 보너스 경험치가 들어갑니다.</p>
+  <div class="q" id="quests"></div>
+ </div>
+</section>
+
+<section class="band" id="reward">
+ <div class="wrap">
+  <h2 id="rwTitle">시즌 리워드</h2>
+  <p class="sub" id="rwSub"></p>
+  <div class="prog"><i id="rwBar" style="width:0"></i></div>
+  <div class="road" id="road"></div>
+  <p class="small sub" style="margin-top:10px">보상 내용은 리더가 아래 설정에서 바꿀 수 있습니다. 처음 값은 예시입니다.</p>
+ </div>
+</section>
+
+<section class="band" id="feed" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>팀 소식 · 최근 3일</h2>
+  <ul class="feed" id="feedList"></ul>
+ </div>
+</section>
+
+<section class="band" id="rules">
+ <div class="wrap">
+  <h2>경험치 규칙</h2>
+  <div class="rules" id="ruleBox"></div>
+  <p class="small sub" style="margin-top:12px">기록은 오늘과 어제만 고칠 수 있습니다. 모든 기록은 팀원 모두에게 보이니 정직하게 체크해 주세요. 고객 이름·연락처는 적지 않고 건수만 기록합니다.</p>
+  <details class="ed" id="edBox" hidden>
+   <summary>리더 설정: 시즌 · 파티 · 퀘스트 · 리워드 · 루틴</summary>
+   <div class="edg">
+    <label>시즌 이름<input id="eName"></label>
+    <label>시작일<input id="eStart" type="date"></label>
+    <label>종료일<input id="eEnd" type="date"></label>
+    <label>파티 이름 (쉼표로 구분)<input id="eSq"></label>
+   </div>
+   <div class="edg">
+    <label>리워드 단계: 이름,시즌점수,보상<textarea id="eTier"></textarea></label>
+    <label>주간 퀘스트: 이름,항목,목표,경험치<textarea id="eQ"></textarea></label>
+    <label>생활 루틴: 이름,능력치,경험치<textarea id="eRt"></textarea></label>
+    <label>파티 대항전 우승 보상<input id="eSqR"></label>
+   </div>
+   <p class="small sub">퀘스트 항목: call(콜) · meet(상담) · anal(보장분석) · deal(계약) · ref(소개) · care(유지관리) · routineDays(루틴 3개 이상 한 날 수). 능력치: 체력 · 지력 · 매력 · 끈기</p>
+   <button class="main" id="eSave">설정 저장</button>
+  </details>
+ </div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const monday=s=>{const d=pd(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ds(d)};
+const TODAY=ds(new Date());
+
+/* ---------- rules ---------- */
+const STATS=['체력','지력','매력','끈기'];
+const SCOL={체력:'#ff5a3c',지력:'#4fc1ff',매력:'#ff8ad8',끈기:'#ffd23f'};
+const SALES=[
+ {id:'call',name:'콜 · 문자',stat:'끈기',xp:2,cap:60},
+ {id:'meet',name:'상담',stat:'매력',xp:20,cap:10},
+ {id:'anal',name:'보장분석',stat:'지력',xp:15,cap:10},
+ {id:'deal',name:'계약',stat:'매력',xp:60,cap:10},
+ {id:'ref',name:'소개 확보',stat:'매력',xp:40,cap:10},
+ {id:'care',name:'유지관리 (만기·청구 안내)',stat:'끈기',xp:8,cap:20},
+];
+const CLASSES=[
+ {id:'pioneer',name:'개척자',desc:'콜·문자 경험치 +30%',bonus:['call'],item:'phone'},
+ {id:'counsel',name:'상담가',desc:'상담 경험치 +30%',bonus:['meet'],item:'bubble'},
+ {id:'analyst',name:'분석가',desc:'보장분석 경험치 +30%',bonus:['anal'],item:'board'},
+ {id:'keeper',name:'관리자',desc:'소개·유지관리 +30%',bonus:['ref','care'],item:'heart'},
+];
+const COLORS=['#2f5cf0','#ff5a3c','#1f9e6e','#8a4fff','#ff9f1c','#e83f8b','#14213d','#00a6c7'];
+const ym=TODAY.slice(0,7);const lastDay=ds(new Date(+ym.slice(0,4),+ym.slice(5,7),0));
+const DEF={
+ season:{name:`${+ym.slice(5,7)}월 시즌`,start:ym+'-01',end:lastDay},
+ squads:['불꽃','파도','번개'],
+ squadReward:'우승 파티 전원 커피 쿠폰',
+ routines:[
+  {name:'6시 기상',stat:'끈기',xp:10},{name:'운동 30분',stat:'체력',xp:15},{name:'독서·보험 공부 20분',stat:'지력',xp:15},
+  {name:'하루 일정 계획',stat:'끈기',xp:10},{name:'기존 고객 안부 3명',stat:'매력',xp:15},{name:'물 2L · 금주',stat:'체력',xp:10}],
+ quests:[
+  {name:'상담 5건',metric:'meet',target:5,xp:100},{name:'루틴 개근 5일',metric:'routineDays',target:5,xp:80},
+  {name:'계약 2건',metric:'deal',target:2,xp:150},{name:'콜·문자 100건',metric:'call',target:100,xp:80}],
+ tiers:[
+  {name:'브론즈',pts:1000,reward:'커피 쿠폰'},{name:'실버',pts:2500,reward:'점심 식사권'},
+  {name:'골드',pts:4500,reward:'문화상품권 5만원'},{name:'레전드',pts:7000,reward:'시즌 MVP 트로피 + 반차'}],
+};
+let CFG=structuredClone(DEF);
+
+function dayXP(day,cls,prevOk){
+ const by={체력:0,지력:0,매력:0,끈기:0};let t=0;
+ const c=CLASSES.find(x=>x.id===cls);
+ (day.r||[]).forEach(i=>{const r=CFG.routines[i];if(r){by[r.stat]=(by[r.stat]||0)+r.xp;t+=r.xp}});
+ SALES.forEach(s=>{const n=Math.min(s.cap,(day.s||{})[s.id]||0);let x=n*s.xp;if(c&&c.bonus.includes(s.id))x=Math.round(x*1.3);by[s.stat]+=x;t+=x});
+ const ok=(day.r||[]).length>=3;
+ if(ok&&prevOk){by.끈기+=20;t+=20}
+ return {t,by,ok};
+}
+function weekSum(p,wk){
+ const o={call:0,meet:0,anal:0,deal:0,ref:0,care:0,routineDays:0};
+ for(let i=0;i<7;i++){const d=(p.days||{})[addD(wk,i)];if(!d)continue;
+  SALES.forEach(s=>o[s.id]+=Math.min(s.cap,(d.s||{})[s.id]||0));if((d.r||[]).length>=3)o.routineDays++}
+ return o;
+}
+function calc(p){
+ const keys=Object.keys(p.days||{}).sort();
+ const by={체력:0,지력:0,매력:0,끈기:0};let total=0,season=0,week=0;const wk=monday(TODAY);
+ const S=CFG.season;
+ keys.forEach(k=>{
+  const prev=(p.days||{})[addD(k,-1)];
+  const r=dayXP(p.days[k],p.cls,prev&&(prev.r||[]).length>=3);
+  total+=r.t;STATS.forEach(s=>by[s]+=r.by[s]);
+  if(k>=S.start&&k<=S.end)season+=r.t;
+  if(k>=wk)week+=r.t;
+ });
+ const weeks=[...new Set(keys.map(monday))];
+ weeks.forEach(w=>{const sum=weekSum(p,w);CFG.quests.forEach(q=>{if((sum[q.metric]||0)>=q.target){total+=q.xp;
+  if(w>=S.start&&w<=S.end)season+=q.xp;if(w===wk)week+=q.xp}})});
+ const okD=d=>{const x=(p.days||{})[d];return !!x&&(x.r||[]).length>=3};
+ let streak=0,sd=okD(TODAY)?TODAY:addD(TODAY,-1);while(okD(sd)&&streak<400){streak++;sd=addD(sd,-1)}
+ const lvl=Math.floor(Math.sqrt(total/40))+1;
+ const cur=40*(lvl-1)**2,nxt=40*lvl**2;
+ return {total,season,week,by,lvl,cur,nxt,streak};
+}
+function title(l){return l>=20?'레전드':l>=15?'마스터':l>=10?'베테랑':l>=5?'정식 설계사':'수습 설계사'}
+
+/* ---------- character sprite ---------- */
+function sprite(p,lvl){
+ const c=/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:'#2f5cf0';
+ const item=(CLASSES.find(x=>x.id===p.cls)||CLASSES[0]).item;
+ const cape=lvl>=15?`<path d="M30 58 L22 112 Q50 120 78 112 L70 58Z" fill="#c8102e"/><path d="M30 58 L22 112 Q30 114 36 115Z" fill="#8c0b20"/>`:'';
+ const crown=lvl>=20?`<path d="M36 18 L40 6 L46 14 L50 4 L54 14 L60 6 L64 18Z" fill="#ffd23f" stroke="#c99a00" stroke-width="1.5"/>`:'';
+ const tie=lvl>=5?`<path d="M48 60 L52 60 L54 76 L50 82 L46 76Z" fill="${lvl>=10?'#ffd23f':'#ff5a3c'}"/>`:'';
+ const bag=lvl>=10?`<rect x="74" y="88" width="20" height="16" rx="3" fill="#6b3e1f"/><rect x="74" y="88" width="20" height="5" fill="#8a5530"/><path d="M80 88v-4h8v4" stroke="#4a2a14" stroke-width="2" fill="none"/>`:'';
+ const items={
+  phone:`<rect x="10" y="74" width="12" height="20" rx="2" fill="#141a33"/><rect x="12" y="77" width="8" height="12" fill="#4fc1ff"/>`,
+  bubble:`<path d="M4 34 h26 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-16 l-6 6 v-6 h-4 a4 4 0 0 1 -4 -4 v-12 a4 4 0 0 1 4 -4z" fill="#fff" stroke="#141a33" stroke-width="1.5"/><circle cx="12" cy="44" r="2" fill="#141a33"/><circle cx="18" cy="44" r="2" fill="#141a33"/><circle cx="24" cy="44" r="2" fill="#141a33"/>`,
+  board:`<rect x="6" y="70" width="18" height="24" rx="2" fill="#c98b4a"/><rect x="9" y="74" width="12" height="17" fill="#fff"/><path d="M11 79h8M11 83h8M11 87h5" stroke="#2f5cf0" stroke-width="1.5"/>`,
+  heart:`<path d="M15 92 C2 82 6 70 15 76 C24 70 28 82 15 92Z" fill="#ff5a3c"/>`,
+ };
+ return `<svg viewBox="0 0 100 122" aria-hidden="true">
+ <ellipse cx="50" cy="116" rx="30" ry="5" fill="#000" opacity=".22"/>
+ ${cape}
+ <rect x="38" y="96" width="9" height="18" rx="3" fill="#232a4a"/><rect x="53" y="96" width="9" height="18" rx="3" fill="#232a4a"/>
+ <rect x="35" y="110" width="13" height="6" rx="3" fill="#141a33"/><rect x="52" y="110" width="13" height="6" rx="3" fill="#141a33"/>
+ <path d="M30 62 Q30 56 38 56 H62 Q70 56 70 62 V100 H30Z" fill="${c}"/>
+ <path d="M58 56 H62 Q70 56 70 62 V100 H58Z" fill="#000" opacity=".18"/>
+ <path d="M42 56 L50 66 L58 56Z" fill="#fff"/>${tie}
+ <rect x="22" y="60" width="9" height="30" rx="4.5" fill="${c}"/><rect x="69" y="60" width="9" height="30" rx="4.5" fill="${c}"/>
+ <path d="M69 60 h9 v26 h-9z" fill="#000" opacity=".18"/>
+ <circle cx="26.5" cy="92" r="5" fill="#f3c9a4"/><circle cx="73.5" cy="92" r="5" fill="#f3c9a4"/>
+ <rect x="45" y="48" width="10" height="9" fill="#e0b48c"/>
+ <circle cx="50" cy="36" r="17" fill="#f3c9a4"/><path d="M62 30 a17 17 0 0 1 -8 22 a17 17 0 0 0 8 -22z" fill="#d9a77f"/>
+ <path d="M33 34 C33 20 42 16 50 16 C60 16 68 22 67 34 C62 28 56 26 50 26 C44 26 38 28 33 34Z" fill="#2b1d14"/>
+ <circle cx="44" cy="38" r="2.2" fill="#141a33"/><circle cx="56" cy="38" r="2.2" fill="#141a33"/>
+ <circle cx="40" cy="43" r="2.6" fill="#ff8a8a" opacity=".5"/><circle cx="60" cy="43" r="2.6" fill="#ff8a8a" opacity=".5"/>
+ <path d="M45 45 Q50 49 55 45" stroke="#141a33" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+ ${crown}${items[item]||''}${bag}
+ </svg>`;
+}
+
+/* ---------- state ---------- */
+let db=null,user=null,uid=null,canEdit=false,demo=false,joined=null;
+let players={};let me=null;let editDay=TODAY;let joinPick={cls:'pioneer',color:COLORS[0],squad:0};
+let saveTimer=null,saving=false,dirty=false;
+
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2400)}
+function status(t){$('status').textContent=t}
+
+/* ---------- render ---------- */
+function renderTop(){
+ const top=$('top');
+ if(joined===null){top.innerHTML='<div class="empty" style="color:#d6defe;border-color:rgba(255,255,255,.3)">길드 명부를 불러오는 중입니다…</div>';return}
+ if(!me){renderJoin();return}
+ const c=calc(me);const pct=Math.round((c.total-c.cur)/(c.nxt-c.cur)*100);
+ const mx=Math.max(100,...STATS.map(s=>c.by[s]));
+ const cls=CLASSES.find(x=>x.id===me.cls)||CLASSES[0];
+ const day=(me.days||{})[editDay]||{r:[],s:{}};
+ const prev=(me.days||{})[addD(editDay,-1)];
+ const dx=dayXP(day,me.cls,prev&&(prev.r||[]).length>=3);
+ top.innerHTML=`<div class="me">${sprite(me,c.lvl)}<div>
+  <div class="nm">${esc(me.nick)}</div>
+  <div class="ttl">Lv.${c.lvl} ${title(c.lvl)} · ${cls.name}</div>
+  <div class="xpbar"><i style="width:${pct}%"></i></div>
+  <div class="small" style="color:#d6defe">경험치 ${c.total.toLocaleString()} · 다음 레벨까지 ${(c.nxt-c.total).toLocaleString()}</div>
+  <div class="st">${STATS.map(s=>`<div>${s} ${5+Math.floor(c.by[s]/100)}<span><i style="width:${Math.round(c.by[s]/mx*100)}%;background:${SCOL[s]}"></i></span></div>`).join('')}</div>
+  <div class="badges"><b>시즌 ${c.season.toLocaleString()}점</b><b>이번 주 ${c.week.toLocaleString()}</b><b>루틴 연속 ${c.streak}일</b><b>${esc(CFG.squads[me.squad]||'무소속')} 파티</b></div>
+ </div></div>
+ <div class="today"><h3><span>${editDay===TODAY?'오늘':'어제'} 기록</span><span class="seg"><button data-day="${TODAY}" class="${editDay===TODAY?'on':''}">오늘</button><button data-day="${addD(TODAY,-1)}" class="${editDay!==TODAY?'on':''}">어제</button></span></h3>
+  <b>생활 루틴</b>
+  <div class="rts">${CFG.routines.map((r,i)=>{const on=(day.r||[]).includes(i);return `<button class="rt ${on?'on':''}" data-rt="${i}" aria-pressed="${on}"><span class="bx">${on?'✓':''}</span>${esc(r.name)}<small>+${r.xp}</small></button>`}).join('')}</div>
+  <b>영업 활동</b>
+  <div class="sl">${SALES.map(s=>`<div class="sr"><b>${s.name} <small>+${s.xp}${cls.bonus.includes(s.id)?' ×1.3':''}</small></b><button data-s="${s.id}" data-d="-1" aria-label="${s.name} 빼기">−</button><output>${(day.s||{})[s.id]||0}</output><button data-s="${s.id}" data-d="1" aria-label="${s.name} 더하기">+</button></div>`).join('')}</div>
+  <div class="gain">${editDay===TODAY?'오늘':'어제'} 얻은 경험치 +${dx.t}${dx.ok?' · 루틴 3개 달성':' · 루틴 3개 이상이면 연속 보너스'}</div>
+ </div>`;
+}
+function renderJoin(){
+ $('top').innerHTML=`<div class="join"><h3>길드 가입: 내 캐릭터 만들기</h3>
+  <label>닉네임<input id="jNick" maxlength="12" placeholder="예: 김팀장" autocomplete="off"></label>
+  <div><b>직업</b><div class="cls">${CLASSES.map(c=>`<button data-cls="${c.id}" class="${joinPick.cls===c.id?'on':''}"><b>${c.name}</b><span class="small">${c.desc}</span></button>`).join('')}</div></div>
+  <label>파티<select id="jSq">${CFG.squads.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('')}</select></label>
+  <div><b>옷 색깔</b><div class="sw">${COLORS.map(c=>`<button data-col="${c}" style="background:${c}" class="${joinPick.color===c?'on':''}" aria-label="색 ${c}"></button>`).join('')}</div></div>
+  <button class="main" id="jGo">가입하고 시작하기</button></div>
+  <div class="me" style="align-self:start">${sprite({color:joinPick.color,cls:joinPick.cls},1)}<div><div class="nm">새 캐릭터</div><div class="ttl">Lv.1 수습 설계사</div><p style="color:#d6defe;margin-top:8px">매일 루틴을 체크하고 영업 활동을 기록하면 레벨이 오릅니다. Lv.5 넥타이, Lv.10 서류가방, Lv.15 망토, Lv.20 왕관.</p></div></div>`;
+}
+function list(){return Object.values(players).filter(p=>p&&p.nick).map(p=>({p,c:calc(p)}))}
+function renderRank(){
+ const L=list();
+ $('rkTitle').textContent=`${CFG.season.name} 랭킹`;
+ $('rkSub').textContent=`${CFG.season.start} ~ ${CFG.season.end} · 길드원 ${L.length}명${demo?' · 예시 팀원으로 보는 미리보기':''}`;
+ if(!L.length){$('rkInd').innerHTML='<li class="empty" style="display:block">아직 가입한 길드원이 없습니다. 위에서 첫 캐릭터를 만들어 보세요.</li>';$('rkSq').innerHTML='';$('rival').innerHTML='';return}
+ L.sort((a,b)=>b.c.season-a.c.season);
+ $('rkInd').innerHTML=L.map((x,i)=>`<li class="${x.p===me?'mine':''}"><span class="n">${i+1}</span>${sprite(x.p,x.c.lvl)}<span><b>${esc(x.p.nick)}</b><small>Lv.${x.c.lvl} ${title(x.c.lvl)} · ${esc(CFG.squads[x.p.squad]||'')}</small></span><span class="p">${x.c.season.toLocaleString()}</span></li>`).join('');
+ const sq=CFG.squads.map((n,i)=>{const m=L.filter(x=>x.p.squad===i);return {n,cnt:m.length,avg:m.length?Math.round(m.reduce((a,x)=>a+x.c.week,0)/m.length):0}});
+ const mx=Math.max(1,...sq.map(s=>s.avg));const cols=['#ff5a3c','#2f5cf0','#ffb000','#1f9e6e','#8a4fff'];
+ $('rkSq').innerHTML=sq.map((s,i)=>`<div class="sqr"><b>${esc(s.n)} <span class="small sub">${s.cnt}명</span></b><i style="width:${Math.max(2,s.avg/mx*100)}%;background:${cols[i%cols.length]}"></i><b style="text-align:right">${s.avg.toLocaleString()}</b></div>`).join('')+`<p class="small sub" style="margin-top:4px">인원이 달라도 공정하게 1인 평균으로 겨룹니다. 우승 보상: ${esc(CFG.squadReward)}</p>`;
+ renderRival(L);
+}
+function renderRival(L){
+ const box=$('rival');
+ if(!me){box.innerHTML='<div class="empty">가입하면 라이벌을 지정할 수 있습니다.</div>';return}
+ const others=L.filter(x=>x.p!==me);
+ const rv=others.find(x=>x.p.uid===me.rival);
+ const mine=L.find(x=>x.p===me);
+ const sel=`<label>라이벌 고르기<select id="rvSel"><option value="">선택 안 함</option>${others.map(x=>`<option value="${esc(x.p.uid)}" ${x.p.uid===me.rival?'selected':''}>${esc(x.p.nick)}</option>`).join('')}</select></label>`;
+ if(!rv){box.innerHTML=`<div class="vs">${sel}<p class="small sub">한 명을 골라 이번 주 경험치로 1:1 대결합니다. 상대에게 알림은 가지 않습니다.</p></div>`;return}
+ const a=mine.c.week,b=rv.c.week;
+ box.innerHTML=`<div class="vs"><div class="vsr"><div>${sprite(me,mine.c.lvl)}<div><b>${esc(me.nick)}</b></div><div class="p" style="color:${a>=b?'var(--coral)':'inherit'}">${a.toLocaleString()}</div></div><div class="x">VS</div><div>${sprite(rv.p,rv.c.lvl)}<div><b>${esc(rv.p.nick)}</b></div><div class="p" style="color:${b>a?'var(--coral)':'inherit'}">${b.toLocaleString()}</div></div></div>
+ <p style="margin:0;text-align:center;font-weight:700">${a===b?'접전 중!':a>b?`${(a-b).toLocaleString()} 앞서는 중`:`${(b-a).toLocaleString()} 뒤지는 중 · 따라잡을 시간!`}</p>${sel}</div>`;
+}
+const MNAME={call:'콜·문자',meet:'상담',anal:'보장분석',deal:'계약',ref:'소개',care:'유지관리',routineDays:'루틴 개근일'};
+function renderQuest(){
+ if(!me){$('quests').innerHTML='<div class="empty">가입하면 내 퀘스트 진행도가 보입니다.</div>';return}
+ const sum=weekSum(me,monday(TODAY));
+ $('quests').innerHTML=CFG.quests.map(q=>{const v=sum[q.metric]||0,ok=v>=q.target;return `<div class="qi ${ok?'ok':''}"><div><b>${ok?'완료 · ':''}${esc(q.name)}</b><span>${v} / ${q.target} ${esc(MNAME[q.metric]||q.metric)} · +${q.xp} 경험치</span></div><div class="bar"><i style="width:${Math.min(100,v/q.target*100)}%"></i></div></div>`}).join('');
+}
+function renderReward(){
+ const T=[...CFG.tiers].sort((a,b)=>a.pts-b.pts);
+ const pts=me?calc(me).season:0;
+ const max=T.length?T[T.length-1].pts:1;
+ const nx=T.find(t=>t.pts>pts);
+ $('rwTitle').textContent=`${CFG.season.name} 리워드 로드`;
+ $('rwSub').textContent=me?(nx?`지금 ${pts.toLocaleString()}점 · ${esc(nx.name)}까지 ${(nx.pts-pts).toLocaleString()}점 남음`:`${pts.toLocaleString()}점 · 모든 단계 달성!`):'시즌 점수에 따라 받는 보상 단계입니다.';
+ $('rwBar').style.width=Math.min(100,pts/max*100)+'%';
+ $('road').innerHTML=T.map(t=>`<div class="tier ${pts>=t.pts?'got':t===nx?'next':''}"><small>${t.pts.toLocaleString()}점</small><b>${esc(t.name)}</b><span>${esc(t.reward)}</span><small>${pts>=t.pts?'달성':t===nx?'다음 목표':''}</small></div>`).join('');
+}
+function renderFeed(){
+ const items=[];
+ list().forEach(({p})=>{for(let i=0;i<3;i++){const d=addD(TODAY,-i),x=(p.days||{})[d];if(!x)continue;
+  const parts=SALES.filter(s=>(x.s||{})[s.id]).map(s=>`${s.name.split(' ')[0]} ${x.s[s.id]}`);const r=(x.r||[]).length;
+  if(!parts.length&&!r)continue;items.push({d,html:`<b>${esc(p.nick)}</b> · ${i===0?'오늘':i===1?'어제':'그저께'} · 루틴 ${r}/${CFG.routines.length}${parts.length?' · '+esc(parts.join(', ')):''}${(x.s||{}).deal?' · 계약 축하!':''}`})}});
+ items.sort((a,b)=>b.d.localeCompare(a.d));
+ $('feedList').innerHTML=items.length?items.slice(0,30).map(i=>`<li>${i.html}</li>`).join(''):'<li class="empty">최근 3일 기록이 아직 없습니다.</li>';
+}
+function renderRules(){
+ $('ruleBox').innerHTML=`<div><b>생활 루틴</b><ul>${CFG.routines.map(r=>`<li>${esc(r.name)} · ${esc(r.stat)} +${r.xp}</li>`).join('')}</ul></div>
+ <div><b>영업 활동 (하루 상한)</b><ul>${SALES.map(s=>`<li>${s.name} · ${s.stat} +${s.xp} (최대 ${s.cap})</li>`).join('')}</ul></div>
+ <div><b>보너스</b><ul><li>루틴 3개 이상을 이틀 연속 → +20</li><li>직업 특기 활동 +30%</li><li>주간 퀘스트 달성 보너스</li><li>레벨: 경험치 40×레벨² 마다 상승</li></ul></div>`;
+}
+function renderAll(){renderTop();renderRank();renderQuest();renderReward();renderFeed();renderRules()}
+function fillEditor(){
+ $('eName').value=CFG.season.name;$('eStart').value=CFG.season.start;$('eEnd').value=CFG.season.end;
+ $('eSq').value=CFG.squads.join(', ');$('eSqR').value=CFG.squadReward;
+ $('eTier').value=CFG.tiers.map(t=>`${t.name},${t.pts},${t.reward}`).join('\n');
+ $('eQ').value=CFG.quests.map(q=>`${q.name},${q.metric},${q.target},${q.xp}`).join('\n');
+ $('eRt').value=CFG.routines.map(r=>`${r.name},${r.stat},${r.xp}`).join('\n');
+}
+
+/* ---------- data ---------- */
+function myDay(){me.days=me.days||{};const d=me.days[editDay]||{r:[],s:{}};me.days[editDay]={r:[...(d.r||[])],s:{...(d.s||{})}};return me.days[editDay]}
+function prune(){const cut=addD(TODAY,-120);Object.keys(me.days||{}).forEach(k=>{if(k<cut)delete me.days[k]})}
+function queueSave(){
+ clearTimeout(saveTimer);saveTimer=setTimeout(save,700);
+}
+async function save(){
+ saveTimer=null;
+ if(demo||!db){players[uid]=me;return}
+ if(saving){dirty=true;return}
+ saving=true;prune();
+ try{await db.doc('players/'+uid).set(JSON.parse(JSON.stringify(me)));status('저장됨')}
+ catch(e){status(e.code==='quota_exceeded'?'저장 공간이 가득 찼습니다':'저장하지 못했습니다. 다시 눌러 주세요');}
+ saving=false;if(dirty){dirty=false;save()}
+}
+function sanitizeP(raw,id){
+ if(!raw||typeof raw!=='object')return null;
+ const p={uid:id,nick:String(raw.nick||'').slice(0,12),cls:String(raw.cls||'pioneer'),color:String(raw.color||'#2f5cf0'),squad:+raw.squad||0,rival:String(raw.rival||''),days:{}};
+ if(raw.days&&typeof raw.days==='object')for(const [k,v] of Object.entries(raw.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!v)continue;
+  p.days[k]={r:Array.isArray(v.r)?v.r.filter(n=>Number.isInteger(n)):[],s:{}};SALES.forEach(s=>{const n=+((v.s||{})[s.id]||0);if(n>0)p.days[k].s[s.id]=Math.min(999,Math.floor(n))})}
+ return p;
+}
+function sanitizeC(raw){
+ const c=structuredClone(DEF);if(!raw)return c;
+ try{
+  if(raw.season&&raw.season.start)c.season={name:String(raw.season.name||c.season.name),start:String(raw.season.start),end:String(raw.season.end||c.season.end)};
+  if(Array.isArray(raw.squads)&&raw.squads.length)c.squads=raw.squads.map(String).slice(0,6);
+  if(raw.squadReward)c.squadReward=String(raw.squadReward);
+  if(Array.isArray(raw.routines)&&raw.routines.length)c.routines=raw.routines.map(r=>({name:String(r.name),stat:STATS.includes(r.stat)?r.stat:'끈기',xp:+r.xp||0})).slice(0,12);
+  if(Array.isArray(raw.quests))c.quests=raw.quests.map(q=>({name:String(q.name),metric:String(q.metric),target:+q.target||1,xp:+q.xp||0})).slice(0,8);
+  if(Array.isArray(raw.tiers)&&raw.tiers.length)c.tiers=raw.tiers.map(t=>({name:String(t.name),pts:+t.pts||0,reward:String(t.reward||'')})).slice(0,8);
+ }catch(_){}
+ return c;
+}
+function demoTeam(){
+ const mk=(nick,cls,color,squad,f)=>{const p={uid:'demo-'+nick,nick,cls,color,squad,days:{}};
+  for(let i=0;i<14;i++){const d=addD(TODAY,-i);p.days[d]={r:[0,1,2,3,4,5].filter(()=>Math.random()<f),s:{call:Math.round(20*f+Math.random()*15),meet:Math.round(Math.random()*3*f),anal:Math.round(Math.random()*2),deal:Math.random()<f*.35?1:0,ref:Math.random()<.15?1:0,care:Math.round(Math.random()*4)}}}return p};
+ return [mk('박선배','counsel','#ff5a3c',0,.8),mk('이매니저','analyst','#1f9e6e',1,.6),mk('최신입','pioneer','#8a4fff',2,.7),mk('정실장','keeper','#ff9f1c',1,.5)];
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.day){editDay=t.dataset.day;renderTop();return}
+ if(t.dataset.rt!==undefined&&me){const d=myDay(),i=+t.dataset.rt;d.r=d.r.includes(i)?d.r.filter(x=>x!==i):[...d.r,i];
+  if(d.r.length===3)toast('루틴 3개 달성! 내일도 하면 연속 보너스');queueSave();renderAll();return}
+ if(t.dataset.s&&me){const d=myDay(),s=SALES.find(x=>x.id===t.dataset.s);const before=calc(me).lvl;
+  d.s[s.id]=Math.max(0,Math.min(s.cap,(d.s[s.id]||0)+ +t.dataset.d));if(!d.s[s.id])delete d.s[s.id];
+  const after=calc(me).lvl;if(after>before)toast(`레벨 업! Lv.${after} ${title(after)}`);else if(s.id==='deal'&&+t.dataset.d>0)toast('계약 성공! +60 경험치');
+  queueSave();renderAll();return}
+ if(t.dataset.cls){joinPick.cls=t.dataset.cls;joinPick.nick=$('jNick').value;renderJoin();$('jNick').value=joinPick.nick||'';return}
+ if(t.dataset.col){joinPick.color=t.dataset.col;joinPick.nick=$('jNick').value;joinPick.squad=+$('jSq').value;renderJoin();$('jNick').value=joinPick.nick||'';$('jSq').value=joinPick.squad;return}
+ if(t.id==='jGo'){const nick=$('jNick').value.trim();if(!nick){toast('닉네임을 입력해 주세요');$('jNick').focus();return}
+  me={uid,nick:nick.slice(0,12),cls:joinPick.cls,color:joinPick.color,squad:+$('jSq').value,rival:'',days:{}};players[uid]=me;joined=true;
+  save();toast('길드에 오신 걸 환영합니다!');renderAll();return}
+ if(t.id==='eSave')saveCfg();
+});
+document.addEventListener('change',e=>{if(e.target.id==='rvSel'&&me){me.rival=e.target.value;queueSave();renderRank()}});
+async function saveCfg(){
+ const lines=id=>$(id).value.split('\n').map(l=>l.split(',').map(s=>s.trim())).filter(a=>a[0]);
+ const raw={season:{name:$('eName').value.trim()||CFG.season.name,start:$('eStart').value||CFG.season.start,end:$('eEnd').value||CFG.season.end},
+  squads:$('eSq').value.split(',').map(s=>s.trim()).filter(Boolean),squadReward:$('eSqR').value.trim(),
+  tiers:lines('eTier').map(a=>({name:a[0],pts:+a[1]||0,reward:a.slice(2).join(', ')})),
+  quests:lines('eQ').map(a=>({name:a[0],metric:a[1],target:+a[2]||1,xp:+a[3]||0})),
+  routines:lines('eRt').map(a=>({name:a[0],stat:a[1],xp:+a[2]||0}))};
+ CFG=sanitizeC(raw);renderAll();
+ if(db&&!demo){try{await db.doc('config/main').set(JSON.parse(JSON.stringify(CFG)));toast('설정을 저장했습니다')}catch(e){toast('설정을 저장하지 못했습니다')}}
+ else toast('미리보기 모드라 이 화면에만 적용됩니다');
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+ renderAll();
+ const use=window.claude&&window.claude.use;
+ if(use){try{[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(_){db=null}}
+ if(user)try{uid=await user.id();canEdit=!!(await user.canEdit())||!!(await user.isOwner())}catch(_){}
+ if(!db||!uid){
+  demo=true;uid='me';status('미리보기 모드 · 기록은 저장되지 않습니다');
+  demoTeam().forEach(p=>players[p.uid]=p);joined=false;$('edBox').hidden=false;fillEditor();renderAll();return;
+ }
+ $('edBox').hidden=!canEdit;
+ const tm=setTimeout(()=>status('길드 데이터에 아직 연결되지 않았습니다'),10000);
+ db.doc('config/main').onSnapshot(s=>{CFG=sanitizeC(s.exists?s.data():null);if(canEdit&&!$('edBox').open)fillEditor();renderAll()},()=>{});
+ db.collection('players').onSnapshot(snap=>{
+  const next={};snap.docs.forEach(d=>{const p=sanitizeP(d.data(),d.id);if(p)next[d.id]=p});
+  if(me&&(saveTimer||saving))next[uid]=me;
+  players=next;
+  if(!snap.metadata.fromCache){clearTimeout(tm);status('길드 연결됨');}
+  if(next[uid]){me=next[uid];joined=true}else if(!snap.metadata.fromCache&&!me){joined=false}
+  renderAll();
+ },e=>{clearTimeout(tm);status('길드 데이터를 불러오지 못했습니다')});
+}
+boot();
+}
+</script>
+</body>
+</html>
