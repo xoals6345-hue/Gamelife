@@ -107,9 +107,10 @@ export const PALETTE = ['#17151f', '#ffffff', '#ff2e88', '#ffb627', '#18d2dc', '
 /* ---------- 몸 재기 ---------- */
 const v3 = () => new THREE.Vector3();
 function sub(bone) { const s = new Set(); bone && bone.traverse(o => { if (o.isBone || o.type === 'Bone' || o.isObject3D) s.add(o) }); return s }
+const frameOf = (root, rig) => { const F = root.matrixWorld.clone(); if (rig.flip) F.multiply(new THREE.Matrix4().makeRotationY(Math.PI)); return F };
 export function measure(root, rig) {
   root.updateMatrixWorld(true);
-  const head = sub(rig.head), hand = sub(rig.hand), torso = new Set(rig.torso.filter(Boolean));
+  const head = rig.headSet ? new Set(rig.headSet.filter(Boolean)) : sub(rig.head), hand = sub(rig.hand), torso = new Set(rig.torso.filter(Boolean));
   const H = [], T = [], P = [], all = new THREE.Box3();
   const tmp = v3();
   root.traverse(m => {
@@ -125,7 +126,7 @@ export function measure(root, rig) {
     }
   });
   // root 기준 좌표(캐릭터 앞 = +Z)로 바꿔서 잰다
-  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), L = a => a.map(p => p.applyMatrix4(inv));
+  const inv = frameOf(root, rig).invert(), L = a => a.map(p => p.applyMatrix4(inv));
   L(H); L(T); L(P);
   const hb = rig.head.getWorldPosition(v3()).applyMatrix4(inv);
   const bb = a => a.reduce((b, p) => b.expandByPoint(p), new THREE.Box3());
@@ -157,7 +158,7 @@ export class Dresser {
     if (slot === 'head') { a.position.copy(m.headC); a.position.y += (tu.hatY || 0) * m.w; a.scale.set(m.w * (tu.hatS || 1), m.w * (tu.hatS || 1), Math.max(m.d, m.w * .85) * (tu.hatS || 1)); bone = this.rig.head }
     else if (slot === 'face') { a.position.set(m.headC.x, m.eyeY + (tu.eyeY || 0) * m.w, m.eyeZ + .02 * m.w); a.scale.setScalar(m.w * .78 * (tu.glS || 1)); bone = this.rig.head }
     else if (slot === 'neck') {
-      if (at === 'neckc') { const nb = (this.rig.neck || this.rig.head).getWorldPosition(v3()).applyMatrix4(new THREE.Matrix4().copy(this.root.matrixWorld).invert()); a.position.set(m.tcx, m.neckY - m.tw * .05, (m.frontZ + m.backZ) / 2 + (m.frontZ - m.backZ) * .2); a.scale.setScalar(m.tw * .8) }
+      if (at === 'neckc') { a.position.set(m.tcx, m.neckY - m.tw * .05, (m.frontZ + m.backZ) / 2 + (m.frontZ - m.backZ) * .2); a.scale.setScalar(m.tw * .8) }
       else { a.position.set(m.tcx, m.neckY - m.tw * .12, m.frontZ + m.tw * .03); a.scale.setScalar(m.tw * .8) }
       bone = this.rig.torso.filter(Boolean).at(-1)
     }
@@ -166,8 +167,8 @@ export class Dresser {
       a.scale.setScalar(m.tw * .8); bone = this.rig.torso.filter(Boolean).at(-1)
     }
     else { a.position.copy(m.hand); if (at === 'grip') a.position.z += m.tw * .22; a.scale.setScalar(m.tw * .72 * (tu.handS || 1)); bone = this.rig.hand }
-    a.position.applyMatrix4(this.root.matrixWorld); a.scale.multiplyScalar(this.root.getWorldScale(v3()).x);
-    a.quaternion.copy(this.root.getWorldQuaternion(new THREE.Quaternion()));
+    const F = frameOf(this.root, this.rig), fp = v3(), fq = new THREE.Quaternion(), fs = v3(); F.decompose(fp, fq, fs);
+    a.position.applyMatrix4(F); a.scale.multiplyScalar(fs.x); a.quaternion.copy(fq);
     a.updateMatrixWorld(); bone.attach(a); return a;
   }
   set(slot, id, color) {

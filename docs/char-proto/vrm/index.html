@@ -42,153 +42,210 @@ canvas{display:block;width:100%;height:100%}
 .sw{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.sw button{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--ink);cursor:pointer;padding:0;box-shadow:2px 2px 0 var(--ink)}.sw button.on{outline:3px solid var(--hot);outline-offset:2px}.sw .rst{background:repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px);font-size:12px}
 .tl{font-size:13px;font-weight:900;margin:8px 0 0;color:#4a4660}
 .credit{font-size:12px;color:#6a6680}
-</style></head><body>
+.mt{display:flex;gap:0;margin:-14px -14px 0;border-bottom:2.5px solid var(--ink)}.mt button{flex:1;font:16px "Black Han Sans","Noto Sans KR",sans-serif;border:0;border-right:2px solid var(--ink);background:#efeaf5;padding:10px 4px;cursor:pointer}.mt button:last-child{border-right:0}.mt button.on{background:var(--cit)}
+.pg[hidden]{display:none}.pats{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.pats button{font:13px "Noto Sans KR";font-weight:900;border:2px solid var(--ink);border-radius:6px;padding:3px 8px;background:#fff;cursor:pointer}.pats button.on{background:var(--ink);color:#fff}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.who button{min-height:52px}.who small{display:block;font:11px "Noto Sans KR";opacity:.75}</style></head><body>
 <div class="app">
  <h1>VRoid 3D 아바타 · 영업 길드 시제품</h1>
- <p class="lead">팀원이 무료 프로그램 <b>VRoid Studio</b>로 만든 3D 아바타(.vrm 파일)를 올리면, 그 캐릭터가 게임에서 움직이고 표정을 짓고 카드로 나와요. 아래 두 샘플은 VRM 공개 라이선스로 배포되는 예시 모델이에요.</p>
+ <p class="lead">VRoid 공식 샘플 아바타 3명(여 2 · 남 1)으로 만든 시제품이에요. 남녀 모두 <b>같은 방식</b>으로 옷을 갈아입고, 소품을 달고, 머리·눈·피부색을 바꿀 수 있어요. 팀원이 VRoid Studio로 만든 아바타(.vrm)도 똑같이 꾸밀 수 있어요.</p>
  <div class="main">
   <div class="view" id="view"><canvas id="cv"></canvas>
    <div class="cam" id="cam"><button data-c="full" class="on">전신</button><button data-c="bust">상반신</button><button data-c="field">필드</button><button data-c="card">카드</button></div>
-   <div class="cardfx" id="cardfx"><span class="tier">SR</span><span class="bigtxt">ADVISOR</span><div class="band"><b id="cName">김팀장</b><span>Lv.12 · 상담가 · 어반 지점</span><i>★★★</i></div></div>
+   <div class="cardfx" id="cardfx"><span class="tier">SR</span><span class="bigtxt">ADVISOR</span><div class="band"><b id="cName">서연</b><span>Lv.12 · 상담가 · 어반 지점</span><i>★★★</i></div></div>
    <div class="load" id="load">3D 아바타 불러오는 중…</div>
   </div>
   <div class="panel">
-   <div class="grp"><b>캐릭터</b><div class="row" id="models"><button class="btn on" data-m="/_blob/4efd7e3316737486985a07df991c660b" data-n="서연 (샘플)">서연 (샘플)</button><button class="btn" data-m="/_blob/18669b1ce87dbdb69d604b6dbad1d8b2" data-n="시드 (샘플)">시드 (샘플)</button></div>
-    <label class="up" style="margin-top:8px">📂 내 VRoid 아바타(.vrm) 올리기<input type="file" id="file" accept=".vrm"></label></div>
-   <div class="grp"><b>꾸미기</b>
-    <div class="tabs" id="dtabs"><button data-t="set" class="on">코디 세트</button><button data-t="head">모자</button><button data-t="face">얼굴</button><button data-t="neck">목</button><button data-t="back">등</button><button data-t="hand">손</button><button data-t="tint">옷 색</button></div>
-    <div id="dbody"></div></div>
-   <div class="grp"><b>표정</b><div class="row" id="faces"><button class="btn on" data-e="neutral">기본</button><button class="btn" data-e="happy">기쁨</button><button class="btn" data-e="relaxed">미소</button><button class="btn" data-e="surprised">놀람</button><button class="btn" data-e="sad">슬픔</button><button class="btn" data-e="angry">화남</button></div></div>
-   <div class="grp"><b>동작</b><div class="row" id="acts"><button class="btn" data-a="wave">👋 인사</button><button class="btn" data-a="jump">🙆 점프</button><button class="btn" data-a="win">🏆 계약 성공</button><button class="btn" data-a="walk">🚶 걷기</button><button class="btn" data-a="bow">🙇 감사 인사</button></div></div>
-   <div class="grp"><b>배경</b><div class="row" id="bgs"><button class="btn on" data-b="">노을</button><button class="btn" data-b="night">송도 야경</button><button class="btn" data-b="ocean">월미도</button></div></div>
+   <div class="mt" id="mt"><button data-p="who" class="on">캐릭터</button><button data-p="wear">옷 입기</button><button data-p="acc">소품</button><button data-p="look">외모</button><button data-p="act">동작</button></div>
+   <div class="pg" id="pg-who">
+    <div class="who" id="models">
+     <button class="btn on" data-m="models/avatar-a.vrm" data-n="서연">서연<small>여 · 단발 카디건</small></button>
+     <button class="btn" data-m="models/avatar-b.vrm" data-n="하린">하린<small>여 · 긴 머리 점퍼</small></button>
+     <button class="btn" data-m="models/avatar-c.vrm" data-n="도윤">도윤<small>남 · 바람막이</small></button></div>
+    <label class="up" style="margin-top:10px">📂 내 VRoid 아바타(.vrm) 올리기<input type="file" id="file" accept=".vrm"></label>
+    <p class="tl">코디 세트 (한 번에 입히기)</p><div class="row" id="sets"></div>
+   </div>
+   <div class="pg" id="pg-wear" hidden>
+    <div class="tabs" id="wtabs"></div><div id="wbody"></div>
+   </div>
+   <div class="pg" id="pg-acc" hidden>
+    <div class="tabs" id="dtabs"><button data-t="head" class="on">모자·머리</button><button data-t="face">얼굴</button><button data-t="neck">목·가슴</button><button data-t="back">등</button><button data-t="hand">손</button></div>
+    <div id="dbody"></div>
+   </div>
+   <div class="pg" id="pg-look" hidden><div id="lbody"></div></div>
+   <div class="pg" id="pg-act" hidden>
+    <div class="grp"><b>표정</b><div class="row" id="faces"><button class="btn on" data-e="neutral">기본</button><button class="btn" data-e="happy">기쁨</button><button class="btn" data-e="relaxed">미소</button><button class="btn" data-e="surprised">놀람</button><button class="btn" data-e="sad">슬픔</button><button class="btn" data-e="angry">화남</button></div></div>
+    <div class="grp"><b>동작</b><div class="row" id="acts"><button class="btn" data-a="wave">👋 인사</button><button class="btn" data-a="jump">🙆 점프</button><button class="btn" data-a="win">🏆 계약 성공</button><button class="btn" data-a="walk">🚶 걷기</button><button class="btn" data-a="bow">🙇 감사 인사</button><button class="btn" data-a="think">🤔 고민</button></div></div>
+    <div class="grp"><b>배경</b><div class="row" id="bgs"><button class="btn on" data-b="">노을</button><button class="btn" data-b="night">송도 야경</button><button class="btn" data-b="ocean">월미도</button></div></div>
+   </div>
    <div class="note"><b>게임에 넣으면</b><ul>
     <li>프로필 → 상반신 카드, 마을·모험 → 필드 카메라로 걷는 모습</li>
     <li>계약 기록 → '계약 성공' 동작, 출석 → 인사, 레벨업 → 점프</li>
-    <li>레벨 등급(N·R·SR·SSR)에 따라 카드 테두리가 바뀌어요</li>
-    <li>VRoid가 없는 팀원은 샘플 캐릭터 중에서 골라요</li>
-    <li>꾸미기 소품(모자·안경·넥타이·망토·만년필 창…)은 계약 포인트 상점과 업적 보상으로 열어요</li></ul></div>
+    <li>옷·소품은 계약 포인트 상점과 업적 보상으로 열어요</li></ul></div>
    <div class="note"><b>내 아바타 만드는 법 (약 20~30분)</b><ol>
-    <li>VRoid Studio(무료, PC·Mac·iPad) 설치</li>
-    <li>새 캐릭터 → 얼굴·머리·의상 꾸미기</li>
-    <li>오른쪽 위 '내보내기' → VRM 내보내기 (VRM 1.0 권장)</li>
-    <li>위 '내 VRoid 아바타 올리기'에 파일 선택</li></ol>
-    <p style="margin:6px 0 0">지금 시제품에서는 올린 파일이 이 화면에서만 보여요. 게임에 넣을 때는 팀원끼리 서로 보이도록 저장해요.</p></div>
-   <p class="credit">샘플 모델: "Seed-san" model by VirtualCast, Inc. · "VRM1_Constraint_Twist_Sample" (c) 2022 pixiv Inc. — 두 모델 모두 VRM Public License 1.0. 시드의 로봇 팔·등 장비는 빼고 팔은 긴소매로 바꿔 보여 줘요(라이선스상 수정 허용). 3D 표시: three.js, @pixiv/three-vrm (MIT).</p>
+    <li>VRoid Studio(무료, PC·Mac·iPad) 설치</li><li>새 캐릭터 → 얼굴·머리·의상 꾸미기</li>
+    <li>오른쪽 위 '내보내기' → VRM 내보내기</li><li>'캐릭터' 탭의 '내 VRoid 아바타 올리기'에 파일 선택</li></ol>
+    <p style="margin:6px 0 0">지금 시제품에서는 올린 파일이 이 화면에서만 보여요.</p></div>
+   <p class="credit">샘플 모델: VRoid Project "AvatarSample_A·B·C" (VRoid Hub 이용 조건: 법인 상업 이용·수정·재배포 허용, 크레딧 불필요). 3D 표시: three.js, @pixiv/three-vrm (MIT).</p>
   </div>
  </div>
 </div>
+<script>window.__U=location.hostname==="localhost"?{}:{"models/avatar-a.vrm": "/_blob/45f17ff01020b7abc5fba6b75e700f51", "models/avatar-b.vrm": "/_blob/5412d0201ce8cc546605660aac7f9ffb", "models/avatar-c.vrm": "/_blob/a5ea213ee4cf5c450b1720762a522b41"};</script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {VRMLoaderPlugin,VRMUtils} from '@pixiv/three-vrm';
-import {ACC,SETS,SLOTS,PALETTE,PARTS,Dresser,Tinter} from './dress.js';
+import {ACC,SLOTS,PALETTE,Dresser} from './dress.js';
+import {WEAR,PATTERNS,RECOLOR,Wardrobe,Painter} from './wardrobe.js';
+const U=window.__U||{};const url=f=>U[f]||f;
 const $=id=>document.getElementById(id);
 const view=$('view'),cv=$('cv');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(30,1,.1,50);
-const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=1;ctl.maxDistance=7;ctl.maxPolarAngle=Math.PI*.55;
-scene.add(new THREE.HemisphereLight(0xffffff,0x9a8090,1.2));
-const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(-1.5,3,3);scene.add(sun);
-// floor disc with soft shadow
+const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=.8;ctl.maxDistance=7;ctl.maxPolarAngle=Math.PI*.55;
+scene.add(new THREE.HemisphereLight(0xffffff,0x9a8090,1.25));
+const sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(-1.5,3,3);scene.add(sun);
 const sc=document.createElement('canvas');sc.width=sc.height=256;{const g=sc.getContext('2d'),rg=g.createRadialGradient(128,128,10,128,128,128);rg.addColorStop(0,'#5a3a4a77');rg.addColorStop(.5,'#5a3a4a22');rg.addColorStop(1,'#5a3a4a00');g.fillStyle=rg;g.fillRect(0,0,256,256)}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));floor.rotation.x=-Math.PI/2;scene.add(floor);
 const ring=new THREE.Mesh(new THREE.RingGeometry(.62,.68,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));ring.rotation.x=-Math.PI/2;ring.position.y=.002;scene.add(ring);
+const lookT=new THREE.Object3D();scene.add(lookT);
 
 const loader=new GLTFLoader();loader.register(p=>new VRMLoaderPlugin(p));
-const ROBO=/^(arm_mat|arm_plastic|green_emit|wear_metal|armgear_plastic|robo_face|glass|backpack_|anim_logo)/;
-const TUNE={};
-let dresser=null,tinter=null,mkey='',dtab='set';
-let vrm=null,act=null,actT=0,expr='neutral',clock=new THREE.Clock(),blinkT=2;
-async function load(url){
- $('load').hidden=false;
+let vrm=null,v0=false,act=null,actT=0,expr='neutral',expr0='neutral',clock=new THREE.Clock(),blinkT=2,glance=0,glanceT=3;
+let dresser=null,ward=null,paint=null,mkey='',loading=0;
+async function load(u,key){
+ const my=++loading;$('load').hidden=false;
  try{
-  const gltf=await loader.loadAsync(url);const v=gltf.userData.vrm;
-  VRMUtils.removeUnnecessaryVertices(gltf.scene);VRMUtils.combineSkeletons?VRMUtils.combineSkeletons(gltf.scene):0;VRMUtils.rotateVRM0(v);
+  const gltf=await loader.loadAsync(url(u));if(my!==loading)return;const v=gltf.userData.vrm;
+  VRMUtils.removeUnnecessaryVertices(gltf.scene);VRMUtils.rotateVRM0(v);
+  v0=v.meta&&v.meta.metaVersion==='0';
   v.scene.traverse(o=>{o.frustumCulled=false});
   if(vrm){scene.remove(vrm.scene);VRMUtils.deepDispose(vrm.scene)}
-  vrm=v;scene.add(v.scene);setExpr(expr);setCam(curCam,true);
-  // 시드: 로봇 팔·등 장비·헬멧 화면 같은 기계 부품 숨기기
-  v.scene.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.some(m=>ROBO.test(m.name)))o.visible=false});
-  // 시드: 검은 기계 팔 슈트는 크림색 긴소매로 (빛나는 줄무늬 제거)
-  v.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!/^body_nm/.test(m.name))return;
-   for(const k of ['map','shadeMultiplyTexture','emissiveMap','rimMultiplyTexture','matcapTexture'])if(k in m)m[k]=null;
-   if(m.emissive)m.emissive.set(0);m.color.set('#f1ece4');if(m.shadeColorFactor)m.shadeColorFactor.set('#c9b9b0');m.needsUpdate=true})});
+  vrm=v;scene.add(v.scene);v.scene.updateMatrixWorld(true);
+  ward=new Wardrobe(v);paint=new Painter(v.scene);          // 쉬는 자세(T자)에서 몸을 잰다
+  if(v.lookAt)v.lookAt.target=lookT;
   pose(0,0);v.update(0);v.scene.updateMatrixWorld(true);
   const hb=n=>v.humanoid.getRawBoneNode(n);
-  dresser=new Dresser(v.scene,{head:hb('head'),neck:hb('neck'),torso:[hb('spine'),hb('chest'),hb('upperChest'),hb('neck')],hand:hb('rightHand'),eyes:[hb('leftEye'),hb('rightEye')].filter(Boolean)},TUNE[url]||{});
-  tinter=new Tinter(v.scene);mkey=url.startsWith('blob:')?'mine':url;restore();
+  dresser=new Dresser(v.scene,{head:hb('head'),neck:hb('neck'),torso:[hb('spine'),hb('chest'),hb('upperChest')],hand:hb('rightHand'),eyes:[hb('leftEye'),hb('rightEye')].filter(Boolean),flip:v0,headSet:[hb('head'),hb('leftEye'),hb('rightEye'),hb('jaw')]},{hatS:1.18,hatY:.08});
+  {const hy=hb('head').getWorldPosition(new THREE.Vector3()).y,k=hy/1.32;CAMS.bust=[0,hy+.06,1.3,0,hy,0];CAMS.card=[0,hy-.1,2.2,0,hy-.22,0];CAMS.full=[0,1.0*k,3.6*Math.max(1,k),0,.85*k,0]}
+  mkey=key;setExpr(expr);setCam(curCam,true);restore();
  }catch(e){alert('아바타를 불러오지 못했어요. VRoid Studio에서 내보낸 .vrm 파일인지 확인해 주세요.');console.error(e)}
- $('load').hidden=true;
+ if(my===loading)$('load').hidden=true;
 }
 function setExpr(e){expr=e;if(!vrm||!vrm.expressionManager)return;for(const k of ['happy','relaxed','surprised','sad','angry'])vrm.expressionManager.setValue(k,k===e?1:0)}
-const CAMS={full:[0,1.0,3.6,0,.85,0],bust:[0,1.42,1.25,0,1.36,0],field:[1.8,2.4,4.2,0,.6,0],card:[0,1.25,2.2,0,1.12,0]};
-let curCam='full';
-function setCam(k,snap){curCam=k;const c=CAMS[k];camTo={p:new THREE.Vector3(c[0],c[1],c[2]),t:new THREE.Vector3(c[3],c[4],c[5])};if(snap){cam.position.copy(camTo.p);ctl.target.copy(camTo.t)}
- view.classList.toggle('card',k==='card')}
-let camTo=null;
+let CAMS={full:[0,1.0,3.6,0,.85,0],bust:[0,1.38,1.3,0,1.32,0],field:[1.8,2.4,4.2,0,.6,0],card:[0,1.22,2.2,0,1.1,0]};
+let curCam='full',camTo=null;
+function setCam(k,snap){curCam=k;const c=CAMS[k];camTo={p:new THREE.Vector3(c[0],c[1],c[2]),t:new THREE.Vector3(c[3],c[4],c[5])};if(snap){cam.position.copy(camTo.p);ctl.target.copy(camTo.t)}view.classList.toggle('card',k==='card')}
 function fit(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.8?40:30;cam.updateProjectionMatrix()}
-addEventListener('resize',fit);fit();
-ctl.addEventListener('start',()=>{camTo=null});
+addEventListener('resize',fit);fit();ctl.addEventListener('start',()=>{camTo=null});
 
+/* ---- 자연스러운 자세: 팔 내리고 팔꿈치·손가락 살짝 굽힘, 몸무게 이동, 숨쉬기 ---- */
 const B=n=>vrm&&vrm.humanoid.getNormalizedBoneNode(n);
+const FING=['Thumb','Index','Middle','Ring','Little'];
 function pose(t,dt){
- const br=Math.sin(t*2)*.5+.5;
- const set=(n,x=0,y=0,z=0)=>{const b=B(n);if(b)b.rotation.set(x,y,z)};
- // base idle pose (arms down from T-pose)
- let lU=-1.3,rU=1.3,lL=0,rL=0,sp=.02*br,hd=Math.sin(t*.7)*.06,hx=Math.sin(t*.9)*.03,hip=0,lLeg=0,rLeg=0,lKnee=0,rKnee=0,armX=0,bow=0,lLx=0,rLx=0;
+ const S=v0?-1:1; // VRM 0.x 아바타는 x·z 회전 방향이 반대
+ const set=(n,x=0,y=0,z=0)=>{const b=B(n);if(b)b.rotation.set(x*S,y,z*S)};
+ const br=Math.sin(t*1.6)*.5+.5,sway=Math.sin(t*.55);
+ let lU=-1.36,rU=1.36,lL=0,rL=0,lF=.18,rF=-.18,armX=.06,sp=.015*br,hd=Math.sin(t*.7)*.05,hx=Math.sin(t*.9)*.025+.03,hip=0,lLeg=0,rLeg=0,lKnee=0,rKnee=0,bow=0,hipZ=sway*.025,curl=.25,rHandZ=0,lUx=0,tilt=0;
  if(act){actT+=dt;const k=actT;
-  if(act==='wave'){rU=-1.1;rL=-1.0+Math.sin(k*10)*.35;if(k>2.2)act=null}
-  else if(act==='jump'){const j=Math.max(0,Math.sin(Math.min(1,k/0.7)*Math.PI));hip=j*.35;lU=-.3;rU=.3;lKnee=rKnee=j*.6;lLeg=rLeg=-j*.3;if(k>.8)act=null}
-  else if(act==='win'){lU=.9-Math.sin(k*8)*.1;rU=-.9+Math.sin(k*8)*.1;hip=Math.abs(Math.sin(k*6))*.08;if(k>2.6){act=null;setExpr(expr0)}}
-  else if(act==='walk'){const w=Math.sin(k*6);lLeg=w*.45;rLeg=-w*.45;lKnee=Math.max(0,-w)*.5;rKnee=Math.max(0,w)*.5;armX=w*.35;hip=Math.abs(Math.cos(k*6))*.03;if(vrm)vrm.scene.rotation.y=Math.sin(k*.6)*.6;if(k>4){act=null;if(vrm)vrm.scene.rotation.y=0}}
-  else if(act==='bow'){bow=Math.sin(Math.min(1,k/1.6)*Math.PI)*.55;if(k>1.7)act=null}
+  if(act==='wave'){rU=-1.15;rL=-.9+Math.sin(k*10)*.35;rHandZ=.2;tilt=.08;if(k>2.2)act=null}
+  else if(act==='jump'){const j=Math.max(0,Math.sin(Math.min(1,k/.7)*Math.PI));hip=j*.33;lU=-.4;rU=.4;lKnee=rKnee=j*.6;lLeg=rLeg=-j*.3;if(k>.8)act=null}
+  else if(act==='win'){lU=.95-Math.sin(k*8)*.1;rU=-.95+Math.sin(k*8)*.1;lL=rL=0;hip=Math.abs(Math.sin(k*6))*.06;curl=.9;if(k>2.6){act=null;setExpr(expr0)}}
+  else if(act==='walk'){const w=Math.sin(k*6);lLeg=w*.45;rLeg=-w*.45;lKnee=Math.max(0,-w)*.55;rKnee=Math.max(0,w)*.55;armX=w*.35;hip=Math.abs(Math.cos(k*6))*.025;hipZ=0;if(vrm)vrm.scene.rotation.y=Math.sin(k*.6)*.6;if(k>4){act=null;if(vrm)vrm.scene.rotation.y=0}}
+  else if(act==='bow'){bow=Math.sin(Math.min(1,k/1.6)*Math.PI)*.55;lF=rF=.5;if(k>1.7)act=null}
+  else if(act==='think'){rU=1.05;rL=-2.0;rF=0;tilt=.12;hd=.15;if(k>2.6)act=null}
  }
- set('leftUpperArm',armX,0,lU);set('rightUpperArm',-armX,0,rU);set('leftLowerArm',0,lL,0);set('rightLowerArm',0,rL,0);
- set('spine',bow*.5+sp*.05,0,0);set('chest',bow*.5-sp*.04,0,0);set('neck',hx,0,0);set('head',hx,hd,hd*.4);
- set('leftUpperLeg',lLeg,0,0);set('rightUpperLeg',rLeg,0,0);set('leftLowerLeg',lKnee,0,0);set('rightLowerLeg',rKnee,0,0);
+ set('hips',0,0,hipZ*.5);
+ set('leftUpperArm',armX,0,lU+lUx);set('rightUpperArm',-armX,0,rU);
+ set('leftLowerArm',0,lL-lF,0);set('rightLowerArm',0,rL-rF,0);
+ set('rightHand',0,0,rHandZ);
+ set('spine',bow*.5+sp*.05,0,-hipZ*.6);set('chest',bow*.5-sp*.05,0,0);set('upperChest',-sp*.04,0,0);
+ set('neck',hx,0,0);set('head',hx*.5,hd,hd*.3+tilt);
+ set('leftUpperLeg',lLeg,0,-hipZ*.3);set('rightUpperLeg',rLeg,0,-hipZ*.3);set('leftLowerLeg',lKnee,0,0);set('rightLowerLeg',rKnee,0,0);
+ set('leftFoot',-lKnee*.3,0,0);set('rightFoot',-rKnee*.3,0,0);
+ // 손가락을 살짝 말아 쥔 자연스러운 손
+ for(const side of ['left','right']){const sg=side==='left'?1:-1;
+  for(const f of FING)for(const [s,m] of [['Proximal',1],['Intermediate',1.1],['Distal',.8]]){
+   const n=side+f+s;if(f==='Thumb')set(n,0,sg*curl*.4*m,0);else set(n,0,0,sg*curl*m*(f==='Index'?.8:1))}}
  const h=B('hips');if(h)h.position.y=(h.userData.y0??=h.position.y)+hip;
 }
-let expr0='neutral';
 function tick(){
  const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
  if(vrm){pose(t,dt);
-  blinkT-=dt;const bl=blinkT<0?Math.sin(Math.min(1,-blinkT/.16)*Math.PI):0;if(blinkT<-.16)blinkT=2+Math.random()*3;
-  if(vrm.expressionManager)vrm.expressionManager.setValue('blink',expr==='happy'?0:bl);
+  // 눈: 카메라를 바라보다가 가끔 살짝 딴 데를 봄
+  glanceT-=dt;if(glanceT<0){glance=glance?0:1;glanceT=glance?.7+Math.random()*.6:2.5+Math.random()*3;lookT.userData.off=new THREE.Vector3((Math.random()-.5)*.5,(Math.random()-.3)*.25,0)}
+  lookT.position.copy(cam.position);if(glance&&lookT.userData.off)lookT.position.add(lookT.userData.off);
+  blinkT-=dt;const bl=blinkT<0?Math.sin(Math.min(1,-blinkT/.15)*Math.PI):0;if(blinkT<-.15)blinkT=2+Math.random()*3.5;
+  if(vrm.expressionManager){vrm.expressionManager.setValue('blink',expr==='happy'?0:bl);if(expr==='neutral')vrm.expressionManager.setValue('relaxed',.18)}
   vrm.update(dt);dresser&&dresser.tick(dt)}
  if(camTo){cam.position.lerp(camTo.p,.08);ctl.target.lerp(camTo.t,.08);if(cam.position.distanceTo(camTo.p)<.005)camTo=null}
  ctl.update();R.render(scene,cam);requestAnimationFrame(tick);
 }
 const on=(el,b)=>{el.querySelectorAll(':scope .btn,:scope button').forEach(x=>x.classList.toggle('on',x===b))};
-$('models').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;on($('models'),b);$('cName').textContent=b.dataset.n.replace(/ \(샘플\)/,'');load(b.dataset.m)};
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>60e6){alert('파일이 너무 커요 (60MB 이하).');return}on($('models'),null);$('cName').textContent=f.name.replace(/\.vrm$/i,'');load(URL.createObjectURL(f))};
+
+/* ---- 저장 ---- */
+let look={};
+const saved=()=>{try{return JSON.parse(localStorage.getItem('guild-vroid:'+mkey))||{}}catch(e){return {}}};
+function save(){if(!dresser)return;try{localStorage.setItem('guild-vroid:'+mkey,JSON.stringify({acc:dresser.state(),wear:ward.state(),look}))}catch(e){}}
+function restore(){const st=saved();look={};for(const k in (st.acc||{}))dresser.set(k,...st.acc[k]);for(const k in (st.wear||{}))ward.set(k,...st.wear[k]);for(const k in (st.look||{}))setLook(k,st.look[k]);drawAll()}
+function setLook(k,v){look[k]=v;if(!v)delete look[k];if(k==='skin')paint.skinTone(v);else paint.paint(k,v)}
+
+/* ---- 코디 세트: 옷 + 소품 ---- */
+const SETS=[
+ {n:'🏢 출근룩',wear:{top:['shirt'],bottom:['slacks'],shoes:['loafer']},acc:{neck:['badge'],hand:['case']}},
+ {n:'🤵 정장 미팅',wear:{top:['suit'],bottom:['slacks'],shoes:['loafer']},acc:{neck:['tie','#d9143a'],hand:['tablet']}},
+ {n:'🏆 시상식',wear:{top:['suit','#17151f'],bottom:['slacks','#17151f'],shoes:['loafer']},acc:{head:['crown'],neck:['sash'],back:['cape'],hand:['flower']}},
+ {n:'☀️ 주말 나들이',wear:{top:['tee','#ffd25e'],bottom:['jeans'],shoes:['sneak']},acc:{head:['cap','#18d2dc'],face:['sun'],back:['cross'],hand:['coffee']}},
+ {n:'❄️ 겨울 영업',wear:{top:['knit'],bottom:['check'],shoes:['boots'],gloves:['gloves','#e0485b']},acc:{head:['beanie','#2f4b9a'],neck:['scarf'],hand:['coffee']}},
+ {n:'⚔️ 길드 기사',wear:{top:['hood','#2f4b9a'],bottom:['slacks','#17151f'],shoes:['boots']},acc:{head:['phones'],back:['wing'],hand:['pen']}},
+ {n:'🐱 귀염 모드',wear:{top:['knit','#ffd7e8'],bottom:['skirt','#ff6b9a'],shoes:['heels','#ffffff'],gloves:['socks','#ffffff']},acc:{head:['cat','#ffb0c8'],face:['heart'],neck:['bow','#ff2e88'],back:['pack','#ffb0c8']}},
+ {n:'↩️ 원래 옷',wear:{},acc:{}}];
+function applySet(S){for(const k in WEAR){const w=S.wear[k];ward.set(k,w?w[0]:null,w&&w[1])}for(const sl of SLOTS){const a=S.acc[sl.k];dresser.set(sl.k,a?a[0]:null,a&&a[1])}save();drawAll()}
+$('sets').innerHTML=SETS.map((S,i)=>`<button class="btn" data-set="${i}">${S.n}</button>`).join('');
+$('sets').onclick=e=>{const b=e.target.closest('[data-set]');if(b&&ward)applySet(SETS[+b.dataset.set])};
+
+/* ---- 옷 입기 ---- */
+let wtab='top';
+$('wtabs').innerHTML=Object.entries(WEAR).map(([k,w])=>`<button data-w="${k}" class="${k===wtab?'on':''}">${w.n}</button>`).join('');
+const swatch=(cur,attr,extra='')=>'<div class="sw">'+extra+PALETTE.concat(['#3f63a8','#5a1020','#e0485b','#ffd7e8']).map(c=>`<button style="background:${c}" data-${attr}="${c}" class="${cur===c?'on':''}" aria-label="색 ${c}"></button>`).join('')+'</div>';
+function drawWear(){if(!ward)return;const W=WEAR[wtab],cur=ward.on[wtab];
+ const origK={top:'Tops',bottom:'Bottoms',shoes:'Shoes'}[wtab];
+ let h='<div class="row"><button class="btn '+(cur?'':'on')+'" data-wi="">'+(W.hide?'원래 옷':'없음')+'</button>'+Object.entries(W.items).map(([k,it])=>`<button class="btn ${cur&&cur.id===k?'on':''}" data-wi="${k}">${it.n}</button>`).join('')+'</div>';
+ if(cur){h+='<p class="tl">색</p>'+swatch(cur.c,'wc')+'<p class="tl">무늬</p><div class="pats">'+PATTERNS.map(p=>`<button data-wp="${p.k}" class="${cur.pat===p.k?'on':''}">${p.n}</button>`).join('')+'</div>';if(cur.pat)h+='<p class="tl">무늬 색</p>'+swatch(cur.c2,'wc2')}
+ else if(origK&&paint.has(origK))h+='<p class="tl">원래 옷 색 바꾸기</p>'+swatch(look[origK],'oc','<button class="rst" data-oc="" aria-label="원래 색">↺</button>');
+ $('wbody').innerHTML=h}
+$('wtabs').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;on($('wtabs'),b);wtab=b.dataset.w;drawWear()};
+$('wbody').onclick=e=>{const b=e.target.closest('button');if(!b||!ward)return;const d=b.dataset,origK={top:'Tops',bottom:'Bottoms',shoes:'Shoes'}[wtab];
+ if(d.wi!==undefined)ward.set(wtab,d.wi||null);if(d.wc)ward.color(wtab,d.wc);if(d.wc2)ward.color(wtab,null,d.wc2);if(d.wp!==undefined)ward.color(wtab,null,null,+d.wp);
+ if(d.oc!==undefined)setLook(origK,d.oc||null);save();drawWear()};
+
+/* ---- 소품 ---- */
+let dtab='head';
+function drawAcc(){if(!dresser)return;const cur=dresser.on[dtab];
+ $('dbody').innerHTML='<div class="row"><button class="btn '+(cur?'':'on')+'" data-acc="">없음</button>'+Object.entries(ACC[dtab]).map(([k,a])=>`<button class="btn ${cur&&cur.id===k?'on':''}" data-acc="${k}">${a.n}</button>`).join('')+'</div>'+(cur?'<p class="tl">소품 색</p>'+swatch(cur.color,'ac'):'')}
+$('dtabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;on($('dtabs'),b);dtab=b.dataset.t;drawAcc()};
+$('dbody').onclick=e=>{const b=e.target.closest('button');if(!b||!dresser)return;const d=b.dataset;if(d.acc!==undefined)dresser.set(dtab,d.acc||null);if(d.ac)dresser.color(dtab,d.ac);save();drawAcc()};
+
+/* ---- 외모 ---- */
+const HAIRC=['#2a1d24','#5a3a28','#8a5a3c','#c98a4b','#f0d28a','#e8e6f0','#ff6b9a','#b48cff','#3f63a8','#18d2dc','#d9143a','#17151f'];
+const EYEC=['#5a3a28','#2f4b9a','#2f8f6a','#d9143a','#b48cff','#ffb627','#18d2dc','#17151f'];
+const SKINC=['#fff3ec','#ffe6d6','#f3d0b5','#dcae8c','#b78466','#8a5a44'];
+function drawLook(){if(!paint)return;let h='';
+ const row=(k,n,cols)=>`<p class="tl">${n}</p><div class="sw"><button class="rst" data-lk="${k}" data-lv="" aria-label="원래 색">↺</button>${cols.map(c=>`<button style="background:${c}" data-lk="${k}" data-lv="${c}" class="${look[k]===c?'on':''}" aria-label="색 ${c}"></button>`).join('')}</div>`;
+ if(paint.has('HAIR'))h+=row('HAIR','머리 색',HAIRC);if(paint.has('EyeIris'))h+=row('EyeIris','눈동자 색',EYEC);h+=row('skin','피부 톤',SKINC);
+ $('lbody').innerHTML=h}
+$('lbody').onclick=e=>{const b=e.target.closest('[data-lk]');if(!b||!paint)return;setLook(b.dataset.lk,b.dataset.lv||null);save();drawLook()};
+function drawAll(){drawWear();drawAcc();drawLook()}
+
+/* ---- 나머지 ---- */
+$('mt').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;on($('mt'),b);document.querySelectorAll('.pg').forEach(p=>p.hidden=p.id!=='pg-'+b.dataset.p)};
+$('models').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;on($('models'),b);$('cName').textContent=b.dataset.n;load(b.dataset.m,b.dataset.m)};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>60e6){alert('파일이 너무 커요 (60MB 이하).');return}on($('models'),null);$('cName').textContent=f.name.replace(/\.vrm$/i,'');load(URL.createObjectURL(f),'mine')};
 $('faces').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;on($('faces'),b);setExpr(b.dataset.e)};
 $('acts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;act=b.dataset.a;actT=0;if(act==='win'){expr0=expr;setExpr('happy')}};
 $('bgs').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;on($('bgs'),b);view.classList.remove('night','ocean');if(b.dataset.b)view.classList.add(b.dataset.b)};
 $('cam').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;on($('cam'),b);setCam(b.dataset.c)};
-
-/* ---- 꾸미기 UI ---- */
-const saved=()=>{try{return JSON.parse(localStorage.getItem('guild-dress:'+mkey))||{}}catch(e){return {}}};
-function save(){if(!dresser)return;const st={acc:dresser.state(),tint:tintSt};try{localStorage.setItem('guild-dress:'+mkey,JSON.stringify(st))}catch(e){}}
-let tintSt={};
-function restore(){const st=saved();tintSt={};for(const k in (st.acc||{}))dresser.set(k,...st.acc[k]);for(const k in (st.tint||{})){tinter.set(k,st.tint[k]);tintSt[k]=st.tint[k]}drawD()}
-function applySet(S){for(const sl of SLOTS){const v=S[sl.k];dresser.set(sl.k,v?v[0]:null,v&&v[1])}tintSt={};for(const p of PARTS)tinter.set(p.k,null);for(const k in (S.tint||{}))if(tinter.has(k)){tinter.set(k,S.tint[k]);tintSt[k]=S.tint[k]}save();drawD()}
-const sw=(cur,attr)=>'<div class="sw">'+PALETTE.map(c=>`<button style="background:${c}" data-${attr}="${c}" class="${cur===c?'on':''}" aria-label="색 ${c}"></button>`).join('')+'</div>';
-function drawD(){
- const el=$('dbody');if(!dresser){el.innerHTML='';return}
- if(dtab==='set'){el.innerHTML='<div class="row">'+SETS.map((S,i)=>`<button class="btn" data-set="${i}">${S.n}</button>`).join('')+'<button class="btn" data-set="-1">🧼 모두 벗기</button></div>';return}
- if(dtab==='tint'){const ps=PARTS.filter(p=>tinter.has(p.k));el.innerHTML=ps.length?ps.map(p=>`<p class="tl">${p.n}</p><div class="sw"><button class="rst" data-tp="${p.k}" data-tc="" aria-label="원래 색">↺</button>${PALETTE.map(c=>`<button style="background:${c}" data-tp="${p.k}" data-tc="${c}" class="${tintSt[p.k]===c?'on':''}" aria-label="색 ${c}"></button>`).join('')}</div>`).join(''):'<p class="tl">이 아바타는 옷 부위를 찾지 못했어요.</p>';return}
- const cur=dresser.on[dtab];
- el.innerHTML='<div class="row"><button class="btn '+(cur?'':'on')+'" data-acc="">없음</button>'+Object.entries(ACC[dtab]).map(([k,a])=>`<button class="btn ${cur&&cur.id===k?'on':''}" data-acc="${k}">${a.n}</button>`).join('')+'</div>'+(cur?'<p class="tl">소품 색</p>'+sw(cur.color,'ac'):'');
-}
-$('dtabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;on($('dtabs'),b);dtab=b.dataset.t;drawD()};
-$('dbody').onclick=e=>{const b=e.target.closest('button');if(!b||!dresser)return;const d=b.dataset;
- if(d.set!==undefined){applySet(d.set==='-1'?{}:SETS[+d.set]);return}
- if(d.acc!==undefined){dresser.set(dtab,d.acc||null);if(d.acc&&dtab==='hand'&&!act){}}
- if(d.ac){dresser.color(dtab,d.ac)}
- if(d.tp){tinter.set(d.tp,d.tc||null);if(d.tc)tintSt[d.tp]=d.tc;else delete tintSt[d.tp]}
- save();drawD()};
-setCam('full',true);load('/_blob/4efd7e3316737486985a07df991c660b');tick();
+setCam('full',true);load('models/avatar-a.vrm','models/avatar-a.vrm');tick();
 </script>
 </body></html>
