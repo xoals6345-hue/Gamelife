@@ -443,6 +443,31 @@ details.more{border-radius:6px;border-left:4px solid var(--hot)}
 .toast{border-radius:4px;border:0;border-left:5px solid var(--hot);box-shadow:4px 4px 0 var(--cy)}
 .dlg .box{border-radius:4px 20px 4px 20px;background:var(--pap);border:2.5px solid var(--ink);box-shadow:6px 6px 0 var(--hot),0 14px 30px #0005}
 .dlg .who b,.dlg .nm{border-radius:3px}
+
+/* ===== v7: 반신 카드 + 미니 필드 ===== */
+.stage.show{height:auto!important;display:block;padding:16px 12px 18px}
+.showin{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);align-items:end;gap:6px}
+.cardwrap{width:100%;max-width:300px;justify-self:center}
+.pcard{display:block;width:100%;height:auto;filter:drop-shadow(6px 6px 0 #17151f)}
+.pcard.pop{animation:cpop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cpop{40%{transform:scale(1.04) rotate(-1.5deg)}}
+.pcard .shine{animation:shine 3.4s linear infinite;transform-box:view-box}
+@keyframes shine{0%{transform:skewX(-14deg) translateX(-40px)}55%,100%{transform:skewX(-14deg) translateX(360px)}}
+.b-all,.b-head,.b-eye{transform-box:view-box}
+.b-all{animation:bfloat 4s ease-in-out infinite}.b-head{transform-origin:100px 170px;animation:btilt 7s ease-in-out infinite}.b-eye{transform-origin:100px 112px;animation:blink 4.6s infinite}
+.pcard .b-head{transform-origin:100px 200px}.pcard .b-eye{transform-origin:100px 142px}
+@keyframes bfloat{50%{transform:translateY(-2px)}}
+@keyframes btilt{30%{transform:rotate(-1.4deg)}65%{transform:rotate(1deg)}}
+.mini{position:relative;display:grid;justify-items:center;gap:4px;padding-bottom:4px}
+.stage.show .fig svg{height:clamp(130px,26vw,200px)!important}
+.stage.show .spet{right:-2px;bottom:46px}.stage.show .spet svg{width:52px;height:52px}
+.mlab{font-size:11px;font-weight:900;background:#17151fcc;color:#fff;border-radius:3px;padding:1px 7px}
+.cp2{text-align:center;color:#fff;text-shadow:2px 2px 0 var(--hot),0 0 8px #17151f99}.cp2 small{display:block;font-weight:900;font-size:12px}.cp2 b{font:30px "Black Han Sans","Jua",sans-serif;line-height:1}
+.mxp{width:80%;height:7px;border-radius:2px;background:#ffffff88;overflow:hidden}.mxp i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--hot))}
+.bond svg.bust{width:56px;height:58px;border-radius:50%;background:#f1eef8}
+.dlg .who>svg.bust{width:170px;height:222px}
+@media(min-width:640px){.stage.mid .showin{grid-template-columns:minmax(0,1fr)}.stage.mid .mini{position:absolute;right:-6px;bottom:-6px}.stage.mid .fig svg{height:120px!important}.stage.mid .mlab{display:none}}
+@media(prefers-reduced-motion:reduce){.b-all,.b-head,.b-eye,.pcard .shine{animation:none!important}}
 </style>
 </head>
 <body>
@@ -733,6 +758,73 @@ function avatar(p,opt={}){
  ${mouth}
  ${hairFront(hs,hc)}${hat(E.hat,hc)}${acc(E.acc,1)}${opt.worry?'<path d="M38 50l12 4M82 50l-12 4" stroke="#17151f" stroke-width="2.6" stroke-linecap="round"/><path d="M92 40q5 8 0 11q-5-3 0-11z" fill="#9ee6ff" stroke="#17151f" stroke-width="1.8"/>':''}</g>`;
  return `<svg class="${opt.cls??'av'}" viewBox="${opt.head?'16 -8 88 100':'0 -2 120 168'}" aria-hidden="true">${opt.head?head:`<ellipse cx="60" cy="161" rx="26" ry="4.5" fill="#120f1d" opacity=".28" filter="url(#fBlush)"/><g class="a-all">${body}<g transform="translate(60 91) scale(.76) translate(-60 -91)">${head}</g></g>`}</svg>`;
+}
+
+/* ============ 반신 일러스트 카드 (프로필·대화용) — 미니 캐릭터와 같은 꾸미기 값을 씀 ============ */
+const dk=(h,k=.78)=>{const n=parseInt(h.slice(1),16),f=x=>Math.min(255,Math.round(x*k)).toString(16).padStart(2,'0');return '#'+f(n>>16)+f((n>>8)&255)+f(n&255)};
+function bustEyes(st,c,hc){
+ const one=x=>{
+  if(st===1)return `<path d="M${x-12} 114q12-13 24 0" fill="none" stroke="#17151f" stroke-width="3.6" stroke-linecap="round"/>`;
+  if(st===3)return `<path d="M${x-13} 110q13-4 26 0" fill="none" stroke="#17151f" stroke-width="3.6" stroke-linecap="round"/><path d="M${x-11} 111q11 13 22 0z" fill="${c}"/><circle cx="${x}" cy="113" r="3" fill="#17151f"/><circle cx="${x+3}" cy="112" r="1.6" fill="#fff"/>`;
+  const b=st===2?1.08:1,o=x<100?-1:1;
+  return `<path d="M${x-13} 112Q${x} 93 ${x+13} 111Q${x} 127 ${x-13} 112Z" fill="#fff"/><ellipse cx="${x}" cy="112.5" rx="${8.4*b}" ry="${10.8*b}" fill="${c}"/><ellipse cx="${x}" cy="112.5" rx="${8.4*b}" ry="${10.8*b}" fill="url(#gIris)"/><ellipse cx="${x}" cy="113" rx="${3.6*b}" ry="${5.4*b}" fill="#17151f"/><circle cx="${x+3}" cy="106.5" r="${3.3*b}" fill="#fff"/><circle cx="${x-3.2}" cy="117.5" r="1.5" fill="#fff"/><path d="M${x-14} 110Q${x} 90 ${x+14} 108.5" fill="none" stroke="#17151f" stroke-width="3.8" stroke-linecap="round"/><path d="M${x+14*o} 108.8l${4*o} -3" stroke="#17151f" stroke-width="2.6" stroke-linecap="round"/><path d="M${x-8} 123q8 2.5 16 0" stroke="#17151f" stroke-width="1.3" fill="none" opacity=".45"/>${st===2?`<path d="M${x+9} 97l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z" fill="#ffe14d"/>`:''}`};
+ return one(82)+one(118);
+}
+const BMOUTH=['<path d="M93 139q7 6 14 0" fill="none" stroke="#9a3a4a" stroke-width="2.6" stroke-linecap="round"/>',
+ '<path d="M90 136q10 15 20 0z" fill="#e85a6a" stroke="#17151f" stroke-width="2.2" stroke-linejoin="round"/><path d="M94 142q6 3 12 0" fill="#ffb3c4"/>',
+ '<path d="M90 137q5 5 10 0q5 5 10 0" fill="none" stroke="#17151f" stroke-width="2.4" stroke-linecap="round"/>',
+ '<path d="M95 140q5 2 10 0" fill="none" stroke="#9a3a4a" stroke-width="2.4" stroke-linecap="round"/>'];
+function bustG(p,o={}){
+ const L=p.look||{},E=p.eq||{},job=JOBS.find(j=>j.id===p.cls)||JOBS[1];
+ const skin=SKIN[L.skin|0]||SKIN[0],hc=HAIRC[L.hc|0]||HAIRC[0],ec=EYEC[L.ec|0]||EYEC[0],hs=L.hair|0;
+ const of=E.outfit||job.outfit,col=L.oc>=0?OCOL[L.oc]:null,[a0,b0]=OUTC[of]||OUTC.suit,oc=col||a0,d=dk(oc),T='translate(19 21.7) scale(1.35)';
+ let cl='';
+ if(of==='suit')cl=`<path d="M86 176L100 214L114 176Z" fill="#fff" ${K}/><path d="M86 176L76 198L94 224L100 214ZM114 176L124 198L106 224L100 214Z" fill="${d}" ${K}/><path d="M96 184h8l3 32-7 8-7-8z" fill="#ff5a5a" ${K}/>`;
+ else if(of==='jacket')cl=`<path d="M100 186V262" stroke="#17151f" stroke-width="2.4"/><path d="M82 176Q100 198 118 176L124 188Q100 208 76 188Z" fill="${b0}" ${K}/><rect x="60" y="222" width="22" height="14" rx="3" fill="${b0}" ${K}/>`;
+ else if(of==='vest')cl=`<path d="M82 178L100 214L118 178Z" fill="#fff" ${K}/><path d="M96 186h8l2 22-6 6-6-6z" fill="#3d5afe" ${K}/><circle cx="100" cy="226" r="3" fill="#17151f"/><circle cx="100" cy="242" r="3" fill="#17151f"/>`;
+ else if(of==='cardi')cl=`<path d="M84 176Q100 202 116 176Z" fill="${b0}" ${K}/><path d="M100 196V262" stroke="#17151f" stroke-width="2.2"/><circle cx="94" cy="214" r="3" fill="#fff"/><circle cx="94" cy="234" r="3" fill="#fff"/>`;
+ else if(of==='o_hoodie')cl=`<path d="M66 186Q100 164 134 186Q120 204 100 204Q80 204 66 186Z" fill="${d}" ${K}/><path d="M92 204v22M108 204v22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="72" y="232" width="56" height="22" rx="8" fill="none" stroke="#17151f" stroke-width="2.2"/>`;
+ else if(of==='o_jersey')cl=`<path d="M84 178Q100 194 116 178" fill="none" stroke="${b0}" stroke-width="7"/><text x="100" y="246" text-anchor="middle" font-family="Black Han Sans,Jua,sans-serif" font-size="36" fill="${b0}" stroke="#17151f" stroke-width="1.4">7</text>`;
+ else if(of==='o_robe')cl=`<path d="M84 176L100 232L116 176" fill="none" stroke="${b0}" stroke-width="6"/><path d="M100 236l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="${b0}" stroke="#17151f" stroke-width="1.4"/>`;
+ else if(of==='o_armor')cl=`<ellipse cx="36" cy="204" rx="26" ry="18" fill="${oc}" ${K}/><ellipse cx="164" cy="204" rx="26" ry="18" fill="${oc}" ${K}/><path d="M100 196l12 12-12 20-12-20z" fill="${b0}" ${K}/><path d="M60 236h80" stroke="#17151f" stroke-width="2"/>`;
+ else if(of==='o_idol')cl=`<path d="M100 186l-22-12v24zM100 186l22-12v24z" fill="${b0}" ${K}/><circle cx="100" cy="186" r="6" fill="#ff5a8a" ${K}/><path d="M100 222l3 7 7 .8-5.4 4.6 1.6 7-6.2-3.6-6.2 3.6 1.6-7-5.4-4.6 7-.8z" fill="${b0}" stroke="#17151f" stroke-width="1.4"/>`;
+ const mouth=o.sad?'<path d="M93 142q7-6 14 0" fill="none" stroke="#9a3a4a" stroke-width="2.6" stroke-linecap="round"/>':BMOUTH[L.ex|0]||BMOUTH[0];
+ return `${E.acc==='a_wings'?`<g transform="translate(4 43) scale(1.6)">${acc('a_wings',0)}</g>`:''}
+ <g class="b-all"><g transform="${T}">${hairBack(hs,hc)}</g>
+ <path d="M14 262Q16 200 64 184L86 176H114L136 184Q184 200 186 262Z" fill="${oc}" ${K}/><path d="M14 262Q16 200 64 184L86 176L78 262Z" fill="#120f1d" opacity=".13"/><path d="M14 262Q16 200 64 184L86 176H114L136 184Q184 200 186 262Z" fill="url(#gCloth)"/>
+ <path d="M87 138V180Q100 190 113 180V138Z" fill="${skin}" ${K}/><path d="M87 150Q100 170 113 150V140H87Z" fill="#120f1d" opacity=".16"/>
+ ${cl}
+ <g class="b-head"><circle cx="52" cy="112" r="9" fill="${skin}" ${K}/><circle cx="148" cy="112" r="9" fill="${skin}" ${K}/>
+ <path d="M54 102Q53 57 100 56Q147 57 146 102Q146 134 124 151Q110 161 100 161Q90 161 76 151Q54 134 54 102Z" fill="${skin}" ${K}/><path d="M54 102Q53 57 100 56Q147 57 146 102Q146 134 124 151Q110 161 100 161Q90 161 76 151Q54 134 54 102Z" fill="url(#gFace)"/>
+ <path d="M${o.worry?'70 96l22 5M130 96l-22 5':'70 96q12-7 24-2M106 94q12-5 24 2'}" fill="none" stroke="${dk(hc,.6)}" stroke-width="3.4" stroke-linecap="round"/>
+ <g class="b-eye">${bustEyes(L.eye|0,ec,hc)}</g>
+ <g filter="url(#fBlush)" opacity=".5"><ellipse cx="70" cy="130" rx="11" ry="5" fill="#ff7a9e"/><ellipse cx="130" cy="130" rx="11" ry="5" fill="#ff7a9e"/></g>
+ <path d="M101 122l-2.5 6h4" fill="none" stroke="${dk(skin,.72)}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+ ${mouth}
+ <g transform="${T}">${hairFront(hs,hc)}${hat(E.hat,hc)}${acc(E.acc,1)}</g>${o.worry?'<path d="M140 70q7 11 0 15q-7-4 0-15z" fill="#9ee6ff" stroke="#17151f" stroke-width="2"/>':''}</g></g>`;
+}
+function bust(p,o={}){return `<svg class="bust ${o.cls||''}" viewBox="${o.face?'44 46 112 118':'0 0 200 262'}" aria-hidden="true">${bustG(p,o)}</svg>`}
+const PBGC={sunset:['#ff8f7a','#ffd6ae'],night:['#2a2360','#ff7fb0'],blossom:['#ff9cc6','#fff0f6'],ocean:['#3fa8ff','#d8f4ff'],studio:['#a99cf0','#fff7fd']};
+const JOBEN={pioneer:'PIONEER',counsel:'ADVISOR',analyst:'ANALYST',keeper:'KEEPER'};
+const tierOf=l=>l>=15?['SSR','#ffd34d',4]:l>=10?['SR','#c9a3ff',3]:l>=5?['R','#7fd3ff',2]:['N','#e9e6f2',1];
+let cardN=0;
+function card(p,lvl,o={}){
+ const id='cd'+(cardN++),[c1,c2]=PBGC[p.pbg||'sunset']||PBGC.sunset,[tn,tc,st]=tierOf(lvl),job=JOBS.find(j=>j.id===p.cls)||JOBS[1];
+ const dots=Array.from({length:60},(_,i)=>`<circle cx="${(i%10)*20+10}" cy="${Math.floor(i/10)*20+10}" r="${1.2+((i*7)%5)*.5}"/>`).join('');
+ return `<svg class="pcard ${o.cls||''}" viewBox="0 0 200 290" role="img" aria-label="${esc(p.nick||'내 캐릭터')} 캐릭터 카드, ${tn} 등급">
+ <defs><linearGradient id="${id}g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><clipPath id="${id}c"><rect x="7" y="7" width="186" height="276" rx="9"/></clipPath><linearGradient id="${id}h" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+ <rect x="2" y="2" width="196" height="286" rx="13" fill="${tc}" stroke="#17151f" stroke-width="3"/>
+ <g clip-path="url(#${id}c)"><rect width="200" height="290" fill="url(#${id}g)"/><g fill="#fff" opacity=".14">${dots}</g>
+  <text transform="translate(40 276) rotate(-90)" font-family="Black Han Sans,Jua,sans-serif" font-size="54" fill="#fff" opacity=".2">${JOBEN[p.cls]||'PLANNER'}</text>
+  <circle cx="150" cy="70" r="46" fill="#fff" opacity=".18"/>
+  <g transform="translate(0 20)">${bustG(p,o)}</g>
+  <rect x="0" y="236" width="200" height="54" fill="#17151fdd"/><rect x="0" y="236" width="200" height="3" fill="${tc}"/>
+  <text x="14" y="260" font-family="Black Han Sans,Jua,sans-serif" font-size="20" fill="#fff">${esc(p.nick||'새내기')}</text>
+  <text x="14" y="277" font-size="11" font-weight="900" fill="${tc}">Lv.${lvl} · ${job.name} · ${esc(sqN(p))} 지점</text>
+  <text x="187" y="262" text-anchor="end" font-size="15" fill="#ffd34d">${'★'.repeat(st)}</text>
+  <rect class="shine" x="-70" y="-20" width="52" height="330" fill="url(#${id}h)"/></g>
+ <rect x="13" y="13" width="48" height="23" rx="4" fill="${tc}" stroke="#17151f" stroke-width="2"/><text x="37" y="29.5" text-anchor="middle" font-family="Black Han Sans,Jua,sans-serif" font-size="14" fill="#17151f">${tn}</text>
+ </svg>`;
 }
 const LEAD={look:{skin:1,hair:1,hc:0,eye:1,ec:0,ex:3},cls:'counsel',eq:{outfit:'suit',acc:'a_glasses'}};
 const leader=()=>avatar(LEAD,{cls:''});
@@ -1050,10 +1142,10 @@ function stageBg(id){
 }
 function stageHTML(p,o={}){
  const pb=p.pbg||'sunset';
- return `<div class="stage th-${pb} ${o.cls||''}">${stageBg(pb)}<div class="spot"></div><button class="fig" data-emote="tap" aria-label="캐릭터 쓰다듬기">${avatar(p,{cls:'av live'})}</button>${p.eq&&p.eq.pet?`<div class="spet bob">${pet(p.eq.pet)}</div>`:''}${o.inner||''}</div>`;
+ return `<div class="stage show th-${pb} ${o.cls||''}">${stageBg(pb)}<div class="showin"><div class="cardwrap">${card(p,o.lvl||1)}</div><div class="mini"><button class="fig" data-emote="tap" aria-label="미니 캐릭터 쓰다듬기">${avatar(p,{cls:'av live'})}</button>${p.eq&&p.eq.pet?`<div class="spet bob">${pet(p.eq.pet)}</div>`:''}<span class="mlab">필드 캐릭터</span>${o.inner||''}</div></div></div>`;
 }
 function emote(kind){
- const svg=document.querySelector('.stage .live');if(!svg||RM)return;
+ const svg=document.querySelector('.stage .live');if(!svg||RM)return;const cd=document.querySelector('.stage .pcard');if(cd){cd.classList.remove('pop');void cd.getBoundingClientRect();cd.classList.add('pop')}
  const list=['wave','jump','cheer','nod'];kind=kind==='tap'?list[(Math.random()*4)|0]:kind;
  svg.classList.remove(...list.map(k=>'emo-'+k));void svg.getBoundingClientRect();svg.classList.add('emo-'+kind);
  if(kind==='cheer'||kind==='heart'){const st=svg.closest('.stage');for(let i=0;i<6;i++){const h=document.createElement('i');h.className='heart';h.textContent=kind==='heart'?'💗':['✨','🎉','⭐'][i%3];h.style.left=(35+Math.random()*30)+'%';h.style.animationDelay=(i*.12)+'s';st.appendChild(h);setTimeout(()=>h.remove(),1800)}}
@@ -1063,7 +1155,7 @@ const STI={체력:['💪','#ff6b6b'],지력:['📘','#5b8cff'],매력:['💖','#
 function vProfile(){
  const c=calc(me),job=JOBS.find(j=>j.id===me.cls),nb=bondNew(me,c),done=c.cleared;
  const plate=`<div class="plate"><span class="lvring" style="--p:${Math.round((c.total-c.cur)/(c.nxt-c.cur)*100)}"><b>${c.lvl}</b></span><span><b class="pname">${esc(me.nick)}</b><span class="ptags"><i>${title(c.lvl)}</i><i>${job.name}</i><i>${esc(sqN(me))} 지점</i></span></span></div><div class="cp"><small>전투력</small><b>${fmt(c.power)}</b></div>`;
- return `${stageHTML(me,{cls:'big',inner:plate})}
+ return `${stageHTML(me,{cls:'big',lvl:c.lvl,inner:`<div class="cp2"><small>전투력</small><b>${fmt(c.power)}</b></div><span class="ptags"><i>${title(c.lvl)}</i></span><span class="mxp"><i style="width:${Math.round((c.total-c.cur)/(c.nxt-c.cur)*100)}%"></i></span>`})}
  <div class="emos">${[['wave','👋','인사'],['jump','🙆','점프'],['cheer','🎉','환호'],['heart','💗','하트']].map(([k,e,n])=>`<button data-emote="${k}"><span>${e}</span>${n}</button>`).join('')}</div>
  <section class="blk"><div class="blkh"><b>능력치</b><span class="sub">기록할수록 올라요</span></div>
   <div class="stats">${STATS.map(st=>`<div class="stc" style="--c:${STI[st][1]}"><span class="sti">${STI[st][0]}</span><span class="stn">${st}</span><b>${c.stats[st]}</b><span class="stb"><i style="width:${Math.min(100,c.stats[st])}%"></i></span></div>`).join('')}</div>
@@ -1075,7 +1167,7 @@ function vProfile(){
  <section class="blk"><div class="blkh"><b>스킬 덱</b><span class="sub">${c.deck.length}/${DECK} 장착 · 상담과 아레나에서 발동</span></div>
   <div class="deck">${Array.from({length:DECK},(_,i)=>{const k=SKILLS.find(x=>x.id===c.deck[i]);return k?`<button class="skc on" data-slot="${i}"><span class="ski">${k.ic}</span><b>${k.n}</b><small>${k.d}</small></button>`:`<button class="skc" data-slot="${i}"><span class="ski">＋</span><b>빈 슬롯</b><small>눌러서 장착</small></button>`}).join('')}</div></section>
  <section class="blk"><div class="blkh"><b>인연</b><span class="sub">기록이 쌓이면 새 이야기가 열려요</span></div>
-  <div class="bonds">${BONDS.map(b=>{const lv=bondLv(b,c),seen=(me.bond||{})[b.id]|0,next=b.lv[lv];return `<button class="bond ${lv>seen?'new':''}" data-bond="${b.id}" ${lv?'':'disabled'}>${avatar(b.spk==='npc'?LEAD:b.spk==='cli'?client(CH[0].eps[0],1):SPK[b.spk].p,{head:1,cls:''})}<b>${b.n}</b><span class="hearts">${[0,1,2].map(x=>x<lv?'♥':'♡').join('')}</span><small>${lv>seen?'새 이야기!':next!=null?`${b.lab} ${fmt(c.tot[b.metric]||0)}/${next}`:'모든 이야기 완료'}</small></button>`}).join('')}</div></section>
+  <div class="bonds">${BONDS.map(b=>{const lv=bondLv(b,c),seen=(me.bond||{})[b.id]|0,next=b.lv[lv];return `<button class="bond ${lv>seen?'new':''}" data-bond="${b.id}" ${lv?'':'disabled'}>${bust(b.spk==='npc'?LEAD:b.spk==='cli'?client(CH[0].eps[0],1):SPK[b.spk].p,{face:1})}<b>${b.n}</b><span class="hearts">${[0,1,2].map(x=>x<lv?'♥':'♡').join('')}</span><small>${lv>seen?'새 이야기!':next!=null?`${b.lab} ${fmt(c.tot[b.metric]||0)}/${next}`:'모든 이야기 완료'}</small></button>`}).join('')}</div></section>
  <section class="blk"><div class="blkh"><b>고객 도감</b><span class="sub">${done}/25 · 한 장을 다 모으면 전투력 +25</span></div>
   ${CH.map((ch,ci)=>`<div class="dexrow"><span class="dexn">${ci+1}장 ${ch.name}${done>=ci*5+5?' ✓':''}</span><div class="dex">${[0,1,2,3,4].map(k=>{const i=ci*5+k,ep=epOf(i),got=i<done;return `<span class="dx ${got?'got':''} ${k===4?'bs':''}" title="${got?esc(ep.n):'???'}">${got?avatar(client(ep,1),{head:1,cls:''}):'?'}</span>`}).join('')}</div></div>`).join('')}</section>`;
 }
@@ -1091,7 +1183,7 @@ function studioHTML(src,isNew){
  else if(k==='oc')opts=`<button class="op sw2 ${!(L.oc>=0)?'on':''}" data-lk="oc:-1" aria-label="기본 색"><i class="def">기본</i></button>`+sw(OCOL,'옷 색');
  else if(k==='pbg')opts=PBG.map(([id,n])=>`<button class="op bgop th-${id} ${src.pbg===id?'on':''}" data-pbg="${id}">${stageBg(id)}<span>${n}</span></button>`).join('');
  else{const inv=src.inv||[];opts=`<button class="op item0 ${src.eq[k]?'':'on'}" data-unequip="${k}"><span>없음</span></button>`+ITEMS.filter(i=>i.slot===k).map(i=>{const own=inv.includes(i.id);return `<button class="op it ${src.eq[k]===i.id?'on':''} ${own?'':'lockd'} r${i.r}" data-equip="${i.id}" ${own?'':'disabled'}><span class="tag r-${i.r}">${i.r}</span>${itemIcon(i)}<small>${own?esc(i.name):'캡슐·상점'}</small></button>`}).join('')}
- return `<div class="studio"><div class="sleft">${stageHTML(src,{cls:'mid'})}<div class="row" style="justify-content:center;margin-top:8px"><button class="btn g" data-rand="1">🎲 랜덤</button><button class="btn g" data-emote="tap">✨ 모션 보기</button></div></div>
+ return `<div class="studio"><div class="sleft">${stageHTML(src,{cls:'mid',lvl:src===me?calc(me).lvl:1})}<div class="row" style="justify-content:center;margin-top:8px"><button class="btn g" data-rand="1">🎲 랜덤</button><button class="btn g" data-emote="tap">✨ 모션 보기</button></div></div>
  <div class="sright"><div class="dock" role="tablist">${cats.map(([id,n,c,e])=>`<button role="tab" data-cat="${id}" aria-selected="${id===k}" class="${id===k?'on':''}" style="--c:${c}"><span>${e}</span>${n}</button>`).join('')}</div>
  <div class="opanel" style="--c:${col}"><div class="oph"><b>${cur[3]} ${cur[1]}</b>${!isNew&&['hat','outfit','acc','pet'].includes(k)?`<span class="sub">${ITEMS.filter(i=>i.slot===k&&(src.inv||[]).includes(i.id)).length}/${ITEMS.filter(i=>i.slot===k).length} 보유</span>`:''}</div><div class="opts ${k==='pbg'?'wide':''}">${opts}</div></div></div></div>`;
 }
@@ -1219,7 +1311,7 @@ function dialog(lines,boss){
  return new Promise(res=>{
   busy=true;let i=0;const d=document.createElement('div');d.className='dlg';d.setAttribute('role','dialog');d.tabIndex=0;$('app').appendChild(d);
   const draw=()=>{const [w,t]=lines[i];const sp=SPK[w];const name=w==='npc'?'한결 팀장':w==='me'?esc(me.nick):sp?sp.n:esc(boss?boss.n:'???');
-   const L=avatar(me,{cls:w==='me'?'live':'dim'}),R=w==='cli'?epFig(CH[0].eps[0],0,{happy:1}):sp?avatar(sp.p,{cls:'live'}):w==='boss'&&boss?epFig(boss,0,{happy:!!boss.happy}):leader().replace('class=""',`class="${w==='npc'?'':'dim'}"`);
+   const L=bust(me,{cls:w==='me'?'':'dim'}),R=w==='cli'?bust(client(CH[0].eps[0],1)):sp?bust(sp.p):w==='boss'&&boss?epFig(boss,0,{happy:!!boss.happy}):bust(LEAD,{cls:w==='npc'?'':'dim'});
    d.innerHTML=`<div class="who">${L}${R}</div><div class="box"><b>${name}</b><p>${esc(t)}</p><small>눌러서 계속 ▶ ${i+1}/${lines.length}</small></div>`};
   const next=()=>{i++;if(i>=lines.length){d.remove();busy=false;res()}else draw()};
   draw();d.focus();d.addEventListener('click',next);d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}});
