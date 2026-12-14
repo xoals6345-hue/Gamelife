@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>영업 길드 · VRoid 3D 아바타 시제품</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./addons/","@pixiv/three-vrm":"./three-vrm.module.min.js"}}</script>
+<style>
+:root{--ink:#17151f;--hot:#ff2e88;--cy:#18d2dc;--cit:#ffb627;--pap:#fffdf8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:#e9e7ef;background-image:radial-gradient(#17151f12 1.2px,transparent 1.7px);background-size:9px 9px}
+.app{max-width:1150px;margin:0 auto;padding:16px;display:grid;gap:14px}
+h1{font:clamp(24px,3.6vw,34px) "Black Han Sans","Noto Sans KR",sans-serif;margin:0;text-shadow:3px 3px 0 #ff2e8840}
+.lead{margin:0;color:#4a4660;max-width:820px}
+.main{display:grid;gap:14px}
+@media(min-width:880px){.main{grid-template-columns:minmax(0,1.5fr) minmax(310px,1fr);align-items:start}}
+.view{position:relative;border:2.5px solid var(--ink);border-radius:6px 24px 6px 24px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;height:min(70vh,620px);background:linear-gradient(#ffb4a2,#ffe0c4 55%,#f5d0e4)}
+.view.night{background:linear-gradient(#1e1b4e,#4b3fbf 65%,#ff8ab8)}
+.view.ocean{background:linear-gradient(#5fb8ff,#d4f2ff 60%,#fff2d6)}
+canvas{display:block;width:100%;height:100%}
+.cam{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;z-index:3}
+.btn,.cam button{font:15px "Black Han Sans","Noto Sans KR",sans-serif;border:2.5px solid var(--ink);border-radius:6px;padding:6px 12px;background:var(--pap);color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer;min-height:40px}
+.btn:active,.cam button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.cam button.on,.btn.on{background:var(--hot);color:#fff}
+.load{position:absolute;inset:0;display:grid;place-items:center;font:20px "Black Han Sans",sans-serif;color:#fff;text-shadow:2px 2px 0 var(--ink);background:#17151f55;z-index:4}
+.load[hidden]{display:none}
+.cardfx{position:absolute;inset:14px;border:4px solid var(--cit);border-radius:12px;pointer-events:none;display:none;z-index:2;box-shadow:inset 0 0 0 2px var(--ink)}
+.view.card .cardfx{display:block}
+.cardfx .tier{position:absolute;left:10px;top:10px;background:var(--cit);border:2px solid var(--ink);border-radius:4px;font:16px "Black Han Sans",sans-serif;padding:0 10px}
+.cardfx .band{position:absolute;left:0;right:0;bottom:0;background:#17151fdd;color:#fff;padding:10px 14px;border-top:3px solid var(--cit)}
+.cardfx .band b{display:block;font:24px "Black Han Sans",sans-serif}.cardfx .band span{color:var(--cit);font-weight:900;font-size:13px}
+.cardfx .band i{position:absolute;right:14px;top:14px;color:var(--cit);font-style:normal;font-size:18px}
+.cardfx .bigtxt{position:absolute;left:8px;top:40%;transform:rotate(-90deg) translateX(-50%);transform-origin:left top;font:64px "Black Han Sans",sans-serif;color:#fff;opacity:.25;white-space:nowrap}
+.panel{background:var(--pap);border:2.5px solid var(--ink);border-radius:4px 18px 4px 18px;box-shadow:5px 5px 0 var(--ink);padding:14px;display:grid;gap:12px}
+.grp b{display:block;font:18px "Black Han Sans","Noto Sans KR",sans-serif;margin-bottom:6px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.up{display:block;border:2.5px dashed var(--hot);border-radius:8px;padding:12px;text-align:center;background:#fff2f8;cursor:pointer;font-weight:900}
+.up input{display:none}
+.note{font-size:13px;color:#4a4660;background:#f5f3ee;border-left:4px solid var(--hot);border-radius:6px;padding:10px 12px}
+.note ol,.note ul{margin:4px 0 0;padding-left:18px}
+.credit{font-size:12px;color:#6a6680}
+</style></head><body>
+<div class="app">
+ <h1>VRoid 3D 아바타 · 영업 길드 시제품</h1>
+ <p class="lead">팀원이 무료 프로그램 <b>VRoid Studio</b>로 만든 3D 아바타(.vrm 파일)를 올리면, 그 캐릭터가 게임에서 움직이고 표정을 짓고 카드로 나와요. 아래 두 샘플은 VRM 공개 라이선스로 배포되는 예시 모델이에요.</p>
+ <div class="main">
+  <div class="view" id="view"><canvas id="cv"></canvas>
+   <div class="cam" id="cam"><button data-c="full" class="on">전신</button><button data-c="bust">상반신</button><button data-c="field">필드</button><button data-c="card">카드</button></div>
+   <div class="cardfx" id="cardfx"><span class="tier">SR</span><span class="bigtxt">ADVISOR</span><div class="band"><b id="cName">김팀장</b><span>Lv.12 · 상담가 · 어반 지점</span><i>★★★</i></div></div>
+   <div class="load" id="load">3D 아바타 불러오는 중…</div>
+  </div>
+  <div class="panel">
+   <div class="grp"><b>캐릭터</b><div class="row" id="models"><button class="btn on" data-m="/_blob/4efd7e3316737486985a07df991c660b" data-n="서연 (샘플)">서연 (샘플)</button><button class="btn" data-m="/_blob/18669b1ce87dbdb69d604b6dbad1d8b2" data-n="시드 (샘플)">시드 (샘플)</button></div>
+    <label class="up" style="margin-top:8px">📂 내 VRoid 아바타(.vrm) 올리기<input type="file" id="file" accept=".vrm"></label></div>
+   <div class="grp"><b>표정</b><div class="row" id="faces"><button class="btn on" data-e="neutral">기본</button><button class="btn" data-e="happy">기쁨</button><button class="btn" data-e="relaxed">미소</button><button class="btn" data-e="surprised">놀람</button><button class="btn" data-e="sad">슬픔</button><button class="btn" data-e="angry">화남</button></div></div>
+   <div class="grp"><b>동작</b><div class="row" id="acts"><button class="btn" data-a="wave">👋 인사</button><button class="btn" data-a="jump">🙆 점프</button><button class="btn" data-a="win">🏆 계약 성공</button><button class="btn" data-a="walk">🚶 걷기</button><button class="btn" data-a="bow">🙇 감사 인사</button></div></div>
+   <div class="grp"><b>배경</b><div class="row" id="bgs"><button class="btn on" data-b="">노을</button><button class="btn" data-b="night">송도 야경</button><button class="btn" data-b="ocean">월미도</button></div></div>
+   <div class="note"><b>게임에 넣으면</b><ul>
+    <li>프로필 → 상반신 카드, 마을·모험 → 필드 카메라로 걷는 모습</li>
+    <li>계약 기록 → '계약 성공' 동작, 출석 → 인사, 레벨업 → 점프</li>
+    <li>레벨 등급(N·R·SR·SSR)에 따라 카드 테두리가 바뀌어요</li>
+    <li>VRoid가 없는 팀원은 샘플 캐릭터 중에서 골라요</li></ul></div>
+   <div class="note"><b>내 아바타 만드는 법 (약 20~30분)</b><ol>
+    <li>VRoid Studio(무료, PC·Mac·iPad) 설치</li>
+    <li>새 캐릭터 → 얼굴·머리·의상 꾸미기</li>
+    <li>오른쪽 위 '내보내기' → VRM 내보내기 (VRM 1.0 권장)</li>
+    <li>위 '내 VRoid 아바타 올리기'에 파일 선택</li></ol>
+    <p style="margin:6px 0 0">지금 시제품에서는 올린 파일이 이 화면에서만 보여요. 게임에 넣을 때는 팀원끼리 서로 보이도록 저장해요.</p></div>
+   <p class="credit">샘플 모델: "Seed-san" model by VirtualCast, Inc. · "VRM1_Constraint_Twist_Sample" (c) 2022 pixiv Inc. — 두 모델 모두 VRM Public License 1.0. 3D 표시: three.js, @pixiv/three-vrm (MIT).</p>
+  </div>
+ </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {VRMLoaderPlugin,VRMUtils} from '@pixiv/three-vrm';
+const $=id=>document.getElementById(id);
+const view=$('view'),cv=$('cv');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,.1,50);
+const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=1;ctl.maxDistance=7;ctl.maxPolarAngle=Math.PI*.55;
+scene.add(new THREE.HemisphereLight(0xffffff,0x9a8090,1.2));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(-1.5,3,3);scene.add(sun);
+// floor disc with soft shadow
+const sc=document.createElement('canvas');sc.width=sc.height=256;{const g=sc.getContext('2d'),rg=g.createRadialGradient(128,128,10,128,128,128);rg.addColorStop(0,'#5a3a4a77');rg.addColorStop(.5,'#5a3a4a22');rg.addColorStop(1,'#5a3a4a00');g.fillStyle=rg;g.fillRect(0,0,256,256)}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+const ring=new THREE.Mesh(new THREE.RingGeometry(.62,.68,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));ring.rotation.x=-Math.PI/2;ring.position.y=.002;scene.add(ring);
+
+const loader=new GLTFLoader();loader.register(p=>new VRMLoaderPlugin(p));
+let vrm=null,act=null,actT=0,expr='neutral',clock=new THREE.Clock(),blinkT=2;
+async function load(url){
+ $('load').hidden=false;
+ try{
+  const gltf=await loader.loadAsync(url);const v=gltf.userData.vrm;
+  VRMUtils.removeUnnecessaryVertices(gltf.scene);VRMUtils.combineSkeletons?VRMUtils.combineSkeletons(gltf.scene):0;VRMUtils.rotateVRM0(v);
+  v.scene.traverse(o=>{o.frustumCulled=false});
+  if(vrm){scene.remove(vrm.scene);VRMUtils.deepDispose(vrm.scene)}
+  vrm=v;scene.add(v.scene);setExpr(expr);setCam(curCam,true);
+ }catch(e){alert('아바타를 불러오지 못했어요. VRoid Studio에서 내보낸 .vrm 파일인지 확인해 주세요.');console.error(e)}
+ $('load').hidden=true;
+}
+function setExpr(e){expr=e;if(!vrm||!vrm.expressionManager)return;for(const k of ['happy','relaxed','surprised','sad','angry'])vrm.expressionManager.setValue(k,k===e?1:0)}
+const CAMS={full:[0,1.0,3.6,0,.85,0],bust:[0,1.42,1.25,0,1.36,0],field:[1.8,2.4,4.2,0,.6,0],card:[0,1.25,2.2,0,1.12,0]};
+let curCam='full';
+function setCam(k,snap){curCam=k;const c=CAMS[k];camTo={p:new THREE.Vector3(c[0],c[1],c[2]),t:new THREE.Vector3(c[3],c[4],c[5])};if(snap){cam.position.copy(camTo.p);ctl.target.copy(camTo.t)}
+ view.classList.toggle('card',k==='card')}
+let camTo=null;
+function fit(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.8?40:30;cam.updateProjectionMatrix()}
+addEventListener('resize',fit);fit();
+ctl.addEventListener('start',()=>{camTo=null});
+
+const B=n=>vrm&&vrm.humanoid.getNormalizedBoneNode(n);
+function pose(t,dt){
+ const br=Math.sin(t*2)*.5+.5;
+ const set=(n,x=0,y=0,z=0)=>{const b=B(n);if(b)b.rotation.set(x,y,z)};
+ // base idle pose (arms down from T-pose)
+ let lU=-1.3,rU=1.3,lL=0,rL=0,sp=.02*br,hd=Math.sin(t*.7)*.06,hx=Math.sin(t*.9)*.03,hip=0,lLeg=0,rLeg=0,lKnee=0,rKnee=0,armX=0,bow=0,lLx=0,rLx=0;
+ if(act){actT+=dt;const k=actT;
+  if(act==='wave'){rU=-1.1;rL=-1.0+Math.sin(k*10)*.35;if(k>2.2)act=null}
+  else if(act==='jump'){const j=Math.max(0,Math.sin(Math.min(1,k/0.7)*Math.PI));hip=j*.35;lU=-.3;rU=.3;lKnee=rKnee=j*.6;lLeg=rLeg=-j*.3;if(k>.8)act=null}
+  else if(act==='win'){lU=.9-Math.sin(k*8)*.1;rU=-.9+Math.sin(k*8)*.1;hip=Math.abs(Math.sin(k*6))*.08;if(k>2.6){act=null;setExpr(expr0)}}
+  else if(act==='walk'){const w=Math.sin(k*6);lLeg=w*.45;rLeg=-w*.45;lKnee=Math.max(0,-w)*.5;rKnee=Math.max(0,w)*.5;armX=w*.35;hip=Math.abs(Math.cos(k*6))*.03;if(vrm)vrm.scene.rotation.y=Math.sin(k*.6)*.6;if(k>4){act=null;if(vrm)vrm.scene.rotation.y=0}}
+  else if(act==='bow'){bow=Math.sin(Math.min(1,k/1.6)*Math.PI)*.55;if(k>1.7)act=null}
+ }
+ set('leftUpperArm',armX,0,lU);set('rightUpperArm',-armX,0,rU);set('leftLowerArm',0,lL,0);set('rightLowerArm',0,rL,0);
+ set('spine',bow*.5+sp*.05,0,0);set('chest',bow*.5-sp*.04,0,0);set('neck',hx,0,0);set('head',hx,hd,hd*.4);
+ set('leftUpperLeg',lLeg,0,0);set('rightUpperLeg',rLeg,0,0);set('leftLowerLeg',lKnee,0,0);set('rightLowerLeg',rKnee,0,0);
+ const h=B('hips');if(h)h.position.y=(h.userData.y0??=h.position.y)+hip;
+}
+let expr0='neutral';
+function tick(){
+ const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+ if(vrm){pose(t,dt);
+  blinkT-=dt;const bl=blinkT<0?Math.sin(Math.min(1,-blinkT/.16)*Math.PI):0;if(blinkT<-.16)blinkT=2+Math.random()*3;
+  if(vrm.expressionManager)vrm.expressionManager.setValue('blink',expr==='happy'?0:bl);
+  vrm.update(dt)}
+ if(camTo){cam.position.lerp(camTo.p,.08);ctl.target.lerp(camTo.t,.08);if(cam.position.distanceTo(camTo.p)<.005)camTo=null}
+ ctl.update();R.render(scene,cam);requestAnimationFrame(tick);
+}
+const on=(el,b)=>{el.querySelectorAll('.btn,button').forEach(x=>x.classList.toggle('on',x===b))};
+$('models').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;on($('models'),b);$('cName').textContent=b.dataset.n.replace(/ \(샘플\)/,'');load(b.dataset.m)};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>60e6){alert('파일이 너무 커요 (60MB 이하).');return}on($('models'),null);$('cName').textContent=f.name.replace(/\.vrm$/i,'');load(URL.createObjectURL(f))};
+$('faces').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;on($('faces'),b);setExpr(b.dataset.e)};
+$('acts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;act=b.dataset.a;actT=0;if(act==='win'){expr0=expr;setExpr('happy')}};
+$('bgs').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;on($('bgs'),b);view.classList.remove('night','ocean');if(b.dataset.b)view.classList.add(b.dataset.b)};
+$('cam').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;on($('cam'),b);setCam(b.dataset.c)};
+setCam('full',true);load('/_blob/4efd7e3316737486985a07df991c660b');tick();
+</script>
+</body></html>
