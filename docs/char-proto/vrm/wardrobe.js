@@ -8,14 +8,17 @@ const grad = (() => { const d = new Uint8Array([120, 200, 255]); const t = new T
 /* ---------- 무늬 (멈춘 자세 기준 좌표로 그려서 옷을 따라 움직임) ---------- */
 export const PATTERNS = [
   { k: 0, n: '민무늬' }, { k: 1, n: '가로 줄무늬' }, { k: 2, n: '체크' }, { k: 3, n: '도트' }, { k: 4, n: '청바지' }, { k: 5, n: '니트 골지' }, { k: 6, n: '헤링본' }];
-function clothMat(color, color2, pat) {
+function clothMat(color, color2, pat, pt) {
   const m = new THREE.MeshToonMaterial({ color, gradientMap: grad });
-  m.userData.u = { c2: { value: new THREE.Color(color2) }, pat: { value: pat } };
+  // pt: 정장 V넥 칠하기 {va:[y0,폭], vb:[y0,폭]|null, z:가슴앞 기준, shirt:색}
+  m.userData.u = { c2: { value: new THREE.Color(color2) }, pat: { value: pat },
+    vOn: { value: pt ? 1 : 0 }, vA: { value: new THREE.Vector4(pt ? pt.va[0] : 0, pt ? pt.va[1] : 0, pt ? pt.z : 0, pt ? pt.w : 1) },
+    vB: { value: new THREE.Vector4(pt && pt.vb ? pt.vb[0] : 0, pt && pt.vb ? pt.vb[1] : 0, pt && pt.vb ? 1 : 0, 0) }, cS: { value: new THREE.Color(pt ? pt.shirt : '#ffffff') } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;attribute vec3 wpos;varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;vW = wpos;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRest;uniform vec3 c2;uniform float pat;
+varying vec3 vRest;varying vec3 vW;uniform vec3 c2;uniform float pat;uniform float vOn;uniform vec4 vA;uniform vec4 vB;uniform vec3 cS;
 float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 {vec3 p=vRest*60.;float k=0.;
@@ -25,7 +28,12 @@ float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`)
  else if(pat==4.){k=hsh(floor(vec2(p.x*6.+p.z*6.,p.y*14.)))*.5+step(.9,fract(p.y*1.6+p.x*.3))*.5;}
  else if(pat==5.){float q=(p.x+p.z)*.7;float fw=fwidth(q);k=smoothstep(.5-fw,.5+fw,fract(q))*smoothstep(.5+fw,.5-fw,fract(q)-.45)*0.+smoothstep(.45-fw,.45+fw,abs(fract(q)-.5)*2.);}
  else if(pat==6.){float r=floor(p.y*.8);k=step(.5,fract((p.x+p.z)*1.2+(mod(r,2.)<1.?p.y*.8:-p.y*.8)));}
- diffuseColor.rgb=mix(diffuseColor.rgb,c2,k*(pat==4.?.35:pat==5.?.3:1.));}`);
+ diffuseColor.rgb=mix(diffuseColor.rgb,c2,k*(pat==4.?.35:pat==5.?.3:1.));}
+if(vOn>.5&&vW.z>vA.z){float ea=min((vW.y-vA.x)*vA.y,vA.w)-abs(vW.x);
+ if(ea>0.){vec3 jc=diffuseColor.rgb;vec3 col=cS;
+  if(vB.z>.5){float eb=(vW.y-vB.x)*vB.y-abs(vW.x);if(eb<=0.)col=jc*.72;else if(eb<.0035)col=mix(col,vec3(.12),.7);}
+  if(abs(vW.x)<.0025&&vW.y<vA.x+.12&&vB.z<.5)col*=.8;
+  diffuseColor.rgb=ea<.004?mix(col,jc*.45,.85):col;}}`);
   };
   m.customProgramCacheKey = () => 'cloth';
   return m;
@@ -54,7 +62,9 @@ export const WEAR = {
       tee: { n: '👕 반팔 티', bones: ['torso', 'shoulder', 'upperArmHalf'], off: .011, c: '#ffffff', c2: '#2f4b9a', pat: 0 },
       shirt: { n: '👔 긴팔 셔츠', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .011, c: '#eef3ff', c2: '#9bb3e0', pat: 0, collar: 1 },
       knit: { n: '🧶 니트', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .014, c: '#c9b8a8', c2: '#b3a190', pat: 5 },
-      suit: { n: '🤵 정장 재킷', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .016, c: '#1d2a5c', c2: '#26356f', pat: 0, vneck: 1, long: 1 },
+      suit: { n: '🤵 정장', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .016, c: '#1d2a5c', c2: '#26356f', pat: 0, paint: { v: [.5, .14], shirt: '#ffffff' } },
+      semi: { n: '🧥 세미정장', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .016, c: '#b59b80', c2: '#9c8268', pat: 0, paint: { v: [.75, .06], w: .1, shirt: '#dfe9ff' } },
+      three: { n: '🎩 쓰리피스 정장', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .017, c: '#2b2f3a', c2: '#3a4050', pat: 0, paint: { v: [.62, .1], vest: [.36, .2], shirt: '#ffffff' } },
       hood: { n: '🧥 후드티', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .016, c: '#ff8a3d', c2: '#ffb627', pat: 0, long: 1 },
       vest: { n: '🦺 조끼', bones: ['torso'], off: .02, c: '#8a5a3c', c2: '#6b432c', pat: 6, vneck: 1 },
     }
@@ -129,6 +139,8 @@ export class Wardrobe {
   }
   cyl(A, P) { const q = P.clone().sub(A.s0), t = q.dot(A.d) / A.L; if (t < -.15 || t > 1.15) return null; const pr = q.clone().sub(A.d.clone().multiplyScalar(q.dot(A.d))); const r = pr.length(); const ang = Math.atan2(pr.dot(A.w), pr.dot(A.u)); const ti = Math.min(11, Math.max(0, Math.floor(t * 12))), ai = Math.min(15, Math.floor((ang + Math.PI) / (Math.PI * 2) * 16)); return { b: ti * 16 + ai, r, t, pr } }
   nearSkin(P, d) { const c = this.cell, k = this.key; let best = 1e9; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) { const a = this.hash.get(k(P.x + x * c, P.y + y * c, P.z + z * c)); if (!a) continue; for (let i = 0; i < a.length; i += 3) { const dd = (a[i] - P.x) ** 2 + (a[i + 1] - P.y) ** 2 + (a[i + 2] - P.z) ** 2; if (dd < best) best = dd } } return Math.sqrt(best) < d }
+  vkeep(def, P) { return !def.vin || this.vcut({ vneck: 1, vw: def.vin[0] + .1, vy: def.vin[1] - .035 }, P) }
+  vcut(def, P) { if (!def.vneck) return false; const y0 = this.Y.hips + (def.vy ?? .12); return P.z > this.chestZ && P.y > y0 && Math.abs(P.x) < (P.y - y0) * (def.vw ?? .55) }
   // 정점이 이 옷 부위에 속하는지
   test(rules, mesh, i, P, bone) {
     bone = this.up(bone);
@@ -151,17 +163,18 @@ export class Wardrobe {
     return false;
   }
   build(def) {
-    const grp = new THREE.Group(); grp.name = 'wear';
-    const mat = clothMat(def.c, def.c2, def.pat), out = outlineMat();
+    const grp = new THREE.Group(); grp.name = 'wear'; grp.userData.parts = [];
+    const pt = def.paint ? { va: [this.Y.hips + def.paint.v[1], def.paint.v[0]], vb: def.paint.vest ? [this.Y.hips + def.paint.vest[1], def.paint.vest[0]] : null, z: this.chestZ, w: def.paint.w || .075, shirt: def.paint.shirt } : null;
+    const mat = clothMat(def.c, def.c2, def.pat, pt), out = outlineMat();
     for (const mesh of this.skins) {
       const g = mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
       const inv = new THREE.Matrix4().copy(mesh.matrixWorld).invert(), M = mesh.matrixWorld;
-      const ok = new Uint8Array(pos.count), P = v3();
+      const ok = new Uint8Array(pos.count), P = v3(), wp = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
         let bi = 0, bw = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k) } }
-        P.fromBufferAttribute(pos, i).applyMatrix4(M);
+        P.fromBufferAttribute(pos, i).applyMatrix4(M); wp[i * 3] = P.x; wp[i * 3 + 1] = P.y; wp[i * 3 + 2] = P.z;
         // V넥: 가슴 앞 가운데를 비워서 안쪽 옷이 보이게
-        if (def.vneck && P.z > this.chestZ && P.y > this.Y.hips + .12 && Math.abs(P.x) < (P.y - (this.Y.hips + .12)) * .55) { ok[i] = 0; continue }
+        if (this.vcut(def, P) || !this.vkeep(def, P)) { ok[i] = 0; continue }
         ok[i] = this.test(def.bones, mesh, i, P, mesh.skeleton.bones[bi]) ? 1 : 0;
       }
       const idx = [], src = g.index;
@@ -178,7 +191,7 @@ export class Wardrobe {
       const ng = new THREE.BufferGeometry();
       const np = pos.clone(); const off = def.off;
       for (let i = 0; i < np.count; i++) { np.setXYZ(i, np.getX(i) + nor.getX(i) * off, np.getY(i) + nor.getY(i) * off, np.getZ(i) + nor.getZ(i) * off) }
-      ng.setAttribute('position', np); ng.setAttribute('normal', nor); ng.setAttribute('skinIndex', si); ng.setAttribute('skinWeight', sw); ng.setIndex(idx);
+      ng.setAttribute('position', np); ng.setAttribute('normal', nor); ng.setAttribute('skinIndex', si); ng.setAttribute('skinWeight', sw); ng.setAttribute('wpos', new THREE.BufferAttribute(wp, 3)); ng.setIndex(idx);
       ng.computeBoundingSphere();
       for (const m of [mat, out]) { const sm = new THREE.SkinnedMesh(ng, m); sm.bind(mesh.skeleton, mesh.bindMatrix); sm.frustumCulled = false; sm.renderOrder = 2; mesh.parent.add(sm); grp.userData.parts = (grp.userData.parts || []).concat(sm) }
     }
@@ -186,20 +199,20 @@ export class Wardrobe {
     if (def.fill !== false) for (const mesh of this.orig) {
       const mn = [].concat(mesh.material).map(m => m.name).join(); if (!def.fillRe || !def.fillRe.test(mn)) continue;
       const g = mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
-      const M = mesh.matrixWorld, inv = new THREE.Matrix4().copy(M).invert(), np = pos.clone(), ok = new Uint8Array(pos.count), P = v3();
+      const M = mesh.matrixWorld, inv = new THREE.Matrix4().copy(M).invert(), np = pos.clone(), ok = new Uint8Array(pos.count), P = v3(), wp = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
         P.fromBufferAttribute(pos, i).applyMatrix4(M); const bone = mesh.skeleton.bones[dom(si, sw, i)];
         if (!this.test(def.bones, mesh, i, P, bone)) continue;
-        if (def.vneck && P.z > this.chestZ && P.y > this.Y.hips + .12 && Math.abs(P.x) < (P.y - (this.Y.hips + .12)) * .55) continue;
+        if (this.vcut(def, P) || !this.vkeep(def, P)) continue;
         const A = this.ax.get(this.up(bone)); if (!A) continue; const c = this.cyl(A, P); if (!c || c.r < 1e-4) continue;
         const r = A.bins[c.b]; if (!r) continue;
         const Q = A.s0.clone().add(A.d.clone().multiplyScalar(Math.min(1.1, Math.max(-.1, c.t)) * A.L)).add(c.pr.clone().normalize().multiplyScalar(r + def.off * .9));
-        if (this.nearSkin(Q, .012)) continue; // 피부가 있는 곳은 피부 옷이 이미 덮음
-        Q.applyMatrix4(inv); np.setXYZ(i, Q.x, Q.y, Q.z); ok[i] = 1;
+        if (!def.vin && this.nearSkin(Q, .012)) continue; // 피부가 있는 곳은 피부 옷이 이미 덮음 (안쪽 옷은 같은 색이라 겹쳐도 됨)
+        wp[i * 3] = Q.x; wp[i * 3 + 1] = Q.y; wp[i * 3 + 2] = Q.z; Q.applyMatrix4(inv); np.setXYZ(i, Q.x, Q.y, Q.z); ok[i] = 1;
       }
       const idx = [], src = g.index; for (let t = 0; t < src.count; t += 3) { const a = src.getX(t), b = src.getX(t + 1), c = src.getX(t + 2); if (ok[a] && ok[b] && ok[c]) idx.push(a, b, c) }
       if (!idx.length) continue;
-      const ng = new THREE.BufferGeometry(); ng.setAttribute('position', np); ng.setAttribute('normal', nor); ng.setAttribute('skinIndex', si); ng.setAttribute('skinWeight', sw); ng.setIndex(idx); ng.computeVertexNormals();
+      const ng = new THREE.BufferGeometry(); ng.setAttribute('position', np); ng.setAttribute('normal', nor); ng.setAttribute('skinIndex', si); ng.setAttribute('skinWeight', sw); ng.setAttribute('wpos', new THREE.BufferAttribute(wp, 3)); ng.setIndex(idx); ng.computeVertexNormals();
       const m2 = mat.clone(); m2.side = THREE.DoubleSide; m2.userData = mat.userData; m2.onBeforeCompile = mat.onBeforeCompile; m2.customProgramCacheKey = mat.customProgramCacheKey;
       const sm = new THREE.SkinnedMesh(ng, m2); sm.bind(mesh.skeleton, mesh.bindMatrix); sm.frustumCulled = false; mesh.parent.add(sm); grp.userData.parts.push(sm); grp.userData.extra = (grp.userData.extra || []).concat(m2);
     }
@@ -223,7 +236,10 @@ export class Wardrobe {
     this.applyHide();
     if (!id) return; const def0 = WEAR[slot].items[id]; if (!def0) return;
     const def = { ...def0, fillRe: WEAR[slot].fillRe, c: c || def0.c, c2: c2 || def0.c2, pat: pat ?? def0.pat };
-    const obj = def.skirt ? this.skirt(def) : this.build(def);
+    let obj;
+    if (def.layers) { obj = new THREE.Group(); obj.userData.parts = []; obj.userData.mats = [];
+      for (const L of def.layers) { const ld = { ...def, ...L, layers: null, c: L.fixed ? L.c : def.c, pat: L.fixed ? 0 : def.pat }; const o = this.build(ld); obj.userData.parts.push(...o.userData.parts); obj.userData.mats.push({ mat: o.userData.mat, extra: o.userData.extra || [], main: !L.fixed }) } }
+    else { obj = def.skirt ? this.skirt(def) : this.build(def); obj.userData.mats = [{ mat: obj.userData.mat, extra: obj.userData.extra || [], main: true }] }
     this.on[slot] = { id, c: def.c, c2: def.c2, pat: def.pat, obj }; this.applyHide();
   }
   applyHide() {
@@ -236,7 +252,8 @@ export class Wardrobe {
       ms.forEach(m => { if (!/Tops|Bottoms|Shoes/i.test(m.name)) return; const h = hide.some(r => r.test(m.name)); if (m.userData.vis0 === undefined) m.userData.vis0 = m.visible; m.visible = h ? false : m.userData.vis0 });
     });
   }
-  color(slot, c, c2, pat) { const cur = this.on[slot]; if (!cur) return; const m = cur.obj.userData.mat; for (const e of cur.obj.userData.extra || []) { if (c) e.color.set(c) } if (c) { cur.c = c; m.color.set(c) } if (c2) { cur.c2 = c2; m.userData.u.c2.value.set(c2) } if (pat !== undefined) { cur.pat = pat; m.userData.u.pat.value = pat } }
+  color(slot, c, c2, pat) { const cur = this.on[slot]; if (!cur) return; if (c) cur.c = c; if (c2) cur.c2 = c2; if (pat !== undefined) cur.pat = pat;
+    for (const L of cur.obj.userData.mats) { if (!L.main) continue; const m = L.mat; if (c) { m.color.set(c); L.extra.forEach(e => e.color.set(c)) } if (c2) m.userData.u.c2.value.set(c2); if (pat !== undefined) m.userData.u.pat.value = pat } }
   state() { const s = {}; for (const k in this.on) if (this.on[k]) { const o = this.on[k]; s[k] = [o.id, o.c, o.c2, o.pat] } return s }
 }
 

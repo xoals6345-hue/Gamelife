@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>영업 길드 3D · 인천 상경기</title>
+<style>
+:root{--ac:#ffb627;--ac2:#ff2e88;--bg:#0f0d18;--ink:#f6f3ff;--mute:#a9a3c4;--card:rgba(20,17,34,.86);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#view{position:fixed;inset:0}#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui>*{pointer-events:auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.btn{background:var(--ac);color:#14111f;font-weight:800;padding:14px 26px;border-radius:14px;font-size:17px;box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.btn.ghost{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:50}
+#load{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);font-size:12px;color:var(--mute);z-index:40;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:99px;transition:opacity .4s}
+#load i{display:inline-block;width:120px;height:5px;background:rgba(255,255,255,.15);border-radius:9px;vertical-align:middle;margin-left:8px;overflow:hidden}#load i b{display:block;height:100%;width:0;background:var(--ac)}
+/* 타이틀 */
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,0),rgba(0,0,0,.55))}
+.title .kick{letter-spacing:.5em;font-size:12px;color:var(--mute)}
+.title h1{margin:0;font-size:clamp(46px,11vw,92px);line-height:.95;font-weight:900;letter-spacing:-.04em;background:linear-gradient(180deg,#fff 30%,#ffd88a);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #ff2e88)}
+.title h2{margin:0 0 26px;font-size:17px;font-weight:600;color:#ffd88a}
+.title .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.title small{position:absolute;bottom:56px;color:var(--mute);font-size:11px}
+/* 진영 */
+.fac{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:18px}
+.fac h3,.sel h3{margin:0;font-size:22px}.fac p.sub,.sel p.sub{margin:-10px 0 0;color:var(--mute);font-size:13px}
+.fac .cards{display:flex;gap:14px;width:min(760px,100%)}
+.fcard{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px 18px;text-align:left;transition:.2s;position:relative;overflow:hidden}
+.fcard:before{content:"";position:absolute;inset:auto -30% -60% auto;width:220px;height:220px;border-radius:50%;background:var(--fc);opacity:.18;filter:blur(10px)}
+.fcard.on{border-color:var(--fc);transform:translateY(-4px);box-shadow:0 0 0 4px color-mix(in srgb,var(--fc) 30%,transparent)}
+.fcard b{font-size:26px;display:block;color:var(--fc)}.fcard em{font-style:normal;font-weight:700;display:block;margin:4px 0 10px}
+.fcard ul{margin:0;padding-left:18px;font-size:13px;color:#d9d3ef;line-height:1.7}
+.fcard .tag{display:inline-block;margin-top:12px;font-size:12px;background:var(--fc);color:#111;border-radius:99px;padding:4px 10px;font-weight:800}
+@media (max-width:620px){.fac .cards{flex-direction:column}.fcard{padding:14px}.fcard ul{display:none}}
+/* 캐릭터 선택 */
+.sel{position:absolute;left:0;right:0;top:0;padding:18px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.selbar{position:absolute;left:0;right:0;bottom:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;min-width:88px}
+.chip.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,var(--card))}
+.chip b{display:block;font-size:16px}.chip span{font-size:11px;color:var(--mute)}
+.info{max-width:520px;font-size:13px;color:#e4def7;background:var(--card);border-radius:14px;padding:10px 14px;border:1px solid var(--line)}
+.stat{display:inline-flex;gap:10px;margin-top:6px;font-size:12px}.stat i{font-style:normal;color:var(--ac)}
+/* 커스터마이즈 */
+.cust{position:absolute;left:0;top:0;bottom:0;width:360px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;backdrop-filter:blur(8px)}
+.cust header{padding:16px 16px 8px}.cust header h3{margin:0;font-size:18px}.cust header p{margin:2px 0 0;font-size:12px;color:var(--mute)}
+.steps{display:flex;gap:4px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
+.steps button{flex:none;font-size:12px;padding:6px 9px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--mute)}
+.steps button.on{background:var(--ac);color:#111;font-weight:800}.steps button.done{color:var(--ink)}
+.pane{flex:1;overflow-y:auto;padding:4px 16px 16px}
+.pane h4{margin:14px 0 8px;font-size:13px;color:var(--mute);font-weight:600}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.15);position:relative}
+.sw button.on{border-color:#fff;box-shadow:0 0 0 3px var(--ac)}
+.sw button.none{background:repeating-linear-gradient(45deg,#3a3550 0 6px,#2a2640 6px 12px)!important;font-size:10px}
+.sw .lab{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:10px;white-space:nowrap;color:var(--mute);margin-top:2px}
+.sw.labels{row-gap:24px}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.items button{background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:12px;padding:10px 8px;font-size:13px;text-align:left}
+.items button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.items.big button{padding:14px 10px;font-size:14px}.items button small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.cust footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;border-top:1px solid var(--line)}.cust footer .btn{flex:1;padding:12px;font-size:15px}
+.name input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink)}
+.hint{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.5}
+.rot{position:absolute;right:16px;bottom:16px;font-size:11px;color:var(--mute);background:rgba(0,0,0,.4);padding:6px 10px;border-radius:99px;pointer-events:none}
+@media (max-width:820px){.cust{width:auto;right:0;top:auto;height:46%;border-right:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}.cust header{padding:10px 14px 4px}.cust header p{display:none}.rot{bottom:auto;top:12px}}
+/* 대화 */
+.dlg{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px 18px;min-height:112px;backdrop-filter:blur(8px);cursor:pointer}
+.dlg .who{position:absolute;top:-14px;left:16px;background:var(--wc,var(--ac));color:#111;font-weight:900;font-size:14px;padding:4px 12px;border-radius:99px}
+.dlg .txt{font-size:17px;line-height:1.6;min-height:54px;white-space:pre-wrap}.dlg .txt.nar{color:#cfc8ea;font-style:italic}
+.dlg .nx{position:absolute;right:16px;bottom:10px;font-size:12px;color:var(--mute);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.skip{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;font-size:12px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.4);color:var(--mute)}
+.place{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;font-size:12px;letter-spacing:.08em;color:#fff;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:99px;border-left:4px solid var(--ac)}
+/* 튜토리얼 패널 */
+.hud{position:absolute;top:calc(48px + env(safe-area-inset-top));left:14px;display:flex;gap:8px;align-items:center;font-size:12px}
+.hud>div{background:rgba(0,0,0,.5);padding:6px 10px;border-radius:99px}
+.hud .xp{display:inline-block;width:90px;height:7px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden;vertical-align:middle;margin-left:6px}.hud .xp b{display:block;height:100%;background:var(--ac);transition:width .8s}
+.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);width:min(420px,calc(100% - 28px));background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(10px);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.8);opacity:0}}
+.panel h3{margin:0 0 4px;font-size:18px}.panel p{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.cal div{aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);position:relative}
+.cal div.today{outline:2px dashed var(--ac);color:var(--ink)}
+.cal div.stamped:after{content:"✔";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#111;background:var(--ac);border-radius:10px;animation:stamp .4s cubic-bezier(.2,2,.4,1)}
+@keyframes stamp{from{transform:scale(2.2) rotate(-20deg);opacity:0}}
+.rec{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.rec>div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 10px}
+.rec span{flex:1;font-size:14px}.rec button{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.12);font-size:18px}.rec b{width:28px;text-align:center;font-size:18px}
+.panel .btn{width:100%}
+.gain{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-weight:900;font-size:24px;color:var(--ac);text-shadow:0 3px 0 #000;animation:up 1.4s forwards;pointer-events:none}
+@keyframes up{to{transform:translate(-50%,-70px);opacity:0}}
+/* 상담 배틀 */
+.bt{position:absolute;inset:0;pointer-events:none}.bt>*{pointer-events:auto}
+.trust{position:absolute;top:calc(48px + env(safe-area-inset-top));right:14px;width:min(240px,46vw);background:var(--card);border-radius:14px;padding:10px 12px;border:1px solid var(--line)}
+.trust .t{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}.trust .t b{color:var(--ink);font-size:13px}
+.trust .bar{height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}.trust .bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a3d,#ffd25e,#5ee3a1);transition:width .7s}
+.mood{margin-top:8px;font-size:13px}
+.turn{position:absolute;top:calc(48px + env(safe-area-inset-top));left:14px;background:var(--card);border-radius:99px;padding:6px 12px;font-size:12px}
+.acts{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;width:min(560px,calc(100% - 24px))}
+.acts button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;animation:pop2 .3s backwards}
+.acts button:nth-child(2){animation-delay:.06s}.acts button:nth-child(3){animation-delay:.12s}
+@keyframes pop2{from{transform:translateY(20px);opacity:0}}
+.acts button:hover{border-color:var(--ac)}.acts button b{display:block;font-size:26px}.acts button span{font-size:14px;font-weight:800}.acts button small{display:block;font-size:10px;color:var(--mute);margin-top:2px}
+/* 결과 */
+.res{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:radial-gradient(circle,rgba(0,0,0,.2),rgba(0,0,0,.75))}
+.res h2{margin:0;font-size:clamp(34px,8vw,56px);font-weight:900;color:var(--ac);text-shadow:0 5px 0 #000;animation:pop3 .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop3{from{transform:scale(.3);opacity:0}}
+.stars{font-size:34px;letter-spacing:6px}.stars i{font-style:normal;display:inline-block;animation:pop3 .5s backwards}.stars i.off{filter:grayscale(1) brightness(.4)}
+.lvup{font-size:20px;font-weight:900;background:linear-gradient(90deg,#ffd25e,#ff2e88);-webkit-background-clip:text;color:transparent}
+.gcard{width:min(300px,78vw);aspect-ratio:5/8;border-radius:22px;position:relative;overflow:hidden;background:linear-gradient(160deg,var(--ac),#1b1630 60%);padding:3px;animation:flip 1s cubic-bezier(.2,1.2,.3,1);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+@keyframes flip{from{transform:perspective(700px) rotateY(180deg) scale(.6);opacity:0}}
+.gcard .in{position:absolute;inset:3px;border-radius:19px;overflow:hidden;background:#15121f}
+.gcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gcard .top{position:absolute;left:0;right:0;top:0;padding:12px 14px;display:flex;justify-content:space-between;font-weight:900;text-shadow:0 2px 6px #000}
+.gcard .top span{font-size:12px;background:var(--ac);color:#111;border-radius:99px;padding:3px 9px;text-shadow:none}
+.gcard .bot{position:absolute;left:0;right:0;bottom:0;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(10,8,18,.95) 40%)}
+.gcard .bot b{font-size:24px;display:block}.gcard .bot em{font-style:normal;font-size:12px;color:var(--mute)}
+.gcard .bot .sts{display:flex;gap:6px;margin-top:8px}.gcard .bot .sts div{flex:1;background:rgba(255,255,255,.08);border-radius:10px;padding:6px 4px;text-align:center;font-size:11px;color:var(--mute)}.gcard .bot .sts div b{font-size:18px;color:var(--ink)}
+.gcard:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-100%);animation:shine 2.6s 1s infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.res .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:45;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:var(--card);border:1px solid var(--ac);padding:10px 16px;border-radius:14px;font-size:14px;z-index:45;animation:pop2 .3s}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./addons/","@pixiv/three-vrm":"./three-vrm.module.min.js"}}</script>
+<script>window.__U = location.hostname === "localhost" ? {} : { "models/avatar-a.vrm": "/_blob/d6cc6296dfdce16dff1bee92f02e2501", "models/avatar-b.vrm": "/_blob/b5bc24c666419d6c01f252d27ebf8cf0", "models/avatar-c.vrm": "/_blob/6110c4f79f1e43cd0ac22b2b9e13cb56", "models/avatar-d.vrm": "/_blob/593fd63417095c34171054c0c544d193" };</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="ui"></div>
+<div id="load">캐릭터 불러오는 중 <i><b></b></i></div>
+<div id="fade"></div>
+<script type="module">
+import * as THREE from 'three';
+import { Avatar } from './avatar.js';
+import { ACC, SLOTS, PALETTE } from './dress.js';
+import { WEAR } from './wardrobe.js';
+
+const U = window.__U || {}, url = p => U[p] || p;
+const $ = s => document.querySelector(s), ui = $('#ui');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const SAVE = 'guild3d-save';
+
+/* ---------------- 데이터 ---------------- */
+const FAC = {
+  with: { k: 'with', n: '위드', full: '위드 지점', c: '#2fd6a0', bg: '#0b2420', motto: '사람과 함께, 오래', area: '부평·주안 생활권', bonus: [2, 0, 0], tag: '공감 +2',
+    pts: ['동네 단골 고객과 오래 가는 관계', '가족·지인 소개로 넓어지는 영업', '서로 챙겨 주는 따뜻한 팀 분위기'],
+    hi: '어서 와요! 여기가 위드 지점이에요. 나는 한결 팀장이에요.', hi2: '우리 지점 모토는 "사람과 함께, 오래". 한 번 만난 고객은 평생 고객이에요.' },
+  urban: { k: 'urban', n: '어반', full: '어반 지점', c: '#ff2e88', bg: '#1d0b22', motto: '빠르고 스마트하게', area: '송도 오피스 상권', bonus: [0, 1, 1], tag: '분석 +1 · 제안 +1',
+    pts: ['직장인·신혼부부 중심의 빠른 상담', '보장분석 데이터로 깔끔하게 설계', '서로 기록을 겨루는 열정적인 팀 분위기'],
+    hi: '어서 와요! 여기가 어반 지점이에요. 나는 한결 팀장이에요.', hi2: '우리 지점 모토는 "빠르고 스마트하게". 숫자로 보여 주면 고객이 먼저 고개를 끄덕여요.' },
+};
+const CHARS = [
+  { id: 'a', file: 'models/avatar-a.vrm', mb: 15.2, n: '서연', g: 'f', t: '따뜻한 리스너', d: '이야기를 끝까지 들어 주는 힘. 고객이 먼저 속마음을 털어놔요.', st: [7, 4, 5] },
+  { id: 'b', file: 'models/avatar-b.vrm', mb: 15.1, n: '하린', g: 'f', t: '꼼꼼한 분석가', d: '보장분석표 한 장이면 끝. 빈 곳과 겹치는 곳을 단번에 찾아내요.', st: [4, 8, 4] },
+  { id: 'c', file: 'models/avatar-c.vrm', mb: 13.4, n: '도윤', g: 'm', t: '듬직한 올라운더', d: '어떤 고객을 만나도 흔들리지 않는 균형형. 꾸준함이 무기예요.', st: [5, 5, 6] },
+  { id: 'd', file: 'models/avatar-d.vrm', mb: 17.1, n: '준호', g: 'm', t: '에너지 클로저', d: '밝은 에너지로 결정을 이끌어 내요. 망설이는 고객의 등을 살짝 밀어 줘요.', st: [5, 3, 8], base: { wear: { shoes: ['sneak'] } } },
+];
+const SKIN = [[null, '기본'], ['#fff4ec', '아주 밝게'], ['#ffe3cf', '밝게'], ['#f2c9a8', '중간'], ['#dca47c', '건강한'], ['#b57a52', '구릿빛'], ['#86543a', '짙게']];
+const HAIR = [[null, '기본'], ['#1a1720', '흑발'], ['#4a2c1a', '브라운'], ['#8a5a3c', '밝은 갈색'], ['#e8c07a', '금발'], ['#c9c9d6', '애쉬'], ['#ff7aa8', '핑크'], ['#5a7bd8', '블루'], ['#7a2a3a', '와인']];
+const EYE = [[null, '기본'], ['#3a2216', '갈색'], ['#1a1720', '검정'], ['#2f4b9a', '파랑'], ['#2f8f6a', '초록'], ['#b48cff', '보라'], ['#d9143a', '빨강'], ['#ffb627', '호박']];
+const LOOKS = [
+  { n: '🤵 정장', s: '네이비 수트 · 넥타이 · 구두', wear: { top: ['suit'], bottom: ['slacks'], shoes: ['loafer'] }, acc: { neck: ['tie', '#9c1c2c'] } },
+  { n: '🧥 세미정장', s: '셔츠 + 블레이저 · 슬랙스', wear: { top: ['semi'], bottom: ['slacks', '#3a3f4c', '#2c303a'], shoes: ['loafer'] }, acc: { neck: ['badge'] } },
+  { n: '🎩 쓰리피스', s: '재킷 · 조끼 · 바지 한 벌', wear: { top: ['three'], bottom: ['slacks', '#2b2f3a', '#3a4050'], shoes: ['loafer', '#17151f'] }, acc: { neck: ['tie', '#2f4b9a'], hand: ['case'] } },
+  { n: '👗 오피스 스커트', s: '블레이저 + 플레어 스커트', wear: { top: ['semi', '#efe3d6', '#d8cabb'], bottom: ['skirt', '#1d2a5c', '#ffffff'], shoes: ['heels', '#17151f'] }, acc: { neck: ['badge'] } },
+  { n: '👔 캐주얼 출근', s: '셔츠 · 청바지 · 운동화', wear: { top: ['shirt'], bottom: ['jeans'], shoes: ['sneak'] }, acc: { neck: ['badge'], hand: ['coffee'] } },
+  { n: '🌿 원래 옷', s: '캐릭터 기본 옷', wear: {}, acc: {} },
+];
+const STEPS = [['skin', '피부톤'], ['hair', '헤어'], ['eye', '눈동자'], ['look', '코디 세트'], ['top', '상의'], ['bottom', '하의'], ['shoes', '신발'], ['acc', '소품'], ['name', '이름']];
+
+/* ---------------- 3D 기본 ---------------- */
+const R = new THREE.WebGLRenderer({ antialias: true });
+R.setPixelRatio(Math.min(2, devicePixelRatio)); R.outputColorSpace = THREE.SRGBColorSpace;
+$('#view').appendChild(R.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#141022'); scene.fog = new THREE.Fog('#141022', 7, 16);
+const cam = new THREE.PerspectiveCamera(30, 1, .05, 60);
+scene.add(new THREE.HemisphereLight('#ffffff', '#3a3350', 1.6));
+const key = new THREE.DirectionalLight('#ffffff', 2.2); key.position.set(1.5, 3, 2.5); scene.add(key);
+const rim = new THREE.DirectionalLight('#ffb627', 1.4); rim.position.set(-2, 2, -2.5); scene.add(rim);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const camT = { p: V(0, 1.4, 6), l: V(0, 1.1, 0) }, camL = V(0, 1.1, 0); cam.position.copy(camT.p);
+let camSpeed = 2.2;
+function shot(p, l, inst) { camT.p.set(...p); camT.l.set(...l); if (inst) { cam.position.copy(camT.p); camL.copy(camT.l) } }
+let offX = 0, offY = 0;
+function resize() {
+  const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h;
+  if (offX || offY) cam.setViewOffset(w, h, offX, offY, w, h); else cam.clearViewOffset();
+  cam.updateProjectionMatrix();
+}
+addEventListener('resize', () => { layout(); resize() }); resize();
+
+/* ---------------- 배경 세트 ---------------- */
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, ...o });
+const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); return b };
+function textTex(lines, bg, fg, w = 512, h = 256) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+  lines.forEach(([t, s, y]) => { g.font = `900 ${s}px "Apple SD Gothic Neo","Noto Sans KR",sans-serif`; g.fillText(t, w / 2, y) });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const ENV = {};
+{ // 스튜디오 (타이틀·선택·꾸미기)
+  const g = new THREE.Group(); ENV.studio = g;
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), mat('#1c1830', { roughness: .6 })); floor.rotation.x = -Math.PI / 2; g.add(floor);
+  g.userData.ring = new THREE.Mesh(new THREE.RingGeometry(.62, .7, 64), new THREE.MeshBasicMaterial({ color: '#ffb627', transparent: true, opacity: .85 }));
+  g.userData.ring.rotation.x = -Math.PI / 2; g.userData.ring.position.y = .005; g.add(g.userData.ring);
+  const pm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .5 });
+  g.userData.dots = []; for (let i = 0; i < 60; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(.012 + Math.random() * .02, 6, 4), pm); d.position.set((Math.random() - .5) * 9, Math.random() * 4, -1 - Math.random() * 5); d.userData.s = .1 + Math.random() * .3; g.add(d); g.userData.dots.push(d) }
+  for (let i = 0; i < 9; i++) { const p = box(.08, 3 + Math.random() * 3, .08, new THREE.MeshBasicMaterial({ color: '#2a2445' }), -6 + i * 1.5, 2, -5.5); g.add(p) }
+}
+{ // 새벽 기차
+  const g = new THREE.Group(); ENV.train = g;
+  g.add(box(8, .1, 3, mat('#3a3346'), 0, -.05, 0)); // 바닥
+  const wall = mat('#d9d3c7'); g.add(box(8, .9, .1, wall, 0, .45, -1.1)); g.add(box(8, .5, .1, wall, 0, 2.45, -1.1));
+  g.add(box(8, .2, 3, mat('#cfc8bb'), 0, 2.7, 0));
+  const glass = new THREE.MeshBasicMaterial({ color: '#2b3e6b' }); g.userData.glass = glass;
+  for (let i = -3; i <= 3; i++) { g.add(box(1, 1.3, .04, glass, i * 1.15, 1.55, -1.12)); g.add(box(.15, 1.3, .12, wall, i * 1.15 + .575, 1.55, -1.1)) }
+  g.userData.lights = []; const lm = new THREE.MeshBasicMaterial({ color: '#ffd9a0' });
+  for (let i = 0; i < 6; i++) { const l = box(.06 + Math.random() * .2, .04, .02, lm, (Math.random() - .5) * 8, 1.1 + Math.random() * .9, -1.6); g.add(l); g.userData.lights.push(l) }
+  const seat = mat('#2f4b9a'); for (const x of [-2.6, 2.6]) { g.add(box(1.2, .45, .9, seat, x, .23, -.4)); g.add(box(1.2, .8, .2, seat, x, .8, -.8)) }
+  for (let i = -3; i <= 3; i++) g.add(box(.5, .03, .2, new THREE.MeshBasicMaterial({ color: '#fff7e0' }), i * 1.6, 2.58, .2));
+}
+{ // 지점 사무실
+  const g = new THREE.Group(); ENV.office = g;
+  g.add(box(10, .1, 6, mat('#4a4256'), 0, -.05, 0));
+  g.add(box(10, 3.2, .1, mat('#e9e4f0'), 0, 1.6, -2));
+  const win = new THREE.MeshBasicMaterial({ color: '#9fc4ff' }); g.userData.win = win;
+  for (let i = 0; i < 5; i++) g.add(box(1.1, 1.5, .04, win, -3.6 + i * 1.8, 1.7, -1.93));
+  g.userData.ban = new THREE.Mesh(new THREE.PlaneGeometry(1.6, .8), new THREE.MeshBasicMaterial({ map: textTex([['위드 지점', 90, 128]], '#2fd6a0', '#111') }));
+  g.userData.ban.position.set(-2.3, 2.6, -1.9); g.add(g.userData.ban);
+  const desk = mat('#f4f1ea'), leg = mat('#2a2633');
+  for (const [x, z] of [[-2.4, -.9], [2.4, -.9], [-2.6, .8], [2.6, .8]]) { g.add(box(1.4, .05, .7, desk, x, .74, z)); g.add(box(.05, .72, .6, leg, x - .65, .36, z)); g.add(box(.05, .72, .6, leg, x + .65, .36, z)); g.add(box(.5, .32, .03, mat('#17151f'), x, .95, z - .15)) }
+  const pot = mat('#c9b8a8'), leaf = mat('#2f8f6a'); for (const x of [-4, 4]) { g.add(box(.35, .4, .35, pot, x, .2, -1.6)); const s = new THREE.Mesh(new THREE.SphereGeometry(.4, 12, 8), leaf); s.position.set(x, .8, -1.6); g.add(s) }
+  g.userData.board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .9), new THREE.MeshBasicMaterial({ map: textTex([['이번 달 길드 랭킹', 44, 50], ['1위  ???', 40, 120], ['2위  ???', 40, 175], ['NEW  당신', 40, 228]], '#17151f', '#ffd25e', 512, 280) }));
+  g.userData.board.position.set(2.5, 1.75, -1.9); g.add(g.userData.board);
+}
+{ // 카페 (첫 상담)
+  const g = new THREE.Group(); ENV.cafe = g;
+  g.add(box(10, .1, 6, mat('#6b4a36'), 0, -.05, 0)); g.add(box(10, 3.2, .1, mat('#efe0cc'), 0, 1.6, -1.8));
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .04, 32), mat('#f4ede2')); t.position.set(0, .72, .15); g.add(t);
+  const tl = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, .7, 12), mat('#2a2633')); tl.position.set(0, .36, .15); g.add(tl);
+  for (const x of [-.12, .14]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.04, .035, .09, 16), mat('#ffffff')); c.position.set(x, .785, .18); g.add(c) }
+  const paper = box(.2, .005, .28, mat('#ffffff'), .02, .745, .22); paper.rotation.y = .3; g.add(paper);
+  const lamp = new THREE.MeshBasicMaterial({ color: '#ffd9a0' }); for (const x of [-1.6, 0, 1.6]) { const l = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), lamp); l.position.set(x, 2.5, -.6); g.add(l); g.add(box(.01, .6, .01, mat('#222'), x, 2.85, -.6)) }
+  g.add(new THREE.Mesh(new THREE.PlaneGeometry(1.4, .7), new THREE.MeshBasicMaterial({ map: textTex([['CAFE  만약에', 70, 128]], '#3a2216', '#ffd9a0') }))).children.at(-1).position.set(0, 2.15, -1.74);
+  const shelf = mat('#8a5a3c'); for (const y of [1.2, 1.6]) g.add(box(1.6, .04, .25, shelf, -2.6, y, -1.65));
+}
+for (const k in ENV) { ENV[k].visible = false; scene.add(ENV[k]) }
+let envNow = 'studio';
+function setEnv(k) {
+  for (const e in ENV) ENV[e].visible = e === k; envNow = k;
+  const f = FAC[S.fac] || { c: '#ffb627', bg: '#141022' };
+  const bgs = { studio: f.bg, train: '#0c1430', office: '#20202a', cafe: '#2a1a12' };
+  scene.background.set(bgs[k]); scene.fog.color.set(bgs[k]); scene.fog.near = k === 'studio' ? 7 : 9;
+  rim.color.set(k === 'studio' ? f.c : k === 'train' ? '#8fb0ff' : '#ffd9a0');
+  ENV.studio.userData.ring.material.color.set(f.c);
+}
+
+/* ---------------- 상태 ---------------- */
+const S = { fac: null, ch: null, name: '', lv: 1, exp: 0, coin: 0, stars: 0, rec: null, look: null };
+const AV = {}; // id → Avatar
+let me = null, cast = {}; // 역할 → Avatar
+let stage = 'title', spin = 0, layoutFn = null;
+const shown = new Set();
+function show(list) { for (const id in AV) AV[id].scene.visible = list.includes(AV[id]); shown.clear(); list.forEach(a => shown.add(a)) }
+function place(a, x, ry = 0, z = 0) { a.scene.position.set(x, 0, z); a.scene.rotation.y = ry; a.lookAt = null }
+function layout() {
+  offX = offY = 0;
+  if (stage === 'custom') { if (innerWidth > 820) offX = -180; else offY = innerHeight * .2 }
+  resize();
+}
+
+/* ---------------- 불러오기 ---------------- */
+const bufs = {}, prog = {};
+function fetchModel(c) {
+  if (bufs[c.id]) return bufs[c.id];
+  return bufs[c.id] = (async () => {
+    const r = await fetch(url(c.file)); if (!r.ok) throw new Error(c.n + ' 모델을 불러오지 못했어요 (' + r.status + ')');
+    const total = +r.headers.get('content-length') || c.mb * 1e6; const rd = r.body.getReader(); const parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; prog[c.id] = Math.min(1, got / total); showProg() }
+    const b = new Uint8Array(got); let o = 0; for (const p of parts) { b.set(p, o); o += p.length } prog[c.id] = 1; showProg(); return b.buffer;
+  })();
+}
+function showProg() { const v = CHARS.reduce((s, c) => s + (prog[c.id] || 0), 0) / CHARS.length; $('#load b').style.width = (v * 100) + '%'; if (v >= 1) $('#load').style.opacity = 0 }
+async function getAvatar(c) {
+  if (AV[c.id]) return AV[c.id];
+  const a = await Avatar.fromBuffer(await fetchModel(c)); a.c = c; AV[c.id] = a; scene.add(a.scene); a.scene.visible = false;
+  if (c.base) a.apply(c.base); return a;
+}
+async function loadAll(order) { for (const c of order) fetchModel(c).catch(() => { }); for (const c of order) await getAvatar(c) }
+
+/* ---------------- 루프 ---------------- */
+const clock = new THREE.Clock();
+function frame() {
+  const dt = Math.min(.05, clock.getDelta()), k = 1 - Math.exp(-dt * camSpeed);
+  cam.position.lerp(camT.p, k); camL.lerp(camT.l, k); cam.lookAt(camL);
+  for (const a of shown) a.update(dt, cam);
+  if (me && stage === 'custom') me.scene.rotation.y += (spin - me.scene.rotation.y) * Math.min(1, dt * 8);
+  if (ENV.studio.visible) for (const d of ENV.studio.userData.dots) { d.position.y += d.userData.s * dt; if (d.position.y > 4) d.position.y = 0 }
+  if (ENV.train.visible) for (const l of ENV.train.userData.lights) { l.position.x -= dt * 9; if (l.position.x < -5) { l.position.x = 5; l.position.y = 1.1 + Math.random() * .9 } }
+  R.render(scene, cam); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------------- 공용 UI ---------------- */
+const fade = async (fn) => { $('#fade').style.opacity = 1; await wait(650); await fn(); await wait(80); $('#fade').style.opacity = 0; await wait(400) };
+function toast(t, ms = 2000) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms) }
+function gain(t) { const d = document.createElement('div'); d.className = 'gain'; d.textContent = t; ui.appendChild(d); setTimeout(() => d.remove(), 1400) }
+function confetti(n = 80) { const cs = ['#ffb627', '#ff2e88', '#2fd6a0', '#18d2dc', '#ffffff', '#b48cff']; for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'conf'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = cs[i % cs.length]; d.style.animationDuration = (1.8 + Math.random() * 1.6) + 's'; d.style.animationDelay = Math.random() * .6 + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 4200) } }
+function setAccent() { const f = FAC[S.fac]; document.documentElement.style.setProperty('--ac', f ? f.c : '#ffb627') }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function hudHTML() { const need = S.lv * 100; return `<div class="hud"><div>Lv.<b>${S.lv}</b><span class="xp"><b style="width:${Math.min(100, S.exp / need * 100)}%"></b></span></div><div>🪙 ${S.coin}</div></div>` }
+
+/* ---------------- 대화 ---------------- */
+let skipAll = false;
+function who(spk) {
+  if (spk === 'me') return { n: S.name || '나', a: me, c: 'var(--ac)' };
+  if (spk === 'npc') return { n: '한결 팀장', a: cast.lead, c: '#ffd25e' };
+  if (spk === 'riv') return { n: '동기 서진', a: cast.riv, c: '#b48cff' };
+  if (spk === 'cus') return { n: cast.cusName, a: cast.cus, c: '#7fd0ff' };
+  return { n: '', a: null };
+}
+function focus(a, far) {
+  if (!a || !a.scene.visible) return;
+  const h = a.headPos(V(0, 0, 0)); const d = far ? 2.4 : 1.55;
+  const dir = V(Math.sin(a.scene.rotation.y) * .55, 0, 1).normalize();
+  camT.p.set(h.x + dir.x * d, h.y - .02, h.z + dir.z * d); camT.l.set(h.x, h.y - .1, h.z);
+  for (const o of shown) if (o !== a) o.lookAt = h.clone(); a.lookAt = null;
+}
+async function say(lines, opt = {}) {
+  for (const L of lines) {
+    if (skipAll && !opt.noSkip) break;
+    const [spk, text, fx = {}] = L; const w = who(spk);
+    if (fx.e && w.a) w.a.setExpr(fx.e); if (fx.a && w.a) w.a.play(fx.a);
+    if (!opt.fixed && w.a) focus(w.a, fx.far);
+    const nar = /^\(.*\)$/.test(text);
+    ui.querySelector('.dlg')?.remove();
+    const d = document.createElement('div'); d.className = 'dlg'; d.style.setProperty('--wc', w.c || 'var(--ac)');
+    d.innerHTML = (w.n ? `<div class="who">${esc(w.n)}</div>` : '') + `<div class="txt${nar ? ' nar' : ''}"></div><div class="nx">▼</div>`;
+    ui.appendChild(d); const tx = d.querySelector('.txt');
+    await new Promise(res => {
+      let i = 0, full = false; const tick = setInterval(() => { i += 1; tx.textContent = text.slice(0, i); if (i >= text.length) { full = true; clearInterval(tick) } }, 28);
+      const go = () => { if (!full) { clearInterval(tick); tx.textContent = text; full = true; return } d.removeEventListener('click', go); removeEventListener('keydown', kd); res() };
+      const kd = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); go() } };
+      d.addEventListener('click', go); addEventListener('keydown', kd);
+      d._skip = () => { clearInterval(tick); res() };
+    });
+    if (fx.e && w.a && !fx.keep) w.a.setExpr('neutral');
+  }
+  ui.querySelector('.dlg')?.remove();
+}
+function skipBtn(on) {
+  ui.querySelector('.skip')?.remove(); if (!on) return;
+  const b = document.createElement('button'); b.className = 'skip'; b.textContent = '대화 건너뛰기 ⏭';
+  b.onclick = () => { skipAll = true; ui.querySelector('.dlg')?._skip?.() }; ui.appendChild(b);
+}
+function placeTag(t) { ui.querySelector('.place')?.remove(); if (!t) return; const d = document.createElement('div'); d.className = 'place'; d.textContent = t; ui.appendChild(d) }
+
+/* ---------------- 1. 타이틀 ---------------- */
+function title() {
+  stage = 'title'; layout(); setEnv('studio'); show([]); shot([0, 1.6, 6], [0, 1.4, 0], true); shot([0, 1.4, 5.2], [0, 1.2, 0]);
+  const sv = load(); ui.innerHTML = `<div class="title"><div class="kick">TEAM RPG</div><h1>영업 길드</h1><h2>— 인천 상경기 —</h2>
+  <div class="row"><button class="btn" id="go">${sv ? '새로 시작하기' : '시작하기'}</button>${sv ? '<button class="btn ghost" id="cont">이어하기</button>' : ''}</div>
+  <small>VRoid 아바타 · 3D 프롤로그 & 튜토리얼 체험판</small></div>`;
+  $('#go').onclick = () => fade(faction);
+  if (sv) $('#cont').onclick = () => fade(() => resume(sv));
+  loadAll(CHARS).catch(e => toast(e.message, 5000));
+}
+
+/* ---------------- 2. 진영 선택 ---------------- */
+function faction() {
+  stage = 'faction'; layout(); setEnv('studio'); show([]); shot([0, 1.4, 5.2], [0, 1.2, 0], true);
+  const card = f => `<button class="fcard${S.fac === f.k ? ' on' : ''}" data-f="${f.k}" style="--fc:${f.c}"><b>${f.full}</b><em>“${f.motto}”</em><ul>${f.pts.map(p => `<li>${p}</li>`).join('')}<li>활동 지역: ${f.area}</li></ul><span class="tag">진영 보너스 · ${f.tag}</span></button>`;
+  ui.innerHTML = `<div class="fac"><h3>어느 지점에서 시작할까요?</h3><p class="sub">진영은 월말 길드전에서 함께 싸울 팀이에요.</p><div class="cards">${card(FAC.with)}${card(FAC.urban)}</div><button class="btn" id="ok" ${S.fac ? '' : 'disabled'}>이 지점으로 입사하기</button></div>`;
+  ui.querySelectorAll('.fcard').forEach(b => b.onclick = () => { S.fac = b.dataset.f; setAccent(); setEnv('studio'); ui.querySelectorAll('.fcard').forEach(x => x.classList.toggle('on', x === b)); $('#ok').disabled = false });
+  $('#ok').onclick = () => fade(select);
+}
+
+/* ---------------- 3. 캐릭터 선택 ---------------- */
+const XS = [-1.65, -.55, .55, 1.65];
+async function select() {
+  stage = 'select'; layout(); setEnv('studio'); shot([0, 1.25, 5.6], [0, .95, 0], true);
+  ui.innerHTML = `<div class="sel"><h3>함께할 캐릭터를 골라 주세요</h3><p class="sub">여자 2명 · 남자 2명 — 고른 뒤 피부톤부터 옷까지 꾸밀 수 있어요.</p></div><div class="selbar"><div class="info" id="info">캐릭터를 불러오는 중이에요…</div><div class="chips">${CHARS.map(c => `<button class="chip" data-c="${c.id}"><b>${c.n}</b><span>${c.g === 'f' ? '여' : '남'} · ${c.t}</span></button>`).join('')}</div><button class="btn" id="ok" disabled>이 캐릭터로 꾸미기</button></div>`;
+  const list = [];
+  for (let i = 0; i < CHARS.length; i++) {
+    const a = await getAvatar(CHARS[i]); if (stage !== 'select') return;
+    place(a, XS[i], -XS[i] * .12); list.push(a); show(list);
+  }
+  const pick = id => {
+    const i = CHARS.findIndex(c => c.id === id), c = CHARS[i], a = AV[id]; S.ch = id;
+    ui.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.c === id));
+    const f = FAC[S.fac], st = c.st.map((v, j) => v + f.bonus[j]);
+    $('#info').innerHTML = `<b>${c.n}</b> · ${c.t}<br>${c.d}<div class="stat">공감 <i>${st[0]}</i> 분석 <i>${st[1]}</i> 제안 <i>${st[2]}</i></div>`;
+    a.play(Math.random() < .5 ? 'wave' : 'jump'); a.setExpr('happy'); setTimeout(() => a.setExpr('neutral'), 1600);
+    ENV.studio.userData.ring.position.x = XS[i];
+    shot([XS[i] * .55, 1.3, 3.6], [XS[i] * .9, 1.0, 0]); $('#ok').disabled = false;
+  };
+  ui.querySelectorAll('.chip').forEach(b => b.onclick = () => pick(b.dataset.c));
+  $('#info').textContent = '아래에서 캐릭터를 눌러 보세요.';
+  if (S.ch) pick(S.ch);
+  $('#ok').onclick = () => fade(custom);
+}
+
+/* ---------------- 4. 꾸미기 ---------------- */
+let step = 0, accSlot = 'neck';
+const look = { skin: null, HAIR: null, EyeIris: null, set: null };
+function custom() {
+  stage = 'custom'; me = AV[S.ch]; const c = me.c; if (!S.name) S.name = c.n;
+  place(me, 0, 0); spin = 0; show([me]); ENV.studio.userData.ring.position.x = 0; layout();
+  ui.innerHTML = `<div class="cust"><header><h3>${c.n} 꾸미기</h3><p>${FAC[S.fac].full} · ${c.t} — 캐릭터를 끌어서 돌려 볼 수 있어요</p></header><div class="steps"></div><div class="pane"></div><footer><button class="btn ghost" id="prev">이전</button><button class="btn" id="next">다음</button></footer></div><div class="rot">⟲ 드래그해서 돌리기</div>`;
+  step = 0; drawStep();
+  $('#prev').onclick = () => { if (step === 0) { fade(select) } else { step--; drawStep() } };
+  $('#next').onclick = () => { if (step < STEPS.length - 1) { step++; drawStep() } else finishCustom() };
+}
+function camFor(k) {
+  const h = me.headY;
+  if (['skin', 'hair', 'eye'].includes(k)) shot([0, h - .02, 1.25], [0, h - .1, 0]);
+  else if (k === 'shoes') shot([0, .55, 2.1], [0, .35, 0]);
+  else if (k === 'acc' || k === 'name') shot([0, 1.15, 2.9], [0, .95, 0]);
+  else shot([0, 1.05, 3.1], [0, .85, 0]);
+}
+const swatch = (arr, cur, attr) => `<div class="sw labels">${arr.map(([v, l]) => `<button ${attr}="${v ?? ''}" class="${v ? '' : 'none'}${(cur ?? null) === v ? ' on' : ''}" style="background:${v || 'transparent'}"><span class="lab">${l}</span></button>`).join('')}</div>`;
+const pal = (cur, attr) => `<div class="sw">${PALETTE.map(v => `<button ${attr}="${v}" class="${cur === v ? 'on' : ''}" style="background:${v}"></button>`).join('')}</div>`;
+function drawStep() {
+  const [k] = STEPS[step]; camFor(k);
+  const st = me.state();
+  ui.querySelector('.steps').innerHTML = STEPS.map(([sk, n], i) => `<button data-i="${i}" class="${i === step ? 'on' : i < step ? 'done' : ''}">${i + 1}. ${n}</button>`).join('');
+  ui.querySelectorAll('.steps button').forEach(b => b.onclick = () => { step = +b.dataset.i; drawStep() });
+  ui.querySelector('.steps .on').scrollIntoView({ inline: 'center', block: 'nearest' });
+  $('#next').textContent = step === STEPS.length - 1 ? '입사 완료 ✔' : '다음';
+  const P = ui.querySelector('.pane'); let h = '';
+  if (k === 'skin') h = `<h4>피부톤을 골라 주세요</h4>${swatch(SKIN, look.skin, 'data-skin')}<p class="hint">피부 그림의 음영은 그대로 두고 톤만 바꿔요.</p>`;
+  if (k === 'hair') h = `<h4>머리색</h4>${swatch(HAIR, look.HAIR, 'data-hair')}`;
+  if (k === 'eye') h = `<h4>눈동자 색</h4>${swatch(EYE, look.EyeIris, 'data-eye')}`;
+  if (k === 'look') h = `<h4>코디 세트 — 한 번에 갈아입기</h4><div class="items big">${LOOKS.map((L, i) => `<button data-look="${i}" class="${look.set === i ? 'on' : ''}">${L.n}<small>${L.s}</small></button>`).join('')}</div><p class="hint">세트를 입은 뒤 다음 단계에서 상의·하의·신발을 하나씩 바꿀 수 있어요.</p>`;
+  if (['top', 'bottom', 'shoes'].includes(k)) {
+    const W = WEAR[k], cur = st.wear[k];
+    h = `<h4>${W.n}</h4><div class="items"><button data-w="" class="${cur ? '' : 'on'}">${k === 'shoes' && me.c.id === 'd' ? '🦶 맨발' : '🌿 원래 옷'}</button>${Object.entries(W.items).map(([id, it]) => `<button data-w="${id}" class="${cur && cur[0] === id ? 'on' : ''}">${it.n}</button>`).join('')}</div>`;
+    if (cur) h += `<h4>메인 색</h4>${pal(cur[1], 'data-wc')}`;
+    else if ({ top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes' }[k] && me.paint.has({ top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes' }[k])) h += `<h4>원래 옷 색 바꾸기</h4>${pal(look[{ top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes' }[k]], 'data-oc')}<div class="items" style="margin-top:8px"><button data-oc="">원래 색으로</button></div>`;
+  }
+  if (k === 'acc') {
+    const cur = st.acc[accSlot];
+    h = `<div class="steps" style="padding:6px 0">${SLOTS.map(s => `<button data-slot="${s.k}" class="${s.k === accSlot ? 'on' : ''}">${s.n}${st.acc[s.k] ? ' •' : ''}</button>`).join('')}</div><div class="items"><button data-a="" class="${cur ? '' : 'on'}">✖ 없음</button>${Object.entries(ACC[accSlot]).map(([id, it]) => `<button data-a="${id}" class="${cur && cur[0] === id ? 'on' : ''}">${it.n}</button>`).join('')}</div>${cur ? `<h4>색</h4>${pal(cur[1], 'data-ac')}` : ''}`;
+  }
+  if (k === 'name') h = `<h4>영업 길드에서 쓸 이름</h4><div class="name"><input id="nm" maxlength="8" value="${esc(S.name)}"></div><p class="hint">${FAC[S.fac].full}의 새 식구로 등록돼요. 다음을 누르면 인천행 새벽 기차가 출발해요.</p>`;
+  P.innerHTML = h;
+  const on = (sel, fn) => P.querySelectorAll(`[${sel}]`).forEach(b => b.onclick = () => { fn(b.getAttribute(sel) || null); drawStep() });
+  on('data-skin', v => { look.skin = v; me.setLook('skin', v) });
+  on('data-hair', v => { look.HAIR = v; me.setLook('HAIR', v) });
+  on('data-eye', v => { look.EyeIris = v; me.setLook('EyeIris', v) });
+  on('data-look', v => { look.set = +v; const L = LOOKS[+v]; const base = me.c.base || {}; me.rest(() => { for (const s in WEAR) { const w = L.wear[s] || (base.wear || {})[s]; me.ward.set(s, w ? w[0] : null, w && w[1], w && w[2]) } for (const s of SLOTS) { const a = L.acc[s.k]; me.dresser.set(s.k, a ? a[0] : null, a && a[1]) } }); me.play('jump') });
+  on('data-w', v => { me.wear(k, v); if (v) me.play('jump') });
+  on('data-wc', v => me.ward.color(k, v));
+  on('data-oc', v => { const m = { top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes' }[k]; look[m] = v; me.setLook(m, v) });
+  P.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { accSlot = b.dataset.slot; drawStep() });
+  on('data-a', v => me.acc(accSlot, v));
+  on('data-ac', v => me.dresser.color(accSlot, v));
+  const nm = P.querySelector('#nm'); if (nm) nm.oninput = () => S.name = nm.value.trim() || me.c.n;
+}
+{ // 드래그로 돌리기
+  let px = null; const el = R.domElement;
+  el.addEventListener('pointerdown', e => { if (stage === 'custom') { px = e.clientX; el.setPointerCapture(e.pointerId) } });
+  el.addEventListener('pointermove', e => { if (px !== null) { spin += (e.clientX - px) * .012; px = e.clientX } });
+  el.addEventListener('pointerup', () => px = null); el.addEventListener('pointercancel', () => px = null);
+}
+async function finishCustom() {
+  S.name = (S.name || me.c.n).slice(0, 8); S.look = me.state();
+  ui.innerHTML = ''; $('#fade').style.opacity = 1; await wait(650);
+  // 남은 세 캐릭터가 팀장·동기·첫 고객을 맡는다
+  const rest = CHARS.filter(c => c.id !== S.ch).map(c => AV[c.id]);
+  cast.lead = rest[0]; cast.riv = rest[1]; cast.cus = rest[2]; cast.cusName = cast.cus.c.g === 'f' ? '옆방 민지' : '옆방 민수';
+  const f = FAC[S.fac];
+  cast.lead.apply({ wear: { top: ['three', '#2b2f3a', '#3a4050'], bottom: ['slacks', '#2b2f3a'], shoes: ['loafer', '#17151f'] }, acc: { neck: ['tie', f.c] } });
+  cast.riv.apply({ wear: { top: ['suit', '#3a3f4c', '#2c303a'], bottom: ['slacks', '#3a3f4c'], shoes: ['loafer'] }, acc: { face: ['round', '#17151f'], neck: ['badge'] }, look: { HAIR: '#c9c9d6' } });
+  cast.cus.apply({ wear: { top: ['hood', '#7fb0ff', '#c9d6f0'], bottom: ['jeans'], shoes: ['sneak'] }, acc: {} });
+  for (const k of ['lead', 'riv', 'cus']) cast[k].scene.rotation.y = 0;
+  stage = 'story'; layout(); await prologue();
+}
+
+/* ---------------- 5. 프롤로그 ---------------- */
+async function prologue() {
+  skipAll = false; skipBtn(true);
+  // 새벽 기차
+  setEnv('train'); show([me, cast.riv]); place(me, -.42, .45, -.1); place(cast.riv, .42, -.45, -.1);
+  shot([0, 1.35, 3.2], [0, 1.15, 0], true); placeTag('새벽 5:40 · 인천행 기차'); $('#fade').style.opacity = 0; await wait(500);
+  await say([['me', '(새벽 기차 창밖으로 고향 들판이 멀어진다…)', { far: 1 }], ['me', '엄마, 아빠. 인천 가서 꼭 자리 잡을게요.', { e: 'relaxed' }],
+    ['riv', '(옆자리) 너도 보험 일 하러 올라가?', { e: 'surprised' }], ['riv', `난 서진. ${S.fac === 'with' ? '어반' : '위드'} 지점으로 가. 잘 부탁해.`, { e: 'happy', a: 'wave' }],
+    ['me', `나는 ${S.name}! ${FAC[S.fac].full}으로 가는 길이야.`, { e: 'happy' }],
+    ['riv', '그럼 월말 길드전에서 만나겠네. 근데 지지는 않을 거야.', { e: 'angry', a: 'point' }]]);
+  await fade(async () => {
+    setEnv('office'); show([me, cast.lead]); place(me, -.55, .6, .2); place(cast.lead, .55, -.6, .1);
+    ENV.office.userData.ban.material.map = textTex([[FAC[S.fac].full, 90, 128]], FAC[S.fac].c, '#111'); ENV.office.userData.board.material.map = textTex([['이번 달 길드 랭킹', 44, 50], ['1위  서진 (' + (S.fac === 'with' ? '어반' : '위드') + ')', 40, 120], ['2위  한결 팀', 40, 175], [`NEW  ${S.name}`, 40, 228]], '#17151f', '#ffd25e', 512, 280);
+    shot([0, 1.3, 3.4], [0, 1.1, 0], true); placeTag(`오전 9:00 · ${FAC[S.fac].full}`);
+  });
+  const f = FAC[S.fac];
+  await say([['npc', f.hi, { e: 'happy', a: 'wave' }], ['npc', f.hi2], ['npc', '보험 영업은 물건을 파는 일이 아니라, 누군가의 "만약에"를 같이 준비해 주는 일이에요.', { a: 'nod' }],
+    ['me', '인천에 아는 사람이 하나도 없는데… 저 할 수 있을까요?', { e: 'sad' }], ['npc', '그래서 매일의 기록이 중요해요. 작은 습관 하나, 전화 한 통이 쌓이면 사람들이 먼저 찾아와요.', { e: 'relaxed' }],
+    ['npc', '길드에는 규칙이 딱 두 개 있어요. 첫째, 출근하면 출석 도장!', { a: 'point' }]]);
+  skipBtn(false); skipAll = false; shot([0, 1.3, 3.4], [0, 1.1, 0]);
+  await attendance();
+  await say([['npc', '좋아요! 둘째, 하루를 마칠 때 오늘의 기록을 남기는 것.', { e: 'happy' }], ['npc', '전화 몇 통, 만남 몇 번. 숫자는 거짓말을 안 해요. 한번 써 볼까요?']], { noSkip: true });
+  shot([0, 1.3, 3.4], [0, 1.1, 0]);
+  await record();
+  await say([['npc', '훌륭해요. 기록이 쌓이면 레벨이 오르고, 길드 카드도 강해져요.', { e: 'happy', a: 'nod' }], ['npc', '마침 옆방 사는 분이 상담을 신청했어요. 자, 첫 고객부터 만나러 가 볼까요?', { a: 'point' }], ['me', '네! 가 보겠습니다!', { e: 'happy', a: 'jump' }]], { noSkip: true });
+  await battle();
+}
+function attendance() {
+  return new Promise(res => {
+    const p = document.createElement('div'); p.className = 'panel';
+    p.innerHTML = `<h3>📅 출석 도장</h3><p>매일 첫 접속 때 도장을 찍으면 경험치와 코인을 받아요.</p><div class="cal">${['월', '화', '수', '목', '금', '토', '일'].map((d, i) => `<div class="${i === 0 ? 'today' : ''}">${d}</div>`).join('')}</div><button class="btn" id="stamp">도장 쾅! 찍기</button>`;
+    ui.innerHTML = hudHTML(); ui.appendChild(p);
+    p.querySelector('#stamp').onclick = async () => {
+      p.querySelector('.today').classList.add('stamped'); p.querySelector('#stamp').disabled = true; me.play('jump'); me.setExpr('happy');
+      addExp(20); S.coin += 50; gain('+20 EXP · 🪙 +50'); await wait(1300); me.setExpr('neutral'); p.remove(); res();
+    };
+  });
+}
+function record() {
+  return new Promise(res => {
+    const v = { call: 5, meet: 1, ref: 0 }, rows = [['call', '📞 전화한 고객', 2], ['meet', '🤝 직접 만난 고객', 10], ['ref', '🙌 소개 받은 고객', 5]];
+    const p = document.createElement('div'); p.className = 'panel';
+    const draw = () => { p.innerHTML = `<h3>📝 오늘의 기록</h3><p>숫자를 맞춰 보세요. 기록한 만큼 경험치가 들어와요.</p><div class="rec">${rows.map(([k, n, x]) => `<div><span>${n} <small style="color:var(--mute)">×${x}</small></span><button data-k="${k}" data-d="-1">−</button><b>${v[k]}</b><button data-k="${k}" data-d="1">＋</button></div>`).join('')}</div><button class="btn" id="save">기록 저장 (+${calc()} EXP)</button>`;
+      p.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; v[k] = Math.max(0, Math.min(k === 'call' ? 30 : 9, v[k] + +b.dataset.d)); draw() });
+      p.querySelector('#save').onclick = async () => { const e = calc(); S.rec = { ...v }; addExp(e); gain(`+${e} EXP`); me.play('nod'); ui.innerHTML = hudHTML(); await wait(1100); res() } };
+    const calc = () => Math.max(10, Math.min(60, v.call * 2 + v.meet * 10 + v.ref * 5));
+    ui.innerHTML = hudHTML(); ui.appendChild(p); draw();
+  });
+}
+function addExp(e) { S.exp += e; let up = false; while (S.exp >= S.lv * 100) { S.exp -= S.lv * 100; S.lv++; up = true } const h = ui.querySelector('.hud'); if (h) h.outerHTML = hudHTML(); return up }
+
+/* ---------------- 6. 첫 상담 (미니 배틀) ---------------- */
+const TURNS = [
+  { mood: '😟 고민 중', q: '요즘 회사 일도 바쁘고… 보험은 솔직히 잘 모르겠어요. 생각만 해도 머리가 아파요.', best: 0,
+    tip: '고민하는 고객에겐 먼저 "공감"부터! 마음이 열려야 이야기가 들려요.',
+    r: [['바쁜데 시간 내 줘서 고마워요. 모르는 게 당연해요. 천천히 같이 봐요.', '아… 그렇게 말해 주니까 좀 편하네요.', 'happy', 'nod'],
+        ['일단 가입하신 보험 목록부터 뽑아 볼게요.', '어… 벌써요? 아직 마음의 준비가…', 'surprised', null],
+        ['이 상품 하나면 다 해결돼요! 바로 가입하시죠.', '…좀 부담스럽네요.', 'sad', 'shake']] },
+  { mood: '🤔 궁금함', q: '예전에 엄마가 들어 준 보험이 있긴 한데, 그게 뭔지도 몰라요.', best: 1,
+    tip: '"뭐가 있는지 모르겠다"는 말엔 "분석"이 정답! 한눈에 정리해 주세요.',
+    r: [['어머니가 많이 챙기셨네요. 마음이 느껴져요.', '네… 근데 그래서 뭐가 들어 있는 건데요?', 'relaxed', null],
+        ['제가 보장분석으로 한 장에 정리해 드릴게요. 겹치는 건 없는지, 빈 곳은 어딘지요.', '와, 이렇게 보니까 한눈에 들어와요!', 'happy', 'nod'],
+        ['그거 해지하고 새로 하시죠!', '엄마가 들어 준 건데요…?', 'angry', 'shake']] },
+  { mood: '🙋 결정 직전', q: '그럼… 저는 이제 뭘 하면 될까요?', best: 2,
+    tip: '고객이 먼저 물어 올 때가 "제안"의 타이밍이에요!',
+    r: [['천천히 생각해 보셔도 괜찮아요.', '네… 그럼 다음에 다시 연락드릴게요.', 'relaxed', null],
+        ['그럼 다른 보험도 하나씩 더 분석해 볼까요?', '음… 분석은 충분해요. 이제 뭘 할지가 궁금해요.', 'sad', null],
+        ['실손은 그대로 두고, 비어 있는 진단비만 월 3만 원대로 채워 봐요.', '딱 필요한 것만이네요. 해 볼게요!', 'happy', 'nod']] },
+];
+const ACTS = [['💬', '공감', '마음 열기'], ['📊', '분석', '한눈에 정리'], ['📝', '제안', '딱 맞는 설계']];
+async function battle() {
+  await fade(async () => {
+    setEnv('cafe'); show([me, cast.cus]); place(me, -.5, .95, .15); place(cast.cus, .5, -.95, .15);
+    ui.innerHTML = ''; shot([0, 1.3, 2.9], [0, 1.0, 0], true); placeTag('오후 2:00 · 카페 만약에');
+  });
+  const cn = cast.cusName.replace('옆방 ', '');
+  await say([['cus', `안녕하세요… 같은 건물 사는 ${cn}이에요. 보험 얘기는 처음이라 좀 긴장되네요.`, { e: 'relaxed', a: 'bow' }],
+    ['npc', '(이어폰 너머 한결 팀장) 첫 상담은 3턴! 고객의 마음 상태를 보고 공감·분석·제안 중 하나를 골라요.'],
+    ['npc', '(한결 팀장) 신뢰 게이지를 100까지 채우면 계약 성공이에요. 힘내요!']], { noSkip: true });
+  let trust = 0, good = 0; const f = FAC[S.fac], c = me.c;
+  const bt = document.createElement('div'); bt.className = 'bt'; ui.innerHTML = ''; ui.appendChild(bt);
+  const drawBar = (t, mood, turn) => { bt.innerHTML = `<div class="turn">상담 ${turn}/3</div><div class="trust"><div class="t"><span>${esc(cast.cusName)} 신뢰</span><b>${Math.min(100, trust)}%</b></div><div class="bar"><b style="width:${Math.min(100, trust)}%"></b></div><div class="mood">마음 상태: <b>${mood}</b></div></div>` };
+  for (let t = 0; t < 3; t++) {
+    const T = TURNS[t]; drawBar(trust, T.mood, t + 1); shot([0, 1.3, 2.9], [0, 1.0, 0]);
+    await say([['cus', T.q, { e: t === 2 ? 'relaxed' : 'sad', keep: 1, far: 1 }]], { noSkip: true, fixed: true });
+    me.lookAt = cast.cus.headPos(V(0, 0, 0)); cast.cus.lookAt = me.headPos(V(0, 0, 0));
+    if (t === 0) toast('💡 ' + T.tip, 3200);
+    const ch = await new Promise(res => {
+      const a = document.createElement('div'); a.className = 'acts';
+      a.innerHTML = ACTS.map(([i, n, s], j) => `<button data-j="${j}"><b>${i}</b><span>${n}</span><small>${s} · ${c.st[j] + f.bonus[j]}</small></button>`).join('');
+      bt.appendChild(a); a.querySelectorAll('button').forEach(b => b.onclick = () => { a.remove(); res(+b.dataset.j) });
+      const d = document.createElement('div'); d.className = 'dlg'; d.style.cursor = 'default'; d.innerHTML = `<div class="who" style="--wc:var(--ac)">${esc(S.name)}</div><div class="txt nar">(어떻게 대답할까?)</div>`; ui.appendChild(d);
+    });
+    ui.querySelector('.dlg')?.remove();
+    const [myLine, reLine, reE, reA] = T.r[ch], ok = ch === T.best;
+    const power = c.st[ch] + f.bonus[ch];
+    me.play(['nod', 'think', 'point'][ch]);
+    await say([['me', myLine, { far: 1 }]], { noSkip: true });
+    const add = ok ? 30 + power * 1.5 : 8 + power; trust += Math.round(add); if (ok) good++;
+    cast.cus.setExpr(reE); if (reA) cast.cus.play(reA); drawBar(trust, T.mood, t + 1); gain(ok ? `GOOD! 신뢰 +${Math.round(add)}` : `신뢰 +${Math.round(add)}`);
+    await say([['cus', reLine, { far: 1 }]], { noSkip: true });
+    if (!ok) await say([['npc', '(한결 팀장) 💡 ' + T.tip]], { noSkip: true, fixed: true });
+  }
+  const stars = Math.max(1, good); S.stars = stars;
+  if (trust < 100) {
+    await say([['npc', '(한결 팀장이 조용히 다가온다)'], ['npc', `${cn} 님, 오늘 ${S.name} 님이 정리해 드린 내용, 제가 한 번 더 확인해 드릴게요.`, { a: 'nod' }], ['cus', '아, 팀장님까지… 믿고 해 볼게요!', { e: 'happy' }]], { noSkip: true, fixed: true });
+  }
+  await win(stars);
+}
+
+/* ---------------- 7. 계약 성공 · 카드 ---------------- */
+async function win(stars) {
+  ui.innerHTML = ''; skipBtn(false); placeTag('');
+  place(me, -.35, .35, .15); me.play('win'); cast.cus.setExpr('happy'); cast.cus.play('wave');
+  shot([-.1, 1.25, 2.4], [-.2, 1.05, 0]); confetti(110);
+  const up = addExp(80); S.coin += 300 + stars * 100;
+  const r = document.createElement('div'); r.className = 'res';
+  r.innerHTML = `<h2>계약 성공!</h2><div class="stars">${[0, 1, 2].map(i => `<i class="${i < stars ? '' : 'off'}" style="animation-delay:${.3 + i * .25}s">⭐</i>`).join('')}</div><div>신뢰를 얻은 선택 ${stars}/3 · 🪙 +${300 + stars * 100}</div>${up ? `<div class="lvup">LEVEL UP! Lv.${S.lv}</div>` : ''}<button class="btn" id="card">길드 카드 받기</button>`;
+  ui.appendChild(r);
+  await new Promise(res => r.querySelector('#card').onclick = res);
+  r.remove(); save(true); await showCard();
+}
+function snapshot() {
+  // 카드용 상반신 사진: 잠깐 카메라를 옮겨 한 번 그린 뒤 가운데를 잘라 쓴다
+  const vis = { e: envNow }; setEnv('studio'); ENV.studio.userData.ring.visible = false;
+  const others = [...shown].filter(a => a !== me); others.forEach(a => a.scene.visible = false);
+  const r0 = me.scene.rotation.y, p0 = me.scene.position.clone(); me.scene.position.set(0, 0, 0); me.scene.rotation.y = .25; me.setExpr('happy'); me.update(0.016, cam);
+  const h = me.headY, c0 = cam.position.clone(), l0 = camL.clone(); cam.clearViewOffset(); cam.position.set(.15, h - .25, 2.0); cam.lookAt(0, h - .35, 0); cam.updateProjectionMatrix();
+  R.render(scene, cam);
+  const W = R.domElement.width, H = R.domElement.height, cw = Math.min(W, H * .62), ch = cw * 1.6, out = document.createElement('canvas'); out.width = 500; out.height = 800;
+  out.getContext('2d').drawImage(R.domElement, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, 500, 800);
+  const url = out.toDataURL('image/jpeg', .85);
+  cam.position.copy(c0); camL.copy(l0); me.scene.position.copy(p0); me.scene.rotation.y = r0; others.forEach(a => a.scene.visible = true); ENV.studio.userData.ring.visible = true; setEnv(vis.e); resize();
+  return url;
+}
+async function showCard(fromSave) {
+  stage = 'card'; layout();
+  const img = snapshot(); const c = me.c, f = FAC[S.fac], st = c.st.map((v, j) => v + f.bonus[j] + (S.lv - 1));
+  setEnv('studio'); show([me]); place(me, 0, 0); me.setExpr('happy'); me.play('wave'); shot([0, 1.2, 3.6], [0, 1.0, 0]);
+  ui.innerHTML = `<div class="res"><div class="gcard"><div class="in"><img src="${img}" alt=""><div class="top"><div>Lv.${S.lv}</div><span>${f.full}</span></div><div class="bot"><em>${c.t} · ${'⭐'.repeat(S.stars || 1)}</em><b>${esc(S.name)}</b><div class="sts"><div>공감<br><b>${st[0]}</b></div><div>분석<br><b>${st[1]}</b></div><div>제안<br><b>${st[2]}</b></div></div></div></div></div>
+  <div style="text-align:center;font-size:13px;color:#d9d3ef;max-width:360px">${fromSave ? '다시 오신 걸 환영해요!' : '튜토리얼 완료! 저장됐어요.'} 다음 장 <b>「부평 원룸촌」</b>에서 진짜 영업이 시작돼요.</div>
+  <div class="row"><button class="btn" id="re">다시 꾸미기</button><button class="btn ghost" id="again">튜토리얼 다시 보기</button><button class="btn ghost" id="new">처음부터</button></div></div>`;
+  $('#re').onclick = () => fade(() => { custom(); step = 3; drawStep(); $('#next').onclick = () => { if (step < STEPS.length - 1) { step++; drawStep() } else { S.look = me.state(); save(true); fade(() => showCard(true)) } } });
+  $('#again').onclick = () => fade(async () => { await prepCast(); stage = 'story'; layout(); prologue() });
+  $('#new').onclick = () => { if (confirm('저장을 지우고 처음부터 시작할까요?')) { localStorage.removeItem(SAVE); location.reload() } };
+  if (!fromSave) confetti(60);
+}
+
+/* ---------------- 저장 ---------------- */
+function save(done) { try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, done, fac: S.fac, ch: S.ch, name: S.name, lv: S.lv, exp: S.exp, coin: S.coin, stars: S.stars, rec: S.rec, look: me.state() })) } catch (e) { } }
+function load() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && s.v === 1 && s.done ? s : null } catch (e) { return null } }
+async function prepCast() {
+  const rest = CHARS.filter(c => c.id !== S.ch); for (const c of rest) await getAvatar(c);
+  if (!cast.lead) {
+    const r = rest.map(c => AV[c.id]); cast.lead = r[0]; cast.riv = r[1]; cast.cus = r[2]; cast.cusName = cast.cus.c.g === 'f' ? '옆방 민지' : '옆방 민수'; const f = FAC[S.fac];
+    cast.lead.apply({ wear: { top: ['three', '#2b2f3a', '#3a4050'], bottom: ['slacks', '#2b2f3a'], shoes: ['loafer', '#17151f'] }, acc: { neck: ['tie', f.c] } });
+    cast.riv.apply({ wear: { top: ['suit', '#3a3f4c', '#2c303a'], bottom: ['slacks', '#3a3f4c'], shoes: ['loafer'] }, acc: { face: ['round', '#17151f'], neck: ['badge'] }, look: { HAIR: '#c9c9d6' } });
+    cast.cus.apply({ wear: { top: ['hood', '#7fb0ff', '#c9d6f0'], bottom: ['jeans'], shoes: ['sneak'] }, acc: {} });
+  }
+}
+async function resume(sv) {
+  Object.assign(S, { fac: sv.fac, ch: sv.ch, name: sv.name, lv: sv.lv, exp: sv.exp, coin: sv.coin, stars: sv.stars, rec: sv.rec }); setAccent();
+  ui.innerHTML = '<div class="res"><div>저장된 캐릭터를 불러오는 중…</div></div>';
+  const c = CHARS.find(x => x.id === S.ch); me = await getAvatar(c); me.apply(sv.look || {});
+  await showCard(true);
+}
+
+title();
+window.__dbg = { S, AV, cast, get me() { return me }, title, faction, select, custom, prologue, battle, win, showCard, setEnv, shot, step: i => { step = i; drawStep() } };
+</script>
+</body>
+</html>
