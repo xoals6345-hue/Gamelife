@@ -6,41 +6,96 @@ import { Dresser, SLOTS } from './dress.js';
 import { Wardrobe, Painter, WEAR } from './wardrobe.js';
 
 const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p));
-const cache = new Map();
 const FING = ['Thumb', 'Index', 'Middle', 'Ring', 'Little'];
+const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3();
+
+async function parse(buf) {
+  const gltf = await loader.parseAsync(buf.slice(0), '');
+  const v = gltf.userData.vrm; VRMUtils.removeUnnecessaryVertices(gltf.scene); VRMUtils.rotateVRM0(v);
+  return v;
+}
+
+/* 동작 정의: 기본 자세 값(P)을 시간 k에 따라 바꾼다. true를 돌려주면 끝.
+   축 약속(정면 +Z 기준): 팔 z=내리기/올리기, 팔 x(-)=앞으로, 아래팔 y=팔꿈치 굽히기(왼쪽 -, 오른쪽 +) */
+const ACTIONS = {
+  wave: (k, P) => { P.rU = -1.05; P.rX = -.25; P.rL = 1.5 + Math.sin(k * 9) * .35; P.rHandZ = .15; P.tilt = .06; return k > 2.2 },
+  jump: (k, P) => { const j = Math.max(0, Math.sin(Math.min(1, k / .75) * Math.PI)); P.hip = j * .14; P.lU = -1.25; P.rU = 1.25; P.lX = P.rX = .45 * j; P.lL = -.5; P.rL = .5; P.lKnee = P.rKnee = j * .35; P.lLeg = P.rLeg = -j * .25; P.hx -= j * .08; return k > .9 },
+  win: (k, P) => { const b = Math.sin(k * 7); P.lU = .9 + b * .08; P.rU = -.9 - b * .08; P.lX = P.rX = -.25; P.lL = -.35; P.rL = .35; P.hip = Math.abs(Math.sin(k * 5.5)) * .05; P.curl = .95; return k > 2.6 },
+  walk: (k, P) => { const w = Math.sin(k * 6); P.lLeg = w * .4; P.rLeg = -w * .4; P.lKnee = Math.max(0, -w) * .5; P.rKnee = Math.max(0, w) * .5; P.lX = w * .3; P.rX = -w * .3; P.hip = Math.abs(Math.cos(k * 6)) * .02; P.hipZ = 0; return k > 3 },
+  bow: (k, P) => { P.bow = Math.sin(Math.min(1, k / 1.6) * Math.PI) * .5; P.lX = P.rX = -.25 * P.bow / .5; P.lL = -.6; P.rL = .6; return k > 1.7 },
+  think: (k, P) => { P.rU = 1.2; P.rX = -.75; P.rY = .5; P.rL = 2.35; P.rHandZ = -.2; P.curl = .6; P.tilt = .1; P.hd = .12; P.hx += .05; return k > 2.4 },
+  nod: (k, P) => { P.hx += Math.sin(Math.min(k, 1.2) / 1.2 * Math.PI * 3) * .13; return k > 1.2 },
+  shake: (k, P) => { P.hd = Math.sin(Math.min(k, 1.2) / 1.2 * Math.PI * 4) * .22; return k > 1.2 },
+  point: (k, P) => { P.rU = 1.3; P.rX = -1.35; P.rY = .25; P.rL = .1; P.point = 1; P.tilt = -.04; return k > 2 },
+  happy: (k, P) => { P.hip = Math.abs(Math.sin(k * 7)) * .03; P.lL = -.5; P.rL = .5; P.tilt = Math.sin(k * 4) * .06; return k > 1.4 },
+};
 
 export class Avatar {
-  static async load(url) {
-    // 같은 파일은 한 번만 내려받고, 쓸 때마다 새로 해석한다
-    let buf = cache.get(url);
-    if (!buf) { buf = fetch(url).then(r => { if (!r.ok) throw new Error('load ' + r.status); return r.arrayBuffer() }); cache.set(url, buf) }
-    const gltf = await loader.parseAsync((await buf).slice(0), '');
-    const v = gltf.userData.vrm; VRMUtils.removeUnnecessaryVertices(gltf.scene); VRMUtils.rotateVRM0(v);
-    return new Avatar(v);
+  // opts: { scale, headScale, hairFrom: ArrayBuffer(머리를 빌려 올 다른 VRoid 파일) }
+  static async fromBuffer(buf, opts = {}) {
+    const v = await parse(buf);
+    const a = new Avatar(v, opts);
+    if (opts.hairFrom) a.transplantHair(await parse(opts.hairFrom));
+    a.finish(opts); return a;
   }
-  static async fromBuffer(buf) {
-    const gltf = await loader.parseAsync(buf.slice(0), '');
-    const v = gltf.userData.vrm; VRMUtils.removeUnnecessaryVertices(gltf.scene); VRMUtils.rotateVRM0(v);
-    return new Avatar(v);
-  }
-  static prefetch(url) { if (!cache.has(url)) cache.set(url, fetch(url).then(r => r.arrayBuffer())) }
-  constructor(v) {
-    this.vrm = v; this.v0 = v.meta && v.meta.metaVersion === '0'; this.scene = new THREE.Group(); this.scene.add(v.scene); // 바깥 그룹으로만 옮기고 돌린다 (VRM0은 안쪽이 180° 돌아가 있음)
+  constructor(v, opts = {}) {
+    this.vrm = v; this.v0 = v.meta && v.meta.metaVersion === '0';
+    this.scene = new THREE.Group(); this.scene.add(v.scene); // 바깥 그룹으로만 옮기고 돌린다 (VRM0은 안쪽이 180° 돌아가 있음)
+    if (opts.scale) v.scene.scale.setScalar(opts.scale); // 키 맞추기 (옷·소품 재기 전에)
     v.scene.traverse(o => { o.frustumCulled = false });
     v.scene.updateMatrixWorld(true);
-    this.ward = new Wardrobe(v); this.paint = new Painter(v.scene);
     this.lookT = new THREE.Object3D(); if (v.lookAt) v.lookAt.target = this.lookT;
     this.act = null; this.actT = 0; this.expr = 'neutral'; this.t = Math.random() * 10; this.blinkT = 1 + Math.random() * 2; this.glance = 0; this.glanceT = 2; this.look = {};
-    this.pose(0); v.update(0); v.scene.updateMatrixWorld(true);
-    const hb = n => v.humanoid.getRawBoneNode(n);
-    this.dresser = new Dresser(v.scene, { head: hb('head'), neck: hb('neck'), torso: [hb('spine'), hb('chest'), hb('upperChest')], hand: hb('rightHand'), eyes: [hb('leftEye'), hb('rightEye')].filter(Boolean), flip: this.v0, headSet: [hb('head'), hb('leftEye'), hb('rightEye'), hb('jaw')] }, { hatS: 1.18, hatY: .08 });
+    const hb = n => v.humanoid.getRawBoneNode(n); this.hb = hb;
     this.head = hb('head');
-    this.headY = hb('head').getWorldPosition(new THREE.Vector3()).y;
   }
+  finish(opts) {
+    const v = this.vrm, hb = this.hb;
+    this.ward = new Wardrobe(v); this.paint = new Painter(v.scene);
+    this.pose(0, true); v.update(0); v.scene.updateMatrixWorld(true);
+    this.dresser = new Dresser(v.scene, { head: hb('head'), neck: hb('neck'), torso: [hb('spine'), hb('chest'), hb('upperChest')], hand: hb('rightHand'), eyes: [hb('leftEye'), hb('rightEye')].filter(Boolean), flip: this.v0, headSet: [hb('head'), hb('leftEye'), hb('rightEye'), hb('jaw')] }, { hatS: 1.18, hatY: .08, eyeY: -.1, eyeZ: -.1, glS: .92 });
+    // 머리 크기 비율 맞추기: 옷·소품을 잰 뒤 머리뼈만 줄인다 (모자도 머리뼈 아래라 같이 줄어듦)
+    if (opts.headScale) { hb('head').scale.setScalar(opts.headScale); v.scene.updateMatrixWorld(true) }
+    this.headY = hb('head').getWorldPosition(_v).y;
+    this.resetSprings();
+  }
+  // 다른 VRoid의 머리카락을 이 아바타 머리뼈에 붙인다 (머리 물리는 없이 고정)
+  transplantHair(donor) {
+    const v = this.vrm, myHead = this.head, dHead = donor.humanoid.getRawBoneNode('head');
+    donor.scene.updateMatrixWorld(true); v.scene.updateMatrixWorld(true);
+    const isHair = o => o.isSkinnedMesh && [].concat(o.material).some(m => /HAIR/i.test(m.name));
+    const isFace = o => o.isSkinnedMesh && [].concat(o.material).some(m => /Face_00_SKIN/i.test(m.name));
+    // 스키닝된 정점을 머리뼈 기준 좌표로
+    const toHead = (mesh, head, fn) => { const inv = new THREE.Matrix4().copy(head.matrixWorld).invert(), p = new THREE.Vector3(), pos = mesh.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i); mesh.applyBoneTransform(i, p); p.applyMatrix4(mesh.matrixWorld).applyMatrix4(inv); fn(i, p) } };
+    const faceBox = (root, head) => { const b = new THREE.Box3(); root.traverse(o => { if (isFace(o)) toHead(o, head, (i, p) => b.expandByPoint(p)) }); return b };
+    const fb0 = faceBox(donor.scene, dHead), fb1 = faceBox(v.scene, myHead);
+    const s = (fb1.max.x - fb1.min.x) / (fb0.max.x - fb0.min.x);
+    const c0 = fb0.getCenter(new THREE.Vector3()), c1 = fb1.getCenter(new THREE.Vector3());
+    // 원래 머리카락 숨기기
+    v.scene.traverse(o => { if (isHair(o)) o.visible = false });
+    donor.scene.traverse(o => {
+      if (!isHair(o)) return;
+      const g = o.geometry, n = g.attributes.position.count, P = new Float32Array(n * 3), N = new Float32Array(n * 3);
+      toHead(o, dHead, (i, p) => { p.sub(c0).multiplyScalar(s).add(c1); P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z });
+      const rot = new THREE.Matrix3().getNormalMatrix(new THREE.Matrix4().copy(dHead.matrixWorld).invert().multiply(o.matrixWorld)), q = new THREE.Vector3(), nor = g.attributes.normal;
+      for (let i = 0; i < n; i++) { q.fromBufferAttribute(nor, i).applyMatrix3(rot).normalize(); N[i * 3] = q.x; N[i * 3 + 1] = q.y; N[i * 3 + 2] = q.z }
+      const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(P, 3)); ng.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+      for (const k of ['uv', 'uv1']) if (g.attributes[k]) ng.setAttribute(k, g.attributes[k]);
+      ng.setIndex(g.index); for (const gr of g.groups) ng.addGroup(gr.start, gr.count, gr.materialIndex);
+      const mats = [].concat(o.material).map(m => { const c = m.clone(); c.name = m.name; return c });
+      const mesh = new THREE.Mesh(ng, Array.isArray(o.material) ? mats : mats[0]); mesh.name = 'hair-transplant'; mesh.frustumCulled = false;
+      myHead.add(mesh);
+    });
+    this.hairDonor = true;
+  }
+  resetSprings() { const sb = this.vrm.springBoneManager; if (sb) { sb.setInitState?.(); sb.reset?.() } }
   setExpr(e) { this.expr = e; const em = this.vrm.expressionManager; if (!em) return; for (const k of ['happy', 'relaxed', 'surprised', 'sad', 'angry']) em.setValue(k, k === e ? 1 : 0) }
-  play(a, then) { this.act = a; this.actT = 0; this.then = then; if (a === 'win') { this.expr0 = this.expr; this.setExpr('happy') } }
+  play(a, then) { this.act = ACTIONS[a] ? a : null; this.actT = 0; this.then = then; if (a === 'win') { this.expr0 = this.expr; this.setExpr('happy') } if (!this.act && then) then() }
+  // 순간 이동 뒤에는 머리카락 물리를 리셋해서 머리가 휘날리지 않게
+  moved() { this.vrm.scene.updateMatrixWorld(true); this.vrm.springBoneManager?.reset?.() }
   // 옷을 몸에 맞출 때는 원점·정면 상태여야 하므로 잠시 위치를 되돌린다
-  rest(fn) { const s = this.scene, p = s.position.clone(), r = s.rotation.y, vis = s.visible; s.position.set(0, 0, 0); s.rotation.y = 0; s.updateMatrixWorld(true); try { fn() } finally { s.position.copy(p); s.rotation.y = r; s.visible = vis; s.updateMatrixWorld(true) } }
+  rest(fn) { const s = this.scene, p = s.position.clone(), r = s.rotation.y, vis = s.visible; s.position.set(0, 0, 0); s.rotation.y = 0; s.updateMatrixWorld(true); try { fn() } finally { s.position.copy(p); s.rotation.y = r; s.visible = vis; s.updateMatrixWorld(true); this.moved() } }
   wear(slot, id, c, c2, pat) { this.rest(() => this.ward.set(slot, id, c, c2, pat)) }
   acc(slot, id, c) { this.rest(() => this.dresser.set(slot, id, c)) }
   headPos(v = new THREE.Vector3()) { return this.head.getWorldPosition(v) }
@@ -53,34 +108,29 @@ export class Avatar {
   }
   state() { return { wear: this.ward.state(), acc: this.dresser.state(), look: { ...this.look } } }
   setLook(k, v) { if (v) this.look[k] = v; else delete this.look[k]; if (k === 'skin') this.paint.skinTone(v); else this.paint.paint(k, v) }
-  pose(dt) {
+  pose(dt, snap) {
     const S = this.v0 ? -1 : 1, H = this.vrm.humanoid, B = n => H.getNormalizedBoneNode(n);
-    const set = (n, x = 0, y = 0, z = 0) => { const b = B(n); if (b) b.rotation.set(x * S, y, z * S) };
+    // 목표 자세로 부드럽게 다가간다 (동작 사이가 툭 끊기지 않게)
+    const k = snap || !dt ? 1 : 1 - Math.exp(-dt * 14);
+    const set = (n, x = 0, y = 0, z = 0) => { const b = B(n); if (!b) return; _e.set(x * S, y, z * S); _q.setFromEuler(_e); if (k >= 1) b.quaternion.copy(_q); else b.quaternion.slerp(_q, k) };
     const t = this.t, br = Math.sin(t * 1.6) * .5 + .5, sway = Math.sin(t * .55);
-    let lU = -1.36, rU = 1.36, lL = 0, rL = 0, lF = .18, rF = -.18, armX = .06, sp = .015 * br, hd = Math.sin(t * .7) * .05, hx = Math.sin(t * .9) * .025 + .03, hip = 0, lLeg = 0, rLeg = 0, lKnee = 0, rKnee = 0, bow = 0, hipZ = sway * .025, curl = .25, rHandZ = 0, tilt = 0, turn = 0;
+    const P = { lU: -1.3, rU: 1.3, lX: .04, rX: -.04, lY: 0, rY: 0, lL: -.22, rL: .22, sp: .015 * br, hd: Math.sin(t * .7) * .05, hx: Math.sin(t * .9) * .025 + .03,
+      hip: 0, lLeg: 0, rLeg: 0, lKnee: 0, rKnee: 0, bow: 0, hipZ: sway * .02, curl: .3, rHandZ: 0, tilt: 0, point: 0 };
     if (this.act) {
-      this.actT += dt; const k = this.actT, a = this.act; let done = false;
-      if (a === 'wave') { rU = -1.15; rL = -.9 + Math.sin(k * 10) * .35; rHandZ = .2; tilt = .08; done = k > 2 }
-      else if (a === 'jump') { const j = Math.max(0, Math.sin(Math.min(1, k / .7) * Math.PI)); hip = j * .33; lU = -.4; rU = .4; lKnee = rKnee = j * .6; lLeg = rLeg = -j * .3; done = k > .8 }
-      else if (a === 'win') { lU = .95 - Math.sin(k * 8) * .1; rU = -.95 + Math.sin(k * 8) * .1; hip = Math.abs(Math.sin(k * 6)) * .06; curl = .9; if (k > 2.4) { done = true; this.setExpr(this.expr0 || 'neutral') } }
-      else if (a === 'walk') { const w = Math.sin(k * 6); lLeg = w * .45; rLeg = -w * .45; lKnee = Math.max(0, -w) * .55; rKnee = Math.max(0, w) * .55; armX = w * .35; hip = Math.abs(Math.cos(k * 6)) * .025; hipZ = 0; done = k > 3 }
-      else if (a === 'bow') { bow = Math.sin(Math.min(1, k / 1.6) * Math.PI) * .55; lF = rF = .5; done = k > 1.7 }
-      else if (a === 'think') { rU = 1.05; rL = -2.0; rF = 0; tilt = .12; hd = .15; done = k > 2.4 }
-      else if (a === 'nod') { hx += Math.sin(k * 9) * .12; done = k > 1.2 }
-      else if (a === 'shake') { hd = Math.sin(k * 10) * .25; done = k > 1.2 }
-      else if (a === 'point') { rU = -.1; rL = -.3; rF = 0; curl = .6; done = k > 2 }
-      else if (a === 'sit') { lLeg = rLeg = -1.4; lKnee = rKnee = 1.4; hip = -.45; done = false }
-      if (done) { this.act = null; const f = this.then; this.then = null; f && f() }
+      this.actT += dt;
+      if (ACTIONS[this.act](this.actT, P)) { if (this.act === 'win') this.setExpr(this.expr0 || 'neutral'); this.act = null; const f = this.then; this.then = null; f && f() }
     }
-    set('hips', 0, turn, hipZ * .5);
-    set('leftUpperArm', armX, 0, lU); set('rightUpperArm', -armX, 0, rU);
-    set('leftLowerArm', 0, lL - lF, 0); set('rightLowerArm', 0, rL - rF, 0); set('rightHand', 0, 0, rHandZ);
-    set('spine', bow * .5 + sp * .05, 0, -hipZ * .6); set('chest', bow * .5 - sp * .05, 0, 0); set('upperChest', -sp * .04, 0, 0);
-    set('neck', hx, 0, 0); set('head', hx * .5, hd, hd * .3 + tilt);
-    set('leftUpperLeg', lLeg, 0, -hipZ * .3); set('rightUpperLeg', rLeg, 0, -hipZ * .3); set('leftLowerLeg', lKnee, 0, 0); set('rightLowerLeg', rKnee, 0, 0);
-    set('leftFoot', -lKnee * .3, 0, 0); set('rightFoot', -rKnee * .3, 0, 0);
-    for (const side of ['left', 'right']) { const sg = side === 'left' ? 1 : -1; for (const f of FING) for (const [s, m] of [['Proximal', 1], ['Intermediate', 1.1], ['Distal', .8]]) { const n = side + f + s; if (f === 'Thumb') set(n, 0, sg * curl * .4 * m, 0); else set(n, 0, 0, sg * curl * m * (f === 'Index' ? .8 : 1)) } }
-    const h = B('hips'); if (h) h.position.y = (h.userData.y0 ??= h.position.y) + hip;
+    set('hips', 0, 0, P.hipZ * .5);
+    set('leftUpperArm', P.lX, P.lY, P.lU); set('rightUpperArm', P.rX, P.rY, P.rU);
+    set('leftLowerArm', 0, P.lL, 0); set('rightLowerArm', 0, P.rL, 0); set('rightHand', 0, 0, P.rHandZ); set('leftHand', 0, 0, 0);
+    set('spine', P.bow * .5 + P.sp * .05, 0, -P.hipZ * .6); set('chest', P.bow * .5 - P.sp * .05, 0, 0); set('upperChest', -P.sp * .04, 0, 0);
+    set('neck', P.hx, 0, 0); set('head', P.hx * .5, P.hd, P.hd * .3 + P.tilt);
+    set('leftUpperLeg', P.lLeg, 0, -P.hipZ * .3); set('rightUpperLeg', P.rLeg, 0, -P.hipZ * .3); set('leftLowerLeg', P.lKnee, 0, 0); set('rightLowerLeg', P.rKnee, 0, 0);
+    set('leftFoot', -P.lKnee * .3, 0, 0); set('rightFoot', -P.rKnee * .3, 0, 0);
+    for (const side of ['left', 'right']) { const sg = side === 'left' ? 1 : -1;
+      for (const f of FING) { const c = side === 'right' && P.point && f === 'Index' ? 0 : side === 'right' && P.point ? 1.1 : P.curl;
+        for (const [s, m] of [['Proximal', 1], ['Intermediate', 1.1], ['Distal', .8]]) { const n = side + f + s; if (f === 'Thumb') set(n, 0, sg * c * .4 * m, 0); else set(n, 0, 0, sg * c * m * (f === 'Index' ? .8 : 1)) } } }
+    const h = B('hips'); if (h) { const y0 = (h.userData.y0 ??= h.position.y); h.position.y += (y0 + P.hip - h.position.y) * k }
   }
   update(dt, cam) {
     this.t += dt; this.pose(dt);
@@ -88,8 +138,8 @@ export class Avatar {
     if (this.lookAt) this.lookT.position.copy(this.lookAt); else if (cam) this.lookT.position.copy(cam.position); if (this.glance && this.off) this.lookT.position.add(this.off);
     this.lookT.updateMatrixWorld();
     this.blinkT -= dt; const bl = this.blinkT < 0 ? Math.sin(Math.min(1, -this.blinkT / .15) * Math.PI) : 0; if (this.blinkT < -.15) this.blinkT = 2 + Math.random() * 3.5;
-    const em = this.vrm.expressionManager; if (em) { em.setValue('blink', this.expr === 'happy' ? 0 : bl); if (this.expr === 'neutral') em.setValue('relaxed', .18) }
-    this.vrm.update(dt); this.dresser.tick(dt);
+    const em = this.vrm.expressionManager; if (em) { em.setValue('blink', this.expr === 'happy' ? 0 : bl); if (this.expr === 'neutral') em.setValue('relaxed', .15) }
+    this.vrm.update(Math.min(dt, 1 / 30)); this.dresser.tick(dt);
   }
   dispose() { this.scene.removeFromParent(); VRMUtils.deepDispose(this.vrm.scene) }
 }

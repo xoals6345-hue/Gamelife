@@ -75,7 +75,7 @@ export const WEAR = {
       jeans: { n: '👖 청바지', bones: ['hipsLow', 'upperLeg', 'lowerLeg'], off: .011, c: '#3f63a8', c2: '#c9d6f0', pat: 4 },
       shorts: { n: '🩳 반바지', bones: ['hipsLow', 'upperLegHalf'], off: .012, c: '#c9b8a8', c2: '#a8957f', pat: 0 },
       check: { n: '📐 체크 바지', bones: ['hipsLow', 'upperLeg', 'lowerLeg'], off: .011, c: '#5a1020', c2: '#2a0710', pat: 2 },
-      skirt: { n: '👗 플레어 스커트', skirt: 1, c: '#ff6b9a', c2: '#ffffff', pat: 0 },
+      skirt: { n: '👗 플레어 스커트', g: 'f', skirt: 1, c: '#ff6b9a', c2: '#ffffff', pat: 0 },
     }
   },
   shoes: {

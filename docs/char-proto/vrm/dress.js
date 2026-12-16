@@ -156,7 +156,7 @@ export class Dresser {
   anchor(slot, at) {
     const m = this.m, tu = this.tune, a = new THREE.Group(); let bone;
     if (slot === 'head') { a.position.copy(m.headC); a.position.y += (tu.hatY || 0) * m.w; a.scale.set(m.w * (tu.hatS || 1), m.w * (tu.hatS || 1), Math.max(m.d, m.w * .85) * (tu.hatS || 1)); bone = this.rig.head }
-    else if (slot === 'face') { a.position.set(m.headC.x, m.eyeY + (tu.eyeY || 0) * m.w, m.eyeZ + .02 * m.w); a.scale.setScalar(m.w * .78 * (tu.glS || 1)); bone = this.rig.head }
+    else if (slot === 'face') { a.position.set(m.headC.x, m.eyeY + (tu.eyeY || 0) * m.w, m.eyeZ + (.02 + (tu.eyeZ || 0)) * m.w); a.scale.setScalar(m.w * .78 * (tu.glS || 1)); bone = this.rig.head }
     else if (slot === 'neck') {
       if (at === 'neckc') { a.position.set(m.tcx, m.neckY - m.tw * .05, (m.frontZ + m.backZ) / 2 + (m.frontZ - m.backZ) * .2); a.scale.setScalar(m.tw * .8) }
       else { a.position.set(m.tcx, m.neckY - m.tw * .12, m.frontZ + m.tw * .03); a.scale.setScalar(m.tw * .8) }

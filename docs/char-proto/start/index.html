@@ -128,6 +128,15 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .conf{position:fixed;top:-20px;width:10px;height:14px;z-index:45;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:var(--card);border:1px solid var(--ac);padding:10px 16px;border-radius:14px;font-size:14px;z-index:45;animation:pop2 .3s}
+.hubtop{position:absolute;top:calc(48px + env(safe-area-inset-top));right:14px;display:flex;gap:8px;font-size:12px}.hubtop>*{background:rgba(0,0,0,.5);padding:6px 10px;border-radius:99px;color:var(--ink)}
+.hub{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(640px,calc(100% - 24px))}
+.hub button{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;backdrop-filter:blur(8px);animation:pop2 .3s backwards}
+.hub button:hover{border-color:var(--ac)}.hub button b{display:block;font-size:26px}.hub button span{font-weight:800;font-size:14px}.hub button small{display:block;font-size:11px;color:var(--mute);margin-top:3px}
+.hub button.off{opacity:.45}.hub button.done small{color:var(--ac)}
+@media (max-width:620px){.hub{grid-template-columns:repeat(2,1fr)}.hub button{padding:9px 6px}.hub button b{font-size:20px}}
+.rw{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.rw span{background:rgba(255,255,255,.1);border-radius:99px;padding:6px 12px;font-weight:800}
+.war{display:flex;height:34px;border-radius:12px;overflow:hidden;font-size:12px;font-weight:900;color:#111;margin-bottom:12px}.war div{display:flex;align-items:center;padding:0 10px;white-space:nowrap}.war div+div{flex:1;justify-content:flex-end}
+.rank{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.rank div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;font-size:13px}.rank b{width:18px}.rank span{flex:1}.rank i{font-style:normal;font-size:11px}.rank em{font-style:normal;font-weight:800}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./addons/","@pixiv/three-vrm":"./three-vrm.module.min.js"}}</script>
 <script>window.__U = location.hostname === "localhost" ? {} : { "models/avatar-a.vrm": "/_blob/d6cc6296dfdce16dff1bee92f02e2501", "models/avatar-b.vrm": "/_blob/b5bc24c666419d6c01f252d27ebf8cf0", "models/avatar-c.vrm": "/_blob/6110c4f79f1e43cd0ac22b2b9e13cb56", "models/avatar-d.vrm": "/_blob/593fd63417095c34171054c0c544d193" };</script>
@@ -158,10 +167,12 @@ const FAC = {
     hi: '어서 와요! 여기가 어반 지점이에요. 나는 한결 팀장이에요.', hi2: '우리 지점 모토는 "빠르고 스마트하게". 숫자로 보여 주면 고객이 먼저 고개를 끄덕여요.' },
 };
 const CHARS = [
-  { id: 'a', file: 'models/avatar-a.vrm', mb: 15.2, n: '서연', g: 'f', t: '따뜻한 리스너', d: '이야기를 끝까지 들어 주는 힘. 고객이 먼저 속마음을 털어놔요.', st: [7, 4, 5] },
-  { id: 'b', file: 'models/avatar-b.vrm', mb: 15.1, n: '하린', g: 'f', t: '꼼꼼한 분석가', d: '보장분석표 한 장이면 끝. 빈 곳과 겹치는 곳을 단번에 찾아내요.', st: [4, 8, 4] },
-  { id: 'c', file: 'models/avatar-c.vrm', mb: 13.4, n: '도윤', g: 'm', t: '듬직한 올라운더', d: '어떤 고객을 만나도 흔들리지 않는 균형형. 꾸준함이 무기예요.', st: [5, 5, 6] },
-  { id: 'd', file: 'models/avatar-d.vrm', mb: 17.1, n: '준호', g: 'm', t: '에너지 클로저', d: '밝은 에너지로 결정을 이끌어 내요. 망설이는 고객의 등을 살짝 밀어 줘요.', st: [5, 3, 8], base: { wear: { shoes: ['sneak'] } } },
+  { id: 'a', file: 'models/avatar-a.vrm', mb: 15.2, n: '서연', g: 'f', face: 'a', scale: 1.036, headScale: .9, t: '따뜻한 리스너', d: '이야기를 끝까지 들어 주는 힘. 고객이 먼저 속마음을 털어놔요.', st: [7, 4, 5] },
+  { id: 'b', file: 'models/avatar-b.vrm', mb: 15.1, n: '하린', g: 'f', face: 'b', scale: 1.061, headScale: .9, t: '꼼꼼한 분석가', d: '보장분석표 한 장이면 끝. 빈 곳과 겹치는 곳을 단번에 찾아내요.', st: [4, 8, 4] },
+  { id: 'c', file: 'models/avatar-c.vrm', mb: 13.4, n: '도윤', g: 'm', face: 'c', scale: .967, t: '듬직한 올라운더', d: '어떤 고객을 만나도 흔들리지 않는 균형형. 꾸준함이 무기예요.', st: [5, 5, 6] },
+  { id: 'd', file: 'models/avatar-d.vrm', mb: 17.1, n: '준호', g: 'm', face: 'd', scale: .983, t: '에너지 클로저', d: '밝은 에너지로 결정을 이끌어 내요. 망설이는 고객의 등을 살짝 밀어 줘요.', st: [5, 3, 8], base: { wear: { shoes: ['sneak'] } } },
+  { id: 'e', file: 'models/avatar-c.vrm', hair: 'models/avatar-d.vrm', mb: 13.4, n: '민혁', g: 'm', face: 'c', scale: .99, t: '차분한 전략가', d: '말수는 적지만 숫자에 강해요. 의심 많은 고객도 근거로 설득해요.', st: [4, 7, 5],
+    base: { look: { HAIR: '#8a5a3c', skin: '#ffe3cf', EyeIris: '#2f4b9a' }, acc: { face: ['round', '#3a2216'] } } },
 ];
 const SKIN = [[null, '기본'], ['#fff4ec', '아주 밝게'], ['#ffe3cf', '밝게'], ['#f2c9a8', '중간'], ['#dca47c', '건강한'], ['#b57a52', '구릿빛'], ['#86543a', '짙게']];
 const HAIR = [[null, '기본'], ['#1a1720', '흑발'], ['#4a2c1a', '브라운'], ['#8a5a3c', '밝은 갈색'], ['#e8c07a', '금발'], ['#c9c9d6', '애쉬'], ['#ff7aa8', '핑크'], ['#5a7bd8', '블루'], ['#7a2a3a', '와인']];
@@ -170,7 +181,8 @@ const LOOKS = [
   { n: '🤵 정장', s: '네이비 수트 · 넥타이 · 구두', wear: { top: ['suit'], bottom: ['slacks'], shoes: ['loafer'] }, acc: { neck: ['tie', '#9c1c2c'] } },
   { n: '🧥 세미정장', s: '셔츠 + 블레이저 · 슬랙스', wear: { top: ['semi'], bottom: ['slacks', '#3a3f4c', '#2c303a'], shoes: ['loafer'] }, acc: { neck: ['badge'] } },
   { n: '🎩 쓰리피스', s: '재킷 · 조끼 · 바지 한 벌', wear: { top: ['three'], bottom: ['slacks', '#2b2f3a', '#3a4050'], shoes: ['loafer', '#17151f'] }, acc: { neck: ['tie', '#2f4b9a'], hand: ['case'] } },
-  { n: '👗 오피스 스커트', s: '블레이저 + 플레어 스커트', wear: { top: ['semi', '#efe3d6', '#d8cabb'], bottom: ['skirt', '#1d2a5c', '#ffffff'], shoes: ['heels', '#17151f'] }, acc: { neck: ['badge'] } },
+  { g: 'f', n: '👗 오피스 스커트', s: '블레이저 + 플레어 스커트', wear: { top: ['semi', '#efe3d6', '#d8cabb'], bottom: ['skirt', '#1d2a5c', '#ffffff'], shoes: ['heels', '#17151f'] }, acc: { neck: ['badge'] } },
+  { g: 'm', n: '🧑‍💼 오피스 캐주얼', s: '셔츠 · 체크 슬랙스 · 구두', wear: { top: ['shirt', '#f4f1ea'], bottom: ['check', '#3a3f4c', '#5a6070'], shoes: ['loafer'] }, acc: { neck: ['tie', '#2f8f6a'] } },
   { n: '👔 캐주얼 출근', s: '셔츠 · 청바지 · 운동화', wear: { top: ['shirt'], bottom: ['jeans'], shoes: ['sneak'] }, acc: { neck: ['badge'], hand: ['coffee'] } },
   { n: '🌿 원래 옷', s: '캐릭터 기본 옷', wear: {}, acc: {} },
 ];
@@ -184,7 +196,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color('#141022'); 
 const cam = new THREE.PerspectiveCamera(30, 1, .05, 60);
 scene.add(new THREE.HemisphereLight('#ffffff', '#3a3350', 1.6));
 const key = new THREE.DirectionalLight('#ffffff', 2.2); key.position.set(1.5, 3, 2.5); scene.add(key);
-const rim = new THREE.DirectionalLight('#ffb627', 1.4); rim.position.set(-2, 2, -2.5); scene.add(rim);
+const rim = new THREE.DirectionalLight('#fff1dc', 1.1); rim.position.set(-2, 2, -2.5); scene.add(rim);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const camT = { p: V(0, 1.4, 6), l: V(0, 1.1, 0) }, camL = V(0, 1.1, 0); cam.position.copy(camT.p);
 let camSpeed = 2.2;
@@ -260,18 +272,20 @@ function setEnv(k) {
   const f = FAC[S.fac] || { c: '#ffb627', bg: '#141022' };
   const bgs = { studio: f.bg, train: '#0c1430', office: '#20202a', cafe: '#2a1a12' };
   scene.background.set(bgs[k]); scene.fog.color.set(bgs[k]); scene.fog.near = k === 'studio' ? 7 : 9;
-  rim.color.set(k === 'studio' ? f.c : k === 'train' ? '#8fb0ff' : '#ffd9a0');
+  rim.color.set(k === 'train' ? '#c9d6ff' : '#fff1dc');
   ENV.studio.userData.ring.material.color.set(f.c);
 }
 
 /* ---------------- 상태 ---------------- */
-const S = { fac: null, ch: null, name: '', lv: 1, exp: 0, coin: 0, stars: 0, rec: null, look: null };
+const S = { fac: null, ch: null, name: '', lv: 1, exp: 0, coin: 0, stars: 0, rec: null, look: null, done: false,
+  day: 1, energy: 3, recDay: 0, ep: 0, gp: { with: 1180, urban: 1240 }, my: 0, riv: 0, owned: [], wins: 0, fails: 0, today: { w: 0, f: 0, exp: 0, coin: 0 } };
+const PRICE = { crown: 600, wing: 900, cape: 500, sash: 300, cat: 250, phones: 250 };
 const AV = {}; // id → Avatar
 let me = null, cast = {}; // 역할 → Avatar
 let stage = 'title', spin = 0, layoutFn = null;
 const shown = new Set();
 function show(list) { for (const id in AV) AV[id].scene.visible = list.includes(AV[id]); shown.clear(); list.forEach(a => shown.add(a)) }
-function place(a, x, ry = 0, z = 0) { a.scene.position.set(x, 0, z); a.scene.rotation.y = ry; a.lookAt = null }
+function place(a, x, ry = 0, z = 0) { a.scene.position.set(x, 0, z); a.scene.rotation.y = ry; a.lookAt = null; a.moved() }
 function layout() {
   offX = offY = 0;
   if (stage === 'custom') { if (innerWidth > 820) offX = -180; else offY = innerHeight * .2 }
@@ -280,22 +294,24 @@ function layout() {
 
 /* ---------------- 불러오기 ---------------- */
 const bufs = {}, prog = {};
-function fetchModel(c) {
-  if (bufs[c.id]) return bufs[c.id];
-  return bufs[c.id] = (async () => {
-    const r = await fetch(url(c.file)); if (!r.ok) throw new Error(c.n + ' 모델을 불러오지 못했어요 (' + r.status + ')');
-    const total = +r.headers.get('content-length') || c.mb * 1e6; const rd = r.body.getReader(); const parts = []; let got = 0;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; prog[c.id] = Math.min(1, got / total); showProg() }
-    const b = new Uint8Array(got); let o = 0; for (const p of parts) { b.set(p, o); o += p.length } prog[c.id] = 1; showProg(); return b.buffer;
+const FILES = [...new Set(CHARS.flatMap(c => [c.file, c.hair].filter(Boolean)))], MB = Object.fromEntries(CHARS.map(c => [c.file, c.mb]));
+function fetchFile(f) {
+  if (bufs[f]) return bufs[f];
+  return bufs[f] = (async () => {
+    const r = await fetch(url(f)); if (!r.ok) throw new Error('캐릭터 모델을 불러오지 못했어요 (' + r.status + ')');
+    const total = +r.headers.get('content-length') || (MB[f] || 15) * 1e6; const rd = r.body.getReader(); const parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; prog[f] = Math.min(1, got / total); showProg() }
+    const b = new Uint8Array(got); let o = 0; for (const p of parts) { b.set(p, o); o += p.length } prog[f] = 1; showProg(); return b.buffer;
   })();
 }
-function showProg() { const v = CHARS.reduce((s, c) => s + (prog[c.id] || 0), 0) / CHARS.length; $('#load b').style.width = (v * 100) + '%'; if (v >= 1) $('#load').style.opacity = 0 }
+const fetchModel = c => fetchFile(c.file);
+function showProg() { const v = FILES.reduce((s, f) => s + (prog[f] || 0), 0) / FILES.length; $('#load b').style.width = (v * 100) + '%'; if (v >= 1) $('#load').style.opacity = 0 }
 async function getAvatar(c) {
   if (AV[c.id]) return AV[c.id];
-  const a = await Avatar.fromBuffer(await fetchModel(c)); a.c = c; AV[c.id] = a; scene.add(a.scene); a.scene.visible = false;
+  const a = await Avatar.fromBuffer(await fetchModel(c), { scale: c.scale, headScale: c.headScale, hairFrom: c.hair ? await fetchFile(c.hair) : null }); a.c = c; AV[c.id] = a; scene.add(a.scene); a.scene.visible = false;
   if (c.base) a.apply(c.base); return a;
 }
-async function loadAll(order) { for (const c of order) fetchModel(c).catch(() => { }); for (const c of order) await getAvatar(c) }
+async function loadAll(order) { for (const f of FILES) fetchFile(f).catch(() => { }); for (const c of order) await getAvatar(c) }
 
 /* ---------------- 루프 ---------------- */
 const clock = new THREE.Clock();
@@ -385,10 +401,10 @@ function faction() {
 }
 
 /* ---------------- 3. 캐릭터 선택 ---------------- */
-const XS = [-1.65, -.55, .55, 1.65];
+const XS = [-2.1, -1.05, 0, 1.05, 2.1];
 async function select() {
-  stage = 'select'; layout(); setEnv('studio'); shot([0, 1.25, 5.6], [0, .95, 0], true);
-  ui.innerHTML = `<div class="sel"><h3>함께할 캐릭터를 골라 주세요</h3><p class="sub">여자 2명 · 남자 2명 — 고른 뒤 피부톤부터 옷까지 꾸밀 수 있어요.</p></div><div class="selbar"><div class="info" id="info">캐릭터를 불러오는 중이에요…</div><div class="chips">${CHARS.map(c => `<button class="chip" data-c="${c.id}"><b>${c.n}</b><span>${c.g === 'f' ? '여' : '남'} · ${c.t}</span></button>`).join('')}</div><button class="btn" id="ok" disabled>이 캐릭터로 꾸미기</button></div>`;
+  stage = 'select'; layout(); setEnv('studio'); shot([0, 1.3, 6.9], [0, .95, 0], true);
+  ui.innerHTML = `<div class="sel"><h3>함께할 캐릭터를 골라 주세요</h3><p class="sub">여자 2명 · 남자 3명 — 고른 뒤 피부톤부터 옷까지 꾸밀 수 있어요.</p></div><div class="selbar"><div class="info" id="info">캐릭터를 불러오는 중이에요…</div><div class="chips">${CHARS.map(c => `<button class="chip" data-c="${c.id}"><b>${c.n}</b><span>${c.g === 'f' ? '여' : '남'} · ${c.t}</span></button>`).join('')}</div><button class="btn" id="ok" disabled>이 캐릭터로 꾸미기</button></div>`;
   const list = [];
   for (let i = 0; i < CHARS.length; i++) {
     const a = await getAvatar(CHARS[i]); if (stage !== 'select') return;
@@ -401,7 +417,7 @@ async function select() {
     $('#info').innerHTML = `<b>${c.n}</b> · ${c.t}<br>${c.d}<div class="stat">공감 <i>${st[0]}</i> 분석 <i>${st[1]}</i> 제안 <i>${st[2]}</i></div>`;
     a.play(Math.random() < .5 ? 'wave' : 'jump'); a.setExpr('happy'); setTimeout(() => a.setExpr('neutral'), 1600);
     ENV.studio.userData.ring.position.x = XS[i];
-    shot([XS[i] * .55, 1.3, 3.6], [XS[i] * .9, 1.0, 0]); $('#ok').disabled = false;
+    shot([XS[i] * .6, 1.3, 3.8], [XS[i] * .9, 1.0, 0]); $('#ok').disabled = false;
   };
   ui.querySelectorAll('.chip').forEach(b => b.onclick = () => pick(b.dataset.c));
   $('#info').textContent = '아래에서 캐릭터를 눌러 보세요.';
@@ -412,13 +428,16 @@ async function select() {
 /* ---------------- 4. 꾸미기 ---------------- */
 let step = 0, accSlot = 'neck';
 const look = { skin: null, HAIR: null, EyeIris: null, set: null };
-function custom() {
+let custFromHub = false;
+function custom(fromHub) {
+  custFromHub = !!fromHub;
   stage = 'custom'; me = AV[S.ch]; const c = me.c; if (!S.name) S.name = c.n;
   place(me, 0, 0); spin = 0; show([me]); ENV.studio.userData.ring.position.x = 0; layout();
   ui.innerHTML = `<div class="cust"><header><h3>${c.n} 꾸미기</h3><p>${FAC[S.fac].full} · ${c.t} — 캐릭터를 끌어서 돌려 볼 수 있어요</p></header><div class="steps"></div><div class="pane"></div><footer><button class="btn ghost" id="prev">이전</button><button class="btn" id="next">다음</button></footer></div><div class="rot">⟲ 드래그해서 돌리기</div>`;
   step = 0; drawStep();
-  $('#prev').onclick = () => { if (step === 0) { fade(select) } else { step--; drawStep() } };
-  $('#next').onclick = () => { if (step < STEPS.length - 1) { step++; drawStep() } else finishCustom() };
+  $('#prev').onclick = () => { if (step === 0 || custFromHub) { custFromHub ? (S.look = me.state(), save(true), fade(hub)) : fade(select) } else { step--; drawStep() } };
+  $('#next').onclick = () => { if (step < STEPS.length - 1) { step++; drawStep() } else if (custFromHub) { S.name = (S.name || me.c.n).slice(0, 8); S.look = me.state(); save(true); fade(hub) } else finishCustom() };
+  if (custFromHub) $('#prev').textContent = '저장하고 나가기';
 }
 function camFor(k) {
   const h = me.headY;
@@ -432,6 +451,7 @@ const pal = (cur, attr) => `<div class="sw">${PALETTE.map(v => `<button ${attr}=
 function drawStep() {
   const [k] = STEPS[step]; camFor(k);
   const st = me.state();
+  const cz = ui.querySelector('.cust header p'); if (cz && S.done) cz.textContent = `🪙 ${S.coin} · 상점 소품은 코인으로 살 수 있어요`;
   ui.querySelector('.steps').innerHTML = STEPS.map(([sk, n], i) => `<button data-i="${i}" class="${i === step ? 'on' : i < step ? 'done' : ''}">${i + 1}. ${n}</button>`).join('');
   ui.querySelectorAll('.steps button').forEach(b => b.onclick = () => { step = +b.dataset.i; drawStep() });
   ui.querySelector('.steps .on').scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -440,16 +460,16 @@ function drawStep() {
   if (k === 'skin') h = `<h4>피부톤을 골라 주세요</h4>${swatch(SKIN, look.skin, 'data-skin')}<p class="hint">피부 그림의 음영은 그대로 두고 톤만 바꿔요.</p>`;
   if (k === 'hair') h = `<h4>머리색</h4>${swatch(HAIR, look.HAIR, 'data-hair')}`;
   if (k === 'eye') h = `<h4>눈동자 색</h4>${swatch(EYE, look.EyeIris, 'data-eye')}`;
-  if (k === 'look') h = `<h4>코디 세트 — 한 번에 갈아입기</h4><div class="items big">${LOOKS.map((L, i) => `<button data-look="${i}" class="${look.set === i ? 'on' : ''}">${L.n}<small>${L.s}</small></button>`).join('')}</div><p class="hint">세트를 입은 뒤 다음 단계에서 상의·하의·신발을 하나씩 바꿀 수 있어요.</p>`;
+  if (k === 'look') h = `<h4>코디 세트 — 한 번에 갈아입기</h4><div class="items big">${LOOKS.map((L, i) => L.g && L.g !== me.c.g ? '' : `<button data-look="${i}" class="${look.set === i ? 'on' : ''}">${L.n}<small>${L.s}</small></button>`).join('')}</div><p class="hint">세트를 입은 뒤 다음 단계에서 상의·하의·신발을 하나씩 바꿀 수 있어요.</p>`;
   if (['top', 'bottom', 'shoes'].includes(k)) {
     const W = WEAR[k], cur = st.wear[k];
-    h = `<h4>${W.n}</h4><div class="items"><button data-w="" class="${cur ? '' : 'on'}">${k === 'shoes' && me.c.id === 'd' ? '🦶 맨발' : '🌿 원래 옷'}</button>${Object.entries(W.items).map(([id, it]) => `<button data-w="${id}" class="${cur && cur[0] === id ? 'on' : ''}">${it.n}</button>`).join('')}</div>`;
+    h = `<h4>${W.n}</h4><div class="items"><button data-w="" class="${cur ? '' : 'on'}">${k === 'shoes' && me.c.base && me.c.base.wear && me.c.base.wear.shoes ? '🦶 맨발' : '🌿 원래 옷'}</button>${Object.entries(W.items).filter(([id, it]) => !it.g || it.g === me.c.g).map(([id, it]) => `<button data-w="${id}" class="${cur && cur[0] === id ? 'on' : ''}">${it.n}</button>`).join('')}</div>${me.c.g === 'm' && k === 'bottom' ? '<p class="hint">남자 캐릭터는 치마를 고를 수 없어요.</p>' : ''}`;
     if (cur) h += `<h4>메인 색</h4>${pal(cur[1], 'data-wc')}`;
     else if ({ top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes' }[k] && me.paint.has({ top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes' }[k])) h += `<h4>원래 옷 색 바꾸기</h4>${pal(look[{ top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes' }[k]], 'data-oc')}<div class="items" style="margin-top:8px"><button data-oc="">원래 색으로</button></div>`;
   }
   if (k === 'acc') {
     const cur = st.acc[accSlot];
-    h = `<div class="steps" style="padding:6px 0">${SLOTS.map(s => `<button data-slot="${s.k}" class="${s.k === accSlot ? 'on' : ''}">${s.n}${st.acc[s.k] ? ' •' : ''}</button>`).join('')}</div><div class="items"><button data-a="" class="${cur ? '' : 'on'}">✖ 없음</button>${Object.entries(ACC[accSlot]).map(([id, it]) => `<button data-a="${id}" class="${cur && cur[0] === id ? 'on' : ''}">${it.n}</button>`).join('')}</div>${cur ? `<h4>색</h4>${pal(cur[1], 'data-ac')}` : ''}`;
+    h = `<div class="steps" style="padding:6px 0">${SLOTS.map(s => `<button data-slot="${s.k}" class="${s.k === accSlot ? 'on' : ''}">${s.n}${st.acc[s.k] ? ' •' : ''}</button>`).join('')}</div><div class="items"><button data-a="" class="${cur ? '' : 'on'}">✖ 없음</button>${Object.entries(ACC[accSlot]).map(([id, it]) => { const pr = PRICE[id], lock = pr && !S.owned.includes(id); return `<button data-a="${id}" class="${cur && cur[0] === id ? 'on' : ''}">${it.n}${lock ? `<small>🔒 ${pr}🪙</small>` : pr ? '<small>보유 중</small>' : ''}</button>` }).join('')}</div>${cur ? `<h4>색</h4>${pal(cur[1], 'data-ac')}` : ''}`;
   }
   if (k === 'name') h = `<h4>영업 길드에서 쓸 이름</h4><div class="name"><input id="nm" maxlength="8" value="${esc(S.name)}"></div><p class="hint">${FAC[S.fac].full}의 새 식구로 등록돼요. 다음을 누르면 인천행 새벽 기차가 출발해요.</p>`;
   P.innerHTML = h;
@@ -462,7 +482,7 @@ function drawStep() {
   on('data-wc', v => me.ward.color(k, v));
   on('data-oc', v => { const m = { top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes' }[k]; look[m] = v; me.setLook(m, v) });
   P.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { accSlot = b.dataset.slot; drawStep() });
-  on('data-a', v => me.acc(accSlot, v));
+  P.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const v = b.dataset.a || null, pr = PRICE[v]; if (v && pr && !S.owned.includes(v)) { if (S.coin < pr) { toast(`코인이 ${pr - S.coin}개 모자라요. 상담으로 모아 보세요!`); return } if (!confirm(`${ACC[accSlot][v].n}을(를) ${pr}코인에 살까요?`)) return; S.coin -= pr; S.owned.push(v); toast('구매 완료! 🛍️'); if (S.done) save(true) } me.acc(accSlot, v); drawStep() });
   on('data-ac', v => me.dresser.color(accSlot, v));
   const nm = P.querySelector('#nm'); if (nm) nm.oninput = () => S.name = nm.value.trim() || me.c.n;
 }
@@ -475,13 +495,7 @@ function drawStep() {
 async function finishCustom() {
   S.name = (S.name || me.c.n).slice(0, 8); S.look = me.state();
   ui.innerHTML = ''; $('#fade').style.opacity = 1; await wait(650);
-  // 남은 세 캐릭터가 팀장·동기·첫 고객을 맡는다
-  const rest = CHARS.filter(c => c.id !== S.ch).map(c => AV[c.id]);
-  cast.lead = rest[0]; cast.riv = rest[1]; cast.cus = rest[2]; cast.cusName = cast.cus.c.g === 'f' ? '옆방 민지' : '옆방 민수';
-  const f = FAC[S.fac];
-  cast.lead.apply({ wear: { top: ['three', '#2b2f3a', '#3a4050'], bottom: ['slacks', '#2b2f3a'], shoes: ['loafer', '#17151f'] }, acc: { neck: ['tie', f.c] } });
-  cast.riv.apply({ wear: { top: ['suit', '#3a3f4c', '#2c303a'], bottom: ['slacks', '#3a3f4c'], shoes: ['loafer'] }, acc: { face: ['round', '#17151f'], neck: ['badge'] }, look: { HAIR: '#c9c9d6' } });
-  cast.cus.apply({ wear: { top: ['hood', '#7fb0ff', '#c9d6f0'], bottom: ['jeans'], shoes: ['sneak'] }, acc: {} });
+  castRoles();
   for (const k of ['lead', 'riv', 'cus']) cast[k].scene.rotation.y = 0;
   stage = 'story'; layout(); await prologue();
 }
@@ -557,43 +571,49 @@ const TURNS = [
 ];
 const ACTS = [['💬', '공감', '마음 열기'], ['📊', '분석', '한눈에 정리'], ['📝', '제안', '딱 맞는 설계']];
 async function battle() {
-  await fade(async () => {
-    setEnv('cafe'); show([me, cast.cus]); place(me, -.5, .95, .15); place(cast.cus, .5, -.95, .15);
-    ui.innerHTML = ''; shot([0, 1.3, 2.9], [0, 1.0, 0], true); placeTag('오후 2:00 · 카페 만약에');
-  });
   const cn = cast.cusName.replace('옆방 ', '');
-  await say([['cus', `안녕하세요… 같은 건물 사는 ${cn}이에요. 보험 얘기는 처음이라 좀 긴장되네요.`, { e: 'relaxed', a: 'bow' }],
-    ['npc', '(이어폰 너머 한결 팀장) 첫 상담은 3턴! 고객의 마음 상태를 보고 공감·분석·제안 중 하나를 골라요.'],
-    ['npc', '(한결 팀장) 신뢰 게이지를 100까지 채우면 계약 성공이에요. 힘내요!']], { noSkip: true });
-  let trust = 0, good = 0; const f = FAC[S.fac], c = me.c;
+  const r = await consult({ cus: cast.cus, name: cast.cusName, turns: TURNS, target: 100, place: '오후 2:00 · 카페 만약에', tutorial: true,
+    intro: [['cus', `안녕하세요… 같은 건물 사는 ${cn}이에요. 보험 얘기는 처음이라 좀 긴장되네요.`, { e: 'relaxed', a: 'bow' }],
+      ['npc', '(이어폰 너머 한결 팀장) 첫 상담은 3턴! 고객의 마음 상태를 보고 공감·분석·제안 중 하나를 골라요.'],
+      ['npc', '(한결 팀장) 신뢰 게이지를 100까지 채우면 계약 성공이에요. 힘내요!']] });
+  S.stars = r.stars;
+  if (r.trust < 100) await say([['npc', '(한결 팀장이 조용히 다가온다)'], ['npc', `${cn} 님, 오늘 ${S.name} 님이 정리해 드린 내용, 제가 한 번 더 확인해 드릴게요.`, { a: 'nod' }], ['cus', '아, 팀장님까지… 믿고 해 볼게요!', { e: 'happy' }]], { noSkip: true, fixed: true });
+  await win(r.stars);
+}
+// 상담 한 판: 고객 마음 상태를 보고 공감·분석·제안을 고른다. { trust, stars, ok } 를 돌려준다.
+async function consult(o) {
+  cast.cus = o.cus; cast.cusName = o.name;
+  await fade(async () => {
+    setEnv('cafe'); show([me, o.cus]); place(me, -.5, .95, .15); place(o.cus, .5, -.95, .15);
+    ui.innerHTML = ''; shot([0, 1.3, 2.9], [0, 1.0, 0], true); placeTag(o.place || '카페 만약에');
+  });
+  if (o.intro) await say(o.intro, { noSkip: true });
+  let trust = 0, good = 0, combo = 0; const f = FAC[S.fac], c = me.c, n = o.turns.length, tgt = o.target || 100;
+  const pw = j => c.st[j] + f.bonus[j] + (S.lv - 1);
   const bt = document.createElement('div'); bt.className = 'bt'; ui.innerHTML = ''; ui.appendChild(bt);
-  const drawBar = (t, mood, turn) => { bt.innerHTML = `<div class="turn">상담 ${turn}/3</div><div class="trust"><div class="t"><span>${esc(cast.cusName)} 신뢰</span><b>${Math.min(100, trust)}%</b></div><div class="bar"><b style="width:${Math.min(100, trust)}%"></b></div><div class="mood">마음 상태: <b>${mood}</b></div></div>` };
-  for (let t = 0; t < 3; t++) {
-    const T = TURNS[t]; drawBar(trust, T.mood, t + 1); shot([0, 1.3, 2.9], [0, 1.0, 0]);
-    await say([['cus', T.q, { e: t === 2 ? 'relaxed' : 'sad', keep: 1, far: 1 }]], { noSkip: true, fixed: true });
-    me.lookAt = cast.cus.headPos(V(0, 0, 0)); cast.cus.lookAt = me.headPos(V(0, 0, 0));
-    if (t === 0) toast('💡 ' + T.tip, 3200);
+  const drawBar = (mood, turn) => { const pc = Math.min(100, Math.round(trust / tgt * 100)); bt.innerHTML = `<div class="turn">${o.boss ? '👑 보스 상담 · ' : ''}상담 ${turn}/${n}</div><div class="trust"><div class="t"><span>${esc(o.name)} 신뢰</span><b>${trust}/${tgt}</b></div><div class="bar"><b style="width:${pc}%"></b></div><div class="mood">마음 상태: <b>${mood}</b>${combo > 1 ? ` · 🔥 콤보 ${combo}` : ''}</div></div>` };
+  for (let t = 0; t < n; t++) {
+    const T = o.turns[t]; drawBar(T.mood, t + 1); shot([0, 1.3, 2.9], [0, 1.0, 0]);
+    await say([['cus', T.q, { e: T.e || (t === n - 1 ? 'relaxed' : 'sad'), keep: 1, far: 1 }]], { noSkip: true, fixed: true });
+    me.lookAt = o.cus.headPos(V(0, 0, 0)); o.cus.lookAt = me.headPos(V(0, 0, 0));
+    if (o.tutorial && t === 0) toast('💡 ' + T.tip, 3200);
     const ch = await new Promise(res => {
       const a = document.createElement('div'); a.className = 'acts';
-      a.innerHTML = ACTS.map(([i, n, s], j) => `<button data-j="${j}"><b>${i}</b><span>${n}</span><small>${s} · ${c.st[j] + f.bonus[j]}</small></button>`).join('');
+      a.innerHTML = ACTS.map(([i, nm, sm], j) => `<button data-j="${j}"><b>${i}</b><span>${nm}</span><small>${sm} · ${pw(j)}</small></button>`).join('');
       bt.appendChild(a); a.querySelectorAll('button').forEach(b => b.onclick = () => { a.remove(); res(+b.dataset.j) });
       const d = document.createElement('div'); d.className = 'dlg'; d.style.cursor = 'default'; d.innerHTML = `<div class="who" style="--wc:var(--ac)">${esc(S.name)}</div><div class="txt nar">(어떻게 대답할까?)</div>`; ui.appendChild(d);
     });
     ui.querySelector('.dlg')?.remove();
     const [myLine, reLine, reE, reA] = T.r[ch], ok = ch === T.best;
-    const power = c.st[ch] + f.bonus[ch];
     me.play(['nod', 'think', 'point'][ch]);
     await say([['me', myLine, { far: 1 }]], { noSkip: true });
-    const add = ok ? 30 + power * 1.5 : 8 + power; trust += Math.round(add); if (ok) good++;
-    cast.cus.setExpr(reE); if (reA) cast.cus.play(reA); drawBar(trust, T.mood, t + 1); gain(ok ? `GOOD! 신뢰 +${Math.round(add)}` : `신뢰 +${Math.round(add)}`);
+    combo = ok ? combo + 1 : 0;
+    const add = Math.round(ok ? 30 + pw(ch) * 1.5 + (combo > 1 ? 8 : 0) : 8 + pw(ch)); trust += add; if (ok) good++;
+    o.cus.setExpr(reE); if (reA) o.cus.play(reA); drawBar(T.mood, t + 1); gain(ok ? `${combo > 1 ? '🔥 ' : ''}GOOD! 신뢰 +${add}` : `신뢰 +${add}`);
     await say([['cus', reLine, { far: 1 }]], { noSkip: true });
-    if (!ok) await say([['npc', '(한결 팀장) 💡 ' + T.tip]], { noSkip: true, fixed: true });
+    if (!ok && T.tip) await say([['npc', '(한결 팀장) 💡 ' + T.tip]], { noSkip: true, fixed: true });
   }
-  const stars = Math.max(1, good); S.stars = stars;
-  if (trust < 100) {
-    await say([['npc', '(한결 팀장이 조용히 다가온다)'], ['npc', `${cn} 님, 오늘 ${S.name} 님이 정리해 드린 내용, 제가 한 번 더 확인해 드릴게요.`, { a: 'nod' }], ['cus', '아, 팀장님까지… 믿고 해 볼게요!', { e: 'happy' }]], { noSkip: true, fixed: true });
-  }
-  await win(stars);
+  return { trust, stars: Math.max(1, Math.round(good / n * 3)), ok: trust >= tgt, good };
 }
 
 /* ---------------- 7. 계약 성공 · 카드 ---------------- */
@@ -626,35 +646,205 @@ async function showCard(fromSave) {
   const img = snapshot(); const c = me.c, f = FAC[S.fac], st = c.st.map((v, j) => v + f.bonus[j] + (S.lv - 1));
   setEnv('studio'); show([me]); place(me, 0, 0); me.setExpr('happy'); me.play('wave'); shot([0, 1.2, 3.6], [0, 1.0, 0]);
   ui.innerHTML = `<div class="res"><div class="gcard"><div class="in"><img src="${img}" alt=""><div class="top"><div>Lv.${S.lv}</div><span>${f.full}</span></div><div class="bot"><em>${c.t} · ${'⭐'.repeat(S.stars || 1)}</em><b>${esc(S.name)}</b><div class="sts"><div>공감<br><b>${st[0]}</b></div><div>분석<br><b>${st[1]}</b></div><div>제안<br><b>${st[2]}</b></div></div></div></div></div>
-  <div style="text-align:center;font-size:13px;color:#d9d3ef;max-width:360px">${fromSave ? '다시 오신 걸 환영해요!' : '튜토리얼 완료! 저장됐어요.'} 다음 장 <b>「부평 원룸촌」</b>에서 진짜 영업이 시작돼요.</div>
-  <div class="row"><button class="btn" id="re">다시 꾸미기</button><button class="btn ghost" id="again">튜토리얼 다시 보기</button><button class="btn ghost" id="new">처음부터</button></div></div>`;
-  $('#re').onclick = () => fade(() => { custom(); step = 3; drawStep(); $('#next').onclick = () => { if (step < STEPS.length - 1) { step++; drawStep() } else { S.look = me.state(); save(true); fade(() => showCard(true)) } } });
+  <div style="text-align:center;font-size:13px;color:#d9d3ef;max-width:360px">${fromSave ? '다시 오신 걸 환영해요!' : '튜토리얼 완료! 저장됐어요.'} 이제 지점에서 매일 상담하고, 1장 <b>「부평 원룸촌」</b>을 깨 보세요.</div>
+  <div class="row"><button class="btn" id="go">${fromSave === 'hub' ? '지점으로 돌아가기' : '길드 생활 시작 ▶'}</button><button class="btn ghost" id="again">튜토리얼 다시 보기</button><button class="btn ghost" id="new">처음부터</button></div></div>`;
+  $('#go').onclick = () => fade(hub);
   $('#again').onclick = () => fade(async () => { await prepCast(); stage = 'story'; layout(); prologue() });
   $('#new').onclick = () => { if (confirm('저장을 지우고 처음부터 시작할까요?')) { localStorage.removeItem(SAVE); location.reload() } };
   if (!fromSave) confetti(60);
 }
 
 /* ---------------- 저장 ---------------- */
-function save(done) { try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, done, fac: S.fac, ch: S.ch, name: S.name, lv: S.lv, exp: S.exp, coin: S.coin, stars: S.stars, rec: S.rec, look: me.state() })) } catch (e) { } }
-function load() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && s.v === 1 && s.done ? s : null } catch (e) { return null } }
-async function prepCast() {
-  const rest = CHARS.filter(c => c.id !== S.ch); for (const c of rest) await getAvatar(c);
-  if (!cast.lead) {
-    const r = rest.map(c => AV[c.id]); cast.lead = r[0]; cast.riv = r[1]; cast.cus = r[2]; cast.cusName = cast.cus.c.g === 'f' ? '옆방 민지' : '옆방 민수'; const f = FAC[S.fac];
-    cast.lead.apply({ wear: { top: ['three', '#2b2f3a', '#3a4050'], bottom: ['slacks', '#2b2f3a'], shoes: ['loafer', '#17151f'] }, acc: { neck: ['tie', f.c] } });
-    cast.riv.apply({ wear: { top: ['suit', '#3a3f4c', '#2c303a'], bottom: ['slacks', '#3a3f4c'], shoes: ['loafer'] }, acc: { face: ['round', '#17151f'], neck: ['badge'] }, look: { HAIR: '#c9c9d6' } });
-    cast.cus.apply({ wear: { top: ['hood', '#7fb0ff', '#c9d6f0'], bottom: ['jeans'], shoes: ['sneak'] }, acc: {} });
-  }
+const KEEP = ['fac', 'ch', 'name', 'lv', 'exp', 'coin', 'stars', 'rec', 'day', 'energy', 'recDay', 'ep', 'gp', 'my', 'riv', 'owned', 'wins', 'fails', 'today'];
+function save(done) { if (done) S.done = true; try { const o = { v: 2, done: S.done, look: me.state() }; for (const k of KEEP) o[k] = S[k]; localStorage.setItem(SAVE, JSON.stringify(o)) } catch (e) { } }
+function load() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && (s.v === 1 || s.v === 2) && s.done ? s : null } catch (e) { return null } }
+async function prepCast() { for (const c of CHARS) if (c.id !== S.ch) await getAvatar(c); if (!cast.lead) castRoles() }
+// 남은 캐릭터가 팀장·동기·고객을 맡는다. 같은 얼굴(도윤·민혁)은 뒤로 미뤄서 한 장면에 겹치지 않게.
+function castRoles() {
+  const mine = CHARS.find(c => c.id === S.ch), rest = CHARS.filter(c => c.id !== S.ch).sort((x, y) => (x.face === mine.face) - (y.face === mine.face)).map(c => AV[c.id]);
+  cast.lead = rest[0]; cast.riv = rest[1]; cast.cus = rest[2]; cast.pool = rest.slice(2); cast.cusName = cast.cus.c.g === 'f' ? '옆방 민지' : '옆방 민수';
+  const f = FAC[S.fac];
+  cast.lead.apply({ wear: { top: ['three', '#2b2f3a', '#3a4050'], bottom: ['slacks', '#2b2f3a'], shoes: ['loafer', '#17151f'] }, acc: { neck: ['tie', f.c] }, look: cast.lead.c.base && cast.lead.c.base.look });
+  cast.riv.apply({ wear: { top: ['suit', '#3a3f4c', '#2c303a'], bottom: ['slacks', '#3a3f4c'], shoes: ['loafer'] }, acc: { face: ['round', '#17151f'], neck: ['badge'] }, look: { HAIR: '#c9c9d6' } });
+  cast.cus.apply({ wear: { top: ['hood', '#7fb0ff', '#c9d6f0'], bottom: ['jeans'], shoes: ['sneak'] }, acc: {}, look: cast.cus.c.base && cast.cus.c.base.look });
+  for (const k of ['lead', 'riv', 'cus']) cast[k].scene.rotation.y = 0;
 }
 async function resume(sv) {
-  Object.assign(S, { fac: sv.fac, ch: sv.ch, name: sv.name, lv: sv.lv, exp: sv.exp, coin: sv.coin, stars: sv.stars, rec: sv.rec }); setAccent();
+  for (const k of KEEP) if (sv[k] !== undefined) S[k] = sv[k]; S.done = true; setAccent();
   ui.innerHTML = '<div class="res"><div>저장된 캐릭터를 불러오는 중…</div></div>';
-  const c = CHARS.find(x => x.id === S.ch); me = await getAvatar(c); me.apply(sv.look || {});
-  await showCard(true);
+  const c = CHARS.find(x => x.id === S.ch); me = await getAvatar(c);
+  const lk = sv.look || {}; if (c.g === 'm' && lk.wear && lk.wear.bottom && lk.wear.bottom[0] === 'skirt') delete lk.wear.bottom; // 남자 캐릭터 치마 저장분 정리
+  me.apply(lk); await prepCast(); await hub();
+}
+
+/* ---------------- 8. 길드 생활 (게임 초기안) ---------------- */
+// 고객 마음 상태: 고민→공감, 궁금·의심→분석, 결정→제안
+const MOOD = {
+  worry: { n: '😟 고민 중', best: 0, e: 'sad', tip: '고민하는 고객에겐 먼저 "공감"!',
+    q: ['요즘 일이 너무 바빠서 보험까지 신경 쓸 여유가 없어요…', '아프면 어쩌나 걱정은 되는데, 뭘 해야 할지 모르겠어요.', '부모님 병원비 낸 뒤로 통장이 텅 비었어요.', '혼자 살다 보니 아프면 누가 챙겨 주나 싶어요.'],
+    good: ['그렇게 말해 주니까 마음이 좀 놓여요.', '제 얘기를 이렇게 들어 준 사람은 처음이에요.', '…고마워요. 좀 편해졌어요.'], bad: ['아직 거기까진 생각 못 했어요…', '음… 너무 빠른 것 같아요.'] },
+  curious: { n: '🤔 궁금함', best: 1, e: 'surprised', tip: '"뭐가 있는지 모르겠다"엔 "분석"으로 한눈에!',
+    q: ['제가 가입한 보험이 몇 개인지도 잘 몰라요.', '실비랑 진단비가 뭐가 다른 거예요?', '회사 단체보험만 있으면 충분한 거 아니에요?', '지금 내는 보험료가 적당한 건지 궁금해요.'],
+    good: ['와, 이렇게 보니까 한눈에 들어와요!', '아~ 그런 차이가 있었구나.', '그럼 겹치는 게 있었던 거네요?'], bad: ['그래서… 제 건 어떻게 되는 건데요?', '음, 좀 더 구체적으로 알고 싶어요.'] },
+  doubt: { n: '😤 의심', best: 1, e: 'angry', tip: '의심하는 고객에겐 근거를 보여 주는 "분석"!',
+    q: ['보험은 들 때만 친절하고 줄 때는 안 준다던데요?', '설계사들은 다 자기 실적 때문에 권하는 거잖아요.', '예전에 청구했다가 거절당한 적 있어요.'],
+    good: ['약관에 그렇게 써 있었구나. 몰랐네요.', '숫자로 보니까 믿음이 가네요.', '그건 제가 오해했던 거네요.'], bad: ['말로만 그러는 거 아니에요?', '…글쎄요, 잘 모르겠네요.'] },
+  decide: { n: '🙋 결정 직전', best: 2, e: 'relaxed', tip: '고객이 먼저 물어 오면 "제안"할 타이밍!',
+    q: ['그럼 저는 뭘 하면 될까요?', '딱 필요한 것만 하면 얼마쯤이에요?', '오늘 바로 정리할 수 있어요?'],
+    good: ['딱 필요한 것만이네요. 해 볼게요!', '그 정도면 부담 없어요. 진행해 주세요!', '오늘 정리하길 잘했네요!'], bad: ['조금 더 생각해 볼게요…', '그래서 결론이 뭐예요?'] },
+};
+const MYLINE = [
+  ['그 마음 충분히 이해돼요. 저도 처음엔 그랬어요.', '바쁜데 시간 내 주셔서 정말 고마워요.', '걱정되는 게 당연해요. 천천히 같이 봐요.'],
+  ['가입된 보험을 한 장으로 정리해 볼게요. 겹치는 곳, 빈 곳이 바로 보여요.', '약관 기준으로 보면 이 부분은 이렇게 보장돼요.', '숫자로 비교해 드릴게요. 지금 보험료의 30%가 겹치는 보장이에요.'],
+  ['필요한 부분만 월 3만 원대로 채워 봐요.', '실손은 그대로 두고, 비어 있는 진단비만 더해요.', '오늘은 청구부터 하고, 설계는 다음 주에 같이 정리해요.'],
+];
+const CUS_TYPES = [
+  { job: '사회초년생', moods: ['worry', 'curious', 'decide'], tgt: 100 },
+  { job: '예비 신혼부부', moods: ['curious', 'worry', 'decide'], tgt: 100 },
+  { job: '분식집 사장님', moods: ['doubt', 'curious', 'decide'], tgt: 110 },
+  { job: '프리랜서 디자이너', moods: ['worry', 'doubt', 'decide'], tgt: 110 },
+  { job: '깐깐한 직장인', moods: ['doubt', 'curious', 'worry', 'decide'], tgt: 135 },
+];
+const NAMES = { m: ['태식', '준영', '도현', '민재', '성호', '재훈'], f: ['지은', '수아', '하영', '미정', '은비', '소희'] };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function makeTurns(moods) {
+  return moods.map(k => { const M = MOOD[k]; return { mood: M.n, e: M.e, best: M.best, tip: M.tip, q: pick(M.q),
+    r: [0, 1, 2].map(j => [pick(MYLINE[j]), j === M.best ? pick(M.good) : pick(M.bad), j === M.best ? 'happy' : (k === 'doubt' ? 'angry' : 'sad'), j === M.best ? 'nod' : (Math.random() < .5 ? 'shake' : null)]) } });
+}
+// 고객 역할 아바타에 그날의 옷을 입힌다 (남자는 치마 없이)
+function dressCustomer(a, opt = {}) {
+  const g = a.c.g, cols = ['#7fb0ff', '#ffb627', '#2f8f6a', '#ff8a3d', '#c9b8a8', '#ffb0c8', '#5a1020', '#ffffff'];
+  const tops = ['tee', 'shirt', 'knit', 'hood', 'semi'], bottoms = g === 'f' ? ['jeans', 'slacks', 'skirt', 'check'] : ['jeans', 'slacks', 'check', 'shorts'];
+  a.apply(opt.look ? opt : { wear: { top: [pick(tops), pick(cols)], bottom: [pick(bottoms)], shoes: [pick(['sneak', 'loafer', 'boots'])] }, acc: Math.random() < .4 ? { hand: [pick(['coffee', 'tablet', 'case'])] } : {}, look: { HAIR: pick(HAIR.slice(1, 6))[0] } });
+}
+const EPS = [
+  { n: '편의점 알바 지은', g: 'f', place: '부평역 편의점 앞', job: '편의점 알바',
+    intro: [['npc', '편의점 알바 지은 씨가 계단에서 넘어져 깁스를 했대요. 청구할 수 있는 게 있는지 봐 줘요.']],
+    turns: [
+      { mood: MOOD.worry.n, best: 0, e: 'sad', q: '깁스 때문에 알바도 못 나가요… 병원비까지 나가니까 눈앞이 깜깜해요.', tip: MOOD.worry.tip, r: [['많이 놀라셨죠. 지금은 회복이 먼저예요. 돈 문제는 제가 같이 볼게요.', '그렇게 말해 주니까 좀 진정돼요.', 'happy', 'nod'], ['일단 보험증권부터 전부 보여 주세요.', '지금 그럴 정신이 없는데…', 'sad', null], ['골절 특약 새로 하나 드세요!', '다쳤는데 또 돈을 쓰라고요?', 'angry', 'shake']] },
+      { mood: MOOD.curious.n, best: 1, e: 'surprised', q: '근데 제 보험으로 깁스 치료비도 받을 수 있어요?', tip: MOOD.curious.tip, r: [['받을 수 있으면 좋겠네요.', '네… 그래서 받을 수 있는 거예요?', 'relaxed', null], ['실손이 있으면 통원비, 골절 진단비 특약이 있으면 그것도 따로 나와요. 지금 같이 확인해 봐요.', '와, 골절 진단비가 있었네요!', 'happy', 'nod'], ['새로 가입하면 다음엔 받을 수 있어요.', '이번엔 못 받는다는 거예요?', 'sad', 'shake']] },
+      { mood: MOOD.decide.n, best: 2, e: 'relaxed', q: '그럼 청구는 어떻게 하면 돼요?', tip: MOOD.decide.tip, r: [['천천히 하셔도 돼요.', '음… 그래도 빨리 받고 싶은데.', 'relaxed', null], ['청구 서류 종류를 하나씩 설명해 드릴게요.', '설명은 알겠는데 너무 복잡해요…', 'sad', null], ['영수증이랑 진단서만 찍어 주세요. 제가 앱으로 바로 청구해 드릴게요.', '지금 바로 찍어 드릴게요!', 'happy', 'nod']] }],
+    outro: [['cus', '덕분에 이번 달 월세 걱정 덜었어요. 알바 친구들한테도 소개할게요!', { e: 'happy', a: 'wave' }], ['npc', '청구를 도와주는 것도 영업이에요. 신뢰가 쌓였죠?']] },
+  { n: '배달 라이더 태식', g: 'm', place: '원룸촌 골목', job: '배달 라이더',
+    intro: [['npc', '배달하는 태식 씨는 매일 오토바이를 타요. 걱정은 많은데 보험사는 못 믿는대요.']],
+    turns: [
+      { mood: MOOD.doubt.n, best: 1, e: 'angry', q: '보험사는 사고 나면 이것저것 따지면서 안 준다던데요?', tip: MOOD.doubt.tip, r: [['그런 얘기 들으면 불안하시죠.', '불안한 게 문제가 아니라 진짜 안 주냐고요.', 'angry', null], ['이륜차 운전은 가입할 때 알리기만 하면 돼요. 지급 조건을 약관에서 같이 볼까요?', '아, 숨기지만 않으면 되는 거구나.', 'surprised', 'nod'], ['저희 상품은 다 줘요. 믿으세요!', '다들 그렇게 말하던데요.', 'angry', 'shake']] },
+      { mood: MOOD.worry.n, best: 0, e: 'sad', q: '솔직히 매일 불안해요. 제가 다치면 집에 돈 벌 사람이 없거든요.', tip: MOOD.worry.tip, r: [['가족을 먼저 생각하는 마음, 정말 멋져요. 그 마음 지켜 드리고 싶어요.', '…그 말 들으니까 좀 울컥하네요.', 'happy', 'nod'], ['소득 대비 보장 비율을 계산해 볼게요.', '숫자 말고… 그냥 무서워요.', 'sad', null], ['그러니까 오늘 바로 가입하셔야죠!', '좀 부담스럽네요.', 'sad', 'shake']] },
+      { mood: MOOD.decide.n, best: 2, e: 'relaxed', q: '라이더한테 딱 필요한 것만 하면 얼마나 해요?', tip: MOOD.decide.tip, r: [['천천히 생각해 보세요.', '아뇨, 지금 정하고 싶어요.', 'relaxed', null], ['라이더 사고 통계부터 보여 드릴게요.', '통계는 됐고요, 얼마냐고요.', 'sad', null], ['상해 입원 일당이랑 후유장해 위주로, 월 4만 원대로 맞춰 봐요.', '그 정도면 할 만하네요. 해 볼게요!', 'happy', 'nod']] }],
+    outro: [['cus', '라이더 단톡방에 소개할게요. 다들 저처럼 불안해하거든요.', { e: 'happy', a: 'wave' }], ['npc', '한 명의 신뢰가 열 명의 소개가 돼요.']] },
+  { n: '원룸 새댁 수아', g: 'f', place: '원룸촌 카페', job: '신혼 1년 차',
+    intro: [['npc', '수아 씨는 엄마가 들어 준 보험이 다섯 개래요. 무엇이 있는지부터 정리해 줘요.']],
+    turns: [
+      { mood: MOOD.curious.n, best: 1, e: 'surprised', q: '엄마가 들어 준 보험이 다섯 개래요. 근데 뭐가 뭔지 하나도 몰라요.', tip: MOOD.curious.tip, r: [['어머니가 많이 챙기셨네요.', '네… 그래서 뭐가 들어 있는데요?', 'relaxed', null], ['다섯 개를 한 장으로 정리해 볼게요. 실손이 두 개 겹쳐 있네요.', '와, 이렇게 보니까 한눈에 들어와요!', 'happy', 'nod'], ['다 해지하고 하나로 바꾸시죠.', '엄마가 들어 준 건데요…?', 'angry', 'shake']] },
+      { mood: MOOD.worry.n, best: 0, e: 'sad', q: '혹시 정리하면 엄마가 서운해하실 것 같아요.', tip: MOOD.worry.tip, r: [['어머니 마음은 그대로 두고, 겹치는 것만 덜어 내요. 그게 어머니 뜻이기도 할 거예요.', '맞아요… 엄마도 좋아하실 것 같아요.', 'happy', 'nod'], ['해지 환급금이 얼마인지 계산해 볼게요.', '돈 얘기보다 엄마가 걱정돼요.', 'sad', null], ['서운해도 어쩔 수 없어요.', '…그렇게 말하면 좀 그래요.', 'sad', 'shake']] },
+      { mood: MOOD.decide.n, best: 2, e: 'relaxed', q: '그럼 저는 뭘 바꾸면 될까요?', tip: MOOD.decide.tip, r: [['나중에 천천히 정해도 돼요.', '오늘 정하고 싶었는데…', 'relaxed', null], ['나머지 네 개도 다시 분석해 볼게요.', '분석은 충분해요!', 'sad', null], ['겹치는 실손 하나만 정리하고 나머지는 그대로 둬요. 월 2만 원이 줄어요.', '딱 좋아요! 엄마한테도 자랑할래요.', 'happy', 'nod']] }],
+    outro: [['cus', '남편 보험도 봐 줄 수 있어요? 다음 주에 같이 올게요!', { e: 'happy', a: 'jump' }], ['npc', '가족 단위로 신뢰를 얻었네요. 이제 동네 터줏대감을 만나러 가요.']] },
+  { n: '집주인 할머니', g: 'f', boss: 1, place: '원룸 건물 1층', job: '1장 보스', look: { HAIR: '#c9c9d6' }, tgt: 160,
+    intro: [['npc', '마지막은 이 동네 원룸 건물 주인 할머니예요. 보험료는 많이 내시는데 아무도 설명을 안 해 드렸대요.'], ['npc', '깐깐하신 분이에요. 4턴 안에 마음을 열어야 해요!']],
+    turns: [
+      { mood: MOOD.doubt.n, best: 1, e: 'angry', q: '매달 20만 원씩 나가는데 뭐가 보장되는지 모르겠어. 다 사기 아니야?', tip: MOOD.doubt.tip, r: [['그동안 답답하셨겠어요.', '답답한 거 알면 뭐 해. 뭐가 들었냐고.', 'angry', null], ['증권 여섯 개를 한 장으로 정리했어요. 실제 보장은 이거예요.', '…이렇게 한 장으로 보니 알겠네.', 'surprised', 'nod'], ['좋은 상품으로 바꿔 드릴게요!', '또 바꾸라고? 됐어!', 'angry', 'shake']] },
+      { mood: MOOD.worry.n, best: 0, e: 'sad', q: '영감 떠나고 나서는 이런 거 물어볼 사람도 없었어…', tip: MOOD.worry.tip, r: [['혼자 다 챙기시느라 얼마나 힘드셨어요. 이제 제가 물어보실 사람이 될게요.', '…고맙네. 젊은 사람이 기특하구먼.', 'happy', 'nod'], ['사망보험금 수령 내역도 확인해 볼게요.', '그 얘긴 하지 마…', 'sad', 'shake'], ['그러니까 지금 정리하셔야죠.', '재촉하지 마.', 'angry', null]] },
+      { mood: MOOD.curious.n, best: 1, e: 'surprised', q: '그래서 내가 무릎 수술하면 뭘 받을 수 있는데?', tip: MOOD.curious.tip, r: [['수술 잘되실 거예요.', '그러니까 얼마 받냐고.', 'relaxed', null], ['실손으로 수술비 대부분, 수술 특약으로 따로 50만 원이 나와요.', '그렇게 많이 나와? 진작 알았으면…', 'happy', 'nod'], ['무릎 전용 상품이 있어요!', '또 들라는 거야?', 'angry', 'shake']] },
+      { mood: MOOD.decide.n, best: 2, e: 'relaxed', q: '어떻게 하면 좋겠어? 솔직하게 말해 봐.', tip: MOOD.decide.tip, r: [['천천히 생각해 보세요.', '늙은이한테 천천히가 어디 있어.', 'relaxed', null], ['하나씩 다시 설명해 드릴게요.', '설명은 들었어. 결론을 말해.', 'sad', null], ['겹치는 두 개만 정리하면 월 7만 원이 줄어요. 실손이랑 수술비는 꼭 지키세요.', '좋아, 그렇게 해. 우리 아들한테도 소개해 줄게.', 'happy', 'nod']] }],
+    outro: [['cus', '이렇게 하나하나 정리해 주니 속이 다 시원하구먼. 우리 아들한테도 소개해 줄게.', { e: 'happy', a: 'nod' }], ['npc', '첫 소개 고객! 신뢰는 이렇게 쌓이는 거예요.'], ['npc', '1장 「부평 원룸촌」 클리어! 다음은 주안 시장이에요.']] },
+];
+const SEASON = 14;
+function hubStage() {
+  setEnv('office'); show([me, cast.lead]); place(me, -.45, .35, .3); place(cast.lead, 1.25, -.55, -.4);
+  me.setExpr('neutral'); cast.lead.setExpr('neutral'); shot([.1, 1.3, 3.9], [.25, 1.05, 0], true); placeTag(`DAY ${S.day} · ${FAC[S.fac].full}`);
+}
+async function hub() {
+  stage = 'hub'; layout(); await prepCast(); hubStage(); skipBtn(false);
+  const f = FAC[S.fac], ep = S.ep, epN = EPS.length, recDone = S.recDay === S.day;
+  const my = S.gp[S.fac], other = S.gp[S.fac === 'with' ? 'urban' : 'with'];
+  ui.innerHTML = hudHTML() + `<div class="hubtop"><div>📅 DAY <b>${S.day}</b>/${SEASON}</div><div>⚡ <b>${S.energy}</b>/3</div><button id="card">🪪 카드</button></div>
+  <div class="hub">
+    <button data-m="consult" ${S.energy < 1 ? 'class="off"' : ''}><b>💼</b><span>고객 상담</span><small>⚡1 · 랜덤 고객 3~4턴</small></button>
+    <button data-m="story" ${ep >= epN ? 'class="done"' : ''}><b>📖</b><span>1장 부평 원룸촌</span><small>${ep >= epN ? '클리어 ✔' : `${ep + 1}/${epN} · ${EPS[ep].n}`}</small></button>
+    <button data-m="record" ${recDone ? 'class="done"' : ''}><b>📝</b><span>오늘의 기록</span><small>${recDone ? '오늘 완료 ✔' : '하루 한 번 · EXP'}</small></button>
+    <button data-m="war"><b>⚔️</b><span>길드전</span><small>${f.n} ${my.toLocaleString()} : ${other.toLocaleString()}</small></button>
+    <button data-m="dress"><b>👗</b><span>꾸미기·상점</span><small>🪙 ${S.coin}</small></button>
+    <button data-m="end"><b>🌙</b><span>하루 마치기</span><small>에너지 회복 · 정산</small></button>
+  </div>`;
+  const go = { consult: hubConsult, story: hubStory, record: hubRecord, war: hubWar, dress: () => fade(() => custom(true)), end: endDay };
+  ui.querySelectorAll('.hub button').forEach(b => b.onclick = () => go[b.dataset.m]());
+  $('#card').onclick = () => fade(() => showCard('hub'));
+  if (!S.hubTip) { S.hubTip = 1; await say([['npc', `여기가 우리 ${f.full} 사무실이에요. 매일 에너지 3으로 고객을 만나고, 1장 스토리도 하나씩 깨 봐요.`, { a: 'wave' }], ['npc', '계약할 때마다 길드전 점수가 올라가요. 월말까지 ' + (S.fac === 'with' ? '어반' : '위드') + ' 지점을 이겨 봐요!']], { noSkip: true }); }
+}
+async function reward(r, o) {
+  const base = o.boss ? 160 : o.story ? 90 : 60, exp = r.ok ? base + r.stars * 10 : 15, coin = r.ok ? (o.boss ? 600 : o.story ? 300 : 180) + r.stars * 40 : 20, gp = r.ok ? (o.boss ? 120 : 40) + r.stars * 10 : 0;
+  const up = addExp(exp); S.coin += coin; S.gp[S.fac] += gp; S.my += gp; S.today.exp += exp; S.today.coin += coin; r.ok ? (S.wins++, S.today.w++) : (S.fails++, S.today.f++);
+  ui.innerHTML = ''; placeTag('');
+  if (r.ok) { place(me, -.35, .35, .15); me.play('win'); o.cus.setExpr('happy'); o.cus.play('wave'); shot([-.1, 1.25, 2.4], [-.2, 1.05, 0]); confetti(o.boss ? 140 : 70) }
+  else { me.setExpr('sad'); o.cus.play('bow'); shot([0, 1.3, 2.9], [0, 1.0, 0]) }
+  const d = document.createElement('div'); d.className = 'res';
+  d.innerHTML = `<h2 style="${r.ok ? '' : 'color:#a9a3c4'}">${r.ok ? (o.boss ? '보스 계약 성공!' : '계약 성공!') : '다음 기회에…'}</h2>
+    ${r.ok ? `<div class="stars">${[0, 1, 2].map(i => `<i class="${i < r.stars ? '' : 'off'}" style="animation-delay:${.3 + i * .25}s">⭐</i>`).join('')}</div>` : `<div style="color:#d9d3ef">신뢰 ${r.trust}/${o.target} · 고객 마음 상태에 맞는 행동을 골라 보세요</div>`}
+    <div class="rw"><span>EXP +${exp}</span><span>🪙 +${coin}</span>${gp ? `<span>⚔️ 길드 +${gp}</span>` : ''}</div>${up ? `<div class="lvup">LEVEL UP! Lv.${S.lv} · 모든 능력치 +1</div>` : ''}<button class="btn" id="back">지점으로 돌아가기</button>`;
+  ui.appendChild(d); save(true);
+  await new Promise(res => d.querySelector('#back').onclick = res); me.setExpr('neutral');
+}
+async function hubConsult() {
+  if (S.energy < 1) { toast('오늘 에너지를 다 썼어요. 🌙 하루 마치기로 회복하세요.'); return }
+  S.energy--; const T = pick(CUS_TYPES), a = pick(cast.pool), nm = pick(NAMES[a.c.g]);
+  ui.innerHTML = ''; dressCustomer(a);
+  const o = { cus: a, name: `${T.job} ${nm}`, turns: makeTurns(T.moods), target: T.tgt, place: pick(['카페 만약에', '부평역 지하상가', '원룸촌 놀이터 벤치', '고객 회사 1층 로비']),
+    intro: [['cus', `안녕하세요, ${nm}이에요. ${T.job}인데요, 보험 얘기 좀 들어 보고 싶어서요.`, { e: 'relaxed', a: 'bow' }]] };
+  const r = await consult(o); await reward(r, o); fade(hub);
+}
+async function hubStory() {
+  if (S.ep >= EPS.length) { toast('1장 클리어! 2장 「주안 시장」은 다음 업데이트에서 열려요.'); return }
+  const E = EPS[S.ep], a = cast.pool.find(x => x.c.g === E.g) || cast.pool[0];
+  await fade(async () => { hubStage(); ui.innerHTML = ''; placeTag(`1장 부평 원룸촌 · ${S.ep + 1}화`) });
+  await say(E.intro, { noSkip: true });
+  ui.innerHTML = ''; dressCustomer(a, { wear: { top: [E.boss ? 'knit' : 'tee', E.boss ? '#8a5a3c' : '#ffffff', E.boss ? '#6b432c' : '#2f4b9a'], bottom: [E.g === 'f' && E.boss ? 'skirt' : 'jeans', E.boss ? '#4a3340' : undefined], shoes: [E.boss ? 'loafer' : 'sneak'] }, acc: E.boss ? { face: ['round', '#8a5a3c'] } : {}, look: E.look || {} });
+  const o = { cus: a, name: E.n, turns: E.turns, target: E.tgt || 110, place: E.place, story: 1, boss: E.boss, tutorial: false };
+  const r = await consult(o);
+  if (r.ok) { await say(E.outro, { noSkip: true, fixed: true }); S.ep++ }
+  else await say([['cus', '오늘은 이만할게요. 다음에 다시 얘기해요.', { e: 'sad' }], ['npc', '(한결 팀장) 괜찮아요. 마음 상태 힌트를 잘 보고 다시 도전해요!']], { noSkip: true, fixed: true });
+  await reward(r, o);
+  if (r.ok && S.ep >= EPS.length) { confetti(160); toast('🎉 1장 「부평 원룸촌」 클리어! 보스 보상 🪙 600', 3500) }
+  fade(hub);
+}
+async function hubRecord() {
+  if (S.recDay === S.day) { toast('오늘 기록은 이미 남겼어요. 내일 또 만나요!'); return }
+  ui.innerHTML = ''; await record(); S.recDay = S.day; S.today.exp += 0; save(true); hub();
+}
+function hubWar() {
+  const f = FAC[S.fac], o = FAC[S.fac === 'with' ? 'urban' : 'with'], a = S.gp[f.k], b = S.gp[o.k], tot = a + b;
+  const p = document.createElement('div'); p.className = 'panel';
+  const rows = [[S.name + ' (나)', S.my, f], ['한결 팀', 380 + S.day * 35, f], ['동기 서진', S.riv, o], [o.n + ' 김 팀장', 410 + S.day * 38, o]].sort((x, y) => y[1] - x[1]);
+  p.innerHTML = `<h3>⚔️ 월말 길드전</h3><p>DAY ${S.day}/${SEASON} · 계약할 때마다 우리 지점 점수가 올라가요.</p>
+  <div class="war"><div style="width:${a / tot * 100}%;background:${f.c}">${f.n} ${a.toLocaleString()}</div><div style="background:${o.c}">${o.n} ${b.toLocaleString()}</div></div>
+  <div class="rank">${rows.map((r, i) => `<div><b>${i + 1}</b><span>${esc(r[0])}</span><i style="color:${r[2].c}">${r[2].n}</i><em>${r[1].toLocaleString()}</em></div>`).join('')}</div>
+  <button class="btn" id="cl">닫기</button>`;
+  ui.appendChild(p); p.querySelector('#cl').onclick = () => p.remove();
+}
+async function endDay() {
+  const t = S.today, f = FAC[S.fac], ok = f.k, other = ok === 'with' ? 'urban' : 'with';
+  const team = 40 + Math.round(Math.random() * 70), rival = 60 + Math.round(Math.random() * 80); S.gp[ok] += team; S.gp[other] += rival; S.riv += Math.round(rival * .45);
+  const p = document.createElement('div'); p.className = 'panel';
+  p.innerHTML = `<h3>🌙 DAY ${S.day} 정산</h3><p>오늘도 수고했어요, ${esc(S.name)} 님.</p>
+  <div class="rec"><div><span>🤝 계약 성공 / 실패</span><b style="width:auto">${t.w} / ${t.f}</b></div><div><span>⭐ 얻은 경험치</span><b style="width:auto">${t.exp}</b></div><div><span>🪙 번 코인</span><b style="width:auto">${t.coin}</b></div>
+  <div><span>⚔️ 팀원들 활약</span><b style="width:auto">${f.n} +${team}</b></div><div><span>😤 서진의 ${FAC[other].n} 지점</span><b style="width:auto">+${rival}</b></div></div>
+  <button class="btn" id="nx">다음 날로 ▶</button>`;
+  ui.appendChild(p);
+  await new Promise(res => p.querySelector('#nx').onclick = res);
+  S.day++; S.energy = 3; S.today = { w: 0, f: 0, exp: 0, coin: 0 };
+  if (S.day > SEASON) await seasonEnd();
+  save(true); fade(hub);
+}
+async function seasonEnd() {
+  const f = FAC[S.fac], o = S.fac === 'with' ? 'urban' : 'with', won = S.gp[S.fac] >= S.gp[o];
+  ui.innerHTML = ''; if (won) { me.play('win'); confetti(150) }
+  await say([['npc', won ? `월말 길드전 결과… ${f.full} 승리! 모두 수고했어요!` : `월말 길드전 결과… 아쉽게 ${FAC[o].full}에 졌어요. 다음 달엔 꼭 이겨요!`, { e: won ? 'happy' : 'sad', a: won ? 'jump' : 'nod' }],
+    ['riv', won ? '이번 달은 졌다. 다음 달엔 안 봐줘.' : '거봐, 내가 이긴다고 했지?', { e: won ? 'sad' : 'happy' }]], { noSkip: true, fixed: true });
+  S.coin += won ? 800 : 300; toast(`시즌 보상 🪙 ${won ? 800 : 300}`, 3000);
+  S.day = 1; S.gp = { with: 1100 + Math.round(Math.random() * 200), urban: 1100 + Math.round(Math.random() * 200) }; S.my = 0; S.riv = 0;
 }
 
 title();
-window.__dbg = { S, AV, cast, get me() { return me }, title, faction, select, custom, prologue, battle, win, showCard, setEnv, shot, step: i => { step = i; drawStep() } };
+window.__dbg = { S, AV, cast, get me() { return me }, hub, hubConsult, hubStory, endDay, title, faction, select, custom, prologue, battle, win, showCard, setEnv, shot, step: i => { step = i; drawStep() } };
 </script>
 </body>
 </html>
