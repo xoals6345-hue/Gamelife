@@ -8,7 +8,72 @@
 :root{--ac:#ffb627;--ac2:#ff2e88;--bg:#0f0d18;--ink:#f6f3ff;--mute:#a9a3c4;--card:rgba(20,17,34,.86);--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
-#view{position:fixed;inset:0}#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#view{position:fixed;inset:0}#view canvas{position:relative;display:block;width:100%;height:100%;touch-action:none}
+#bg{position:absolute;inset:0 -5%;background:#141022}#bg i{position:absolute;inset:0;background-size:cover;background-position:center bottom;opacity:0;transition:opacity .7s}#bg i.on{opacity:1}
+#trip{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;transition:opacity .3s;overflow:hidden;background:linear-gradient(#a9d8ff,#e9f5ff 58%,#cfe8b8 58%,#b6d99a)}
+#trip.on{opacity:1;pointer-events:auto}#trip.night{background:linear-gradient(#1d2450,#4a3d6e 58%,#2a3a3a 58%,#1f2d2b)}
+#trip .scn{position:absolute;left:0;top:34%;white-space:nowrap;font-size:64px;animation:scn 2.2s linear infinite;opacity:.9}
+#trip .scn.b{top:46%;font-size:40px;animation-duration:1.3s;opacity:.75}
+#trip .rd{position:absolute;left:0;right:0;top:66%;height:15%;background:#5d6175;box-shadow:inset 0 6px 0 #4a4d5e}
+#trip .rd:after{content:"";position:absolute;left:0;right:0;top:46%;height:8%;background:repeating-linear-gradient(90deg,#ffe9a8 0 60px,transparent 60px 120px);animation:dash .4s linear infinite}
+#trip .run{position:absolute;top:calc(66% - 118px);left:0;width:150px;height:150px;animation:run 2s cubic-bezier(.35,.1,.4,1) forwards}
+#trip .run svg{position:absolute;left:38px;bottom:0;width:78px;animation:bob .18s ease-in-out infinite alternate}
+#trip .run .veh{position:absolute;left:0;bottom:-14px;font-size:120px;line-height:1;transform:scaleX(-1);animation:bob .22s ease-in-out infinite alternate}
+#trip .run.v svg{width:48px;left:58px;bottom:64px;z-index:-1}
+#trip .pf{position:absolute;left:-30px;bottom:6px;font-size:34px;animation:pf .5s ease-out infinite}
+#trip .tl{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#fff;color:#17151f;font-weight:900;font-size:20px;padding:12px 22px;border-radius:999px;box-shadow:0 6px 0 rgba(0,0,0,.15);white-space:nowrap}
+#trip .tl.ok{animation:pop2 .35s}
+@keyframes scn{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes dash{from{background-position:0}to{background-position:-120px}}
+@keyframes run{from{transform:translateX(-170px)}to{transform:translateX(calc(100vw + 20px))}}@keyframes bob{from{transform:translateY(0) scaleX(var(--sx,1))}to{transform:translateY(-7px) scaleX(var(--sx,1))}}
+#trip .run .veh{--sx:-1}@keyframes pf{from{opacity:.9;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(-40px,-10px) scale(1.3)}}
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.map svg{width:100%;max-height:52vh}
+.map .pin{cursor:pointer}.map .pin circle{transition:r .2s}.map .pin:hover circle.o{r:15}
+.binfo{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;line-height:1.55}.binfo h4{margin:0 0 4px;font-size:17px}
+.stamps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.stamps span{border:2px dashed var(--line);border-radius:10px;padding:4px 8px;font-size:12px;opacity:.5}.stamps span.on{opacity:1;border-style:solid;border-color:var(--ac)}.stamps span.gold{background:color-mix(in srgb,var(--ac) 25%,transparent)}
+.spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}.spots button{background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:left;color:inherit}
+.spots button b{display:block;font-size:15px}.spots button small{color:var(--mute);font-size:11px;display:block;margin-top:2px}.spots button.loc{border-color:var(--ac)}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}.docs button{border:2px solid var(--line);border-radius:12px;padding:12px 6px;background:rgba(255,255,255,.06);color:inherit;font-weight:800}.docs button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 25%,transparent)}
+.docs button.ok{border-color:#2fd6a0}.docs button.ng{border-color:#ff5a6a;opacity:.7}.docs button.miss{border-style:dashed;border-color:#ffb627}
+
+.bub{position:absolute;left:0;top:0;max-width:min(300px,46vw);background:rgba(22,19,38,.9);color:#fff;border:2px solid var(--bc,#7fd0ff);border-radius:16px;padding:9px 14px 10px;font-size:15px;line-height:1.5;transform:translate(var(--tx,0),-100%);pointer-events:none;z-index:6;animation:bpop .22s;transition:opacity .25s,filter .25s;backdrop-filter:blur(6px)}
+.bub:after{content:"";position:absolute;bottom:-11px;border:10px solid transparent;border-top-color:var(--bc,#7fd0ff);border-bottom:0}
+.bub.l{--tx:-100%}.bub.l:after{right:20px}.bub.r{--tx:0%}.bub.r:after{left:20px}.bub.old{opacity:.42;filter:saturate(.4)}
+.bub .nm{display:block;font-size:11px;font-weight:900;color:var(--bc,#7fd0ff);margin-bottom:1px}.bub .tx.nar{color:#cfc8ea;font-style:italic}
+.bub.npc{left:50%!important;top:calc(132px + env(safe-area-inset-top))!important;transform:translateX(-50%);max-width:min(560px,92vw);font-size:14px}.bub.npc:after{display:none}
+.bub .nx{position:absolute;right:8px;bottom:2px;font-size:10px;color:var(--mute);animation:blink 1s infinite}
+@keyframes bpop{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
+.vsT,.vsB{position:absolute;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 20px));background:linear-gradient(90deg,rgba(25,21,44,.92),rgba(40,34,66,.92));border:2px solid var(--line);border-radius:18px;padding:8px 14px 9px 64px;z-index:4}
+.vsT{top:calc(44px + env(safe-area-inset-top));border-color:#7fd0ff}.vsB{bottom:calc(10px + env(safe-area-inset-bottom));border-color:var(--ac)}
+.vsT .ic,.vsB .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#7fd0ff}.vsB .ic{background:var(--ac)}
+.vsT .t,.vsB .t{display:flex;justify-content:space-between;font-size:13px;font-weight:800}.vsT .t small,.vsB .t small{color:var(--mute);font-weight:600}
+.vsT .bar{height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:5px}.vsT .bar b{display:block;height:100%;background:linear-gradient(90deg,#ff8a3d,#ffd25e,#5ee3a1);transition:width .7s}
+.vsT .md{font-size:12px;color:#cfe8ff;margin-top:3px}.vsB .md{font-size:12px;color:var(--mute);margin-top:2px}
+.bt .acts{bottom:calc(86px + env(safe-area-inset-bottom))}
+.walk{position:absolute;inset:0;cursor:pointer;overflow:hidden;isolation:isolate;z-index:0}
+.spr{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;transition:filter .2s}
+.spr i.fl{display:block;line-height:0}.spr.flip i.fl{transform:scaleX(-1)}.spr svg{display:block;width:var(--sw,96px);height:auto;transform-origin:bottom}
+.spr .nm{font-size:12px;font-weight:900;color:#fff;background:rgba(23,21,31,.72);padding:2px 9px;border-radius:99px;margin-bottom:3px;white-space:nowrap}.spr.me .nm{background:var(--ac);color:#111}
+.spr .mk{position:absolute;top:-30px;pointer-events:none;font-size:22px;animation:mk 1s ease-in-out infinite alternate}@keyframes mk{to{transform:translateY(-6px)}}
+.spr:hover{filter:drop-shadow(0 0 6px #fff)}.spr svg{animation:breath 2.4s ease-in-out infinite}@keyframes breath{50%{transform:scaleY(.975)}}
+.spr.mv svg{animation:wb .16s ease-in-out infinite alternate}@keyframes wb{to{transform:translateY(-4px)}}
+.spr .lg,.spr .ar{transform-box:fill-box;transform-origin:50% 0}.spr.mv .lg.a,.spr.mv .ar.b{animation:sw .3s ease-in-out infinite alternate}.spr.mv .lg.b,.spr.mv .ar.a{animation:sw .3s ease-in-out infinite alternate-reverse}
+@keyframes sw{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.sign{position:absolute;z-index:2;transform:translate(-50%,-100%);background:#fff6e6;color:#3a2216;border:3px solid #8a5a3c;border-radius:14px;padding:5px 12px;font-weight:900;font-size:14px;box-shadow:0 4px 0 #6b432c;white-space:nowrap}
+.sign:after{content:"";position:absolute;left:50%;bottom:-17px;width:4px;height:14px;background:#8a5a3c;transform:translateX(-50%)}.sign:hover{background:#fff}.sign .mk{position:absolute;right:-10px;top:-14px;font-size:18px}
+.wtip{position:absolute;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(23,21,31,.7);color:#fff;font-size:12px;padding:5px 12px;border-radius:99px;pointer-events:none}
+.talk{position:absolute;right:max(12px,calc(50% - 480px));bottom:calc(96px + env(safe-area-inset-bottom));width:min(430px,calc(100% - 24px));z-index:8;animation:pop2 .25s}
+.talk .pt{position:absolute;right:calc(100% - 26px);bottom:0;width:170px;height:270px;z-index:-1;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent);pointer-events:none}
+.talk .hd{background:rgba(23,21,31,.88);border:2px solid var(--wc);border-radius:16px 16px 0 0;padding:10px 14px}.talk .hd b{font-size:17px}.talk .hd small{color:var(--wc);margin-left:6px;font-weight:800}
+.talk .hd .hz{font-size:13px;letter-spacing:1px;margin-top:2px}.talk .hd .tx{margin-top:6px;font-size:15px;line-height:1.55;min-height:24px}
+.talk .op{display:flex;flex-direction:column;gap:6px;background:rgba(23,21,31,.6);padding:8px;border-radius:0 0 16px 16px;border:2px solid var(--line);border-top:0}
+.talk .op button{text-align:left;background:linear-gradient(#fff6e6,#f3e3c8);color:#3a2216;border:2px solid #c79a6b;border-radius:12px;padding:9px 14px;font-weight:900;font-size:15px}.talk .op button:hover{border-color:#8a5a3c;filter:brightness(1.04)}
+.talk .op button small{color:#8a5a3c;font-weight:700;margin-left:6px;font-size:11px}.talk .op button[disabled]{opacity:.5}
+.dlg .pt{position:absolute;left:8px;bottom:100%;width:110px;height:170px;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.hub.bar{bottom:calc(10px + env(safe-area-inset-bottom));grid-template-columns:repeat(10,1fr);gap:6px;width:min(980px,calc(100% - 16px))}
+.hub.bar button{padding:7px 2px;border-radius:14px;background:rgba(23,21,31,.78)}.hub.bar button b{font-size:22px}.hub.bar button span{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hub.bar button small{display:none}
+.hub.bar button.hot{position:relative}.hub.bar button.hot:after{content:"!";position:absolute;right:4px;top:2px;background:#ff5a6a;color:#fff;border-radius:99px;width:16px;height:16px;font-size:11px;font-weight:900;line-height:16px}
+@media (max-width:620px){.hub.bar{grid-template-columns:repeat(5,1fr);gap:4px}.hub.bar button{padding:5px 1px}.hub.bar button b{font-size:18px}.hub.bar button span{font-size:10px}.talk{bottom:calc(128px + env(safe-area-inset-bottom))}.talk .pt{right:6px;bottom:100%;width:110px;height:176px}.bub{max-width:64vw;font-size:14px}.spr .nm{font-size:11px}.sign{font-size:11px;padding:4px 7px;border-width:2px}}
+@media (max-width:620px){.map{grid-template-columns:1fr}.map svg{max-height:34vh}#trip .scn{font-size:44px}#trip .tl{font-size:16px}}
 #ui{position:fixed;inset:0;pointer-events:none}
 #ui>*{pointer-events:auto}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
@@ -138,8 +203,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .war{display:flex;height:34px;border-radius:12px;overflow:hidden;font-size:12px;font-weight:900;color:#111;margin-bottom:12px}.war div{display:flex;align-items:center;padding:0 10px;white-space:nowrap}.war div+div{flex:1;justify-content:flex-end}
 .rank{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.rank div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;font-size:13px}.rank b{width:18px}.rank span{flex:1}.rank i{font-style:normal;font-size:11px}.rank em{font-style:normal;font-weight:800}
 .hud .rk{background:var(--ac);color:#111;font-weight:900}.hud .rk small{font-weight:700;margin-left:4px;font-size:11px}
-.hub{grid-template-columns:repeat(4,1fr);width:min(760px,calc(100% - 24px))}.hub button.hot{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 35%,transparent)}
-@media (max-width:620px){.hub{grid-template-columns:repeat(4,1fr);gap:6px}.hub button{padding:7px 3px;border-radius:12px}.hub button b{font-size:18px}.hub button span{font-size:11px}.hub button small{font-size:9px}}
+.hub{grid-template-columns:repeat(5,1fr);width:min(900px,calc(100% - 24px))}.hub button.hot{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 35%,transparent)}
+@media (max-width:620px){.hub{grid-template-columns:repeat(5,1fr);gap:5px}.hub button{padding:7px 3px;border-radius:12px}.hub button b{font-size:18px}.hub button span{font-size:11px}.hub button small{font-size:9px}}
 @media (max-width:620px){.hubtop{top:calc(84px + env(safe-area-inset-top))}}
 .panel.calp,.panel.quiz{max-height:calc(100% - 110px);overflow:auto;top:calc(50% + 20px);transform:translate(-50%,-50%);animation:none;width:min(480px,calc(100% - 20px))}
 .legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11px;color:var(--mute);margin-bottom:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -158,15 +223,17 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 <script>window.__U = location.hostname === "localhost" ? {} : { "models/avatar-a.vrm": "/_blob/d6cc6296dfdce16dff1bee92f02e2501", "models/avatar-b.vrm": "/_blob/b5bc24c666419d6c01f252d27ebf8cf0", "models/avatar-c.vrm": "/_blob/6110c4f79f1e43cd0ac22b2b9e13cb56", "models/avatar-d.vrm": "/_blob/593fd63417095c34171054c0c544d193" };</script>
 </head>
 <body>
-<div id="view"></div>
+<div id="view"><div id="bg"><i></i><i></i></div></div>
 <div id="ui"></div>
 <div id="load">캐릭터 불러오는 중 <i><b></b></i></div>
 <div id="fade"></div>
+<div id="trip"></div>
 <script type="module">
 import * as THREE from 'three';
 import { Avatar } from './avatar.js';
 import { ACC, SLOTS, PALETTE } from './dress.js';
 import { WEAR } from './wardrobe.js';
+import { BG, bgURL } from './bg.js';
 
 const U = window.__U || {}, url = p => U[p] || p;
 const $ = s => document.querySelector(s), ui = $('#ui');
@@ -205,7 +272,7 @@ const LOOKS = [
 const STEPS = [['skin', '피부톤'], ['hair', '헤어'], ['eye', '눈동자'], ['look', '코디 세트'], ['top', '상의'], ['bottom', '하의'], ['shoes', '신발'], ['acc', '소품'], ['name', '이름']];
 
 /* ---------------- 3D 기본 ---------------- */
-const R = new THREE.WebGLRenderer({ antialias: true });
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 R.setPixelRatio(Math.min(2, devicePixelRatio)); R.outputColorSpace = THREE.SRGBColorSpace;
 $('#view').appendChild(R.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#141022'); scene.fog = new THREE.Fog('#141022', 7, 16);
@@ -283,25 +350,45 @@ const ENV = {};
 }
 for (const k in ENV) { ENV[k].visible = false; scene.add(ENV[k]) }
 let envNow = 'studio';
+// 장소 → 배경 일러스트 (스튜디오만 3D 무대)
+const BGCOL = scene.background, $$ = q => [...document.querySelectorAll(q)];
+const WARM = { cafe: 1, home: 1, woori: 1, market: 1, street: 1 };
+function bgKey(k) { if (k === 'office') return BR[S.br || 'vision'].bg; return BG[k] ? k : null }
+let bgSlot = 0, bgNow = null;
+function setBg(b) { const L = $$('#bg i'); if (bgNow === b) return; bgNow = b; if (!b) { L.forEach(x => x.classList.remove('on')); return } bgSlot ^= 1; L[bgSlot].style.backgroundImage = bgURL(b); L[bgSlot].classList.add('on'); L[bgSlot ^ 1].classList.remove('on') }
 function setEnv(k) {
-  for (const e in ENV) ENV[e].visible = e === k; envNow = k;
+  const b = bgKey(k); for (const e in ENV) ENV[e].visible = !b && e === k; envNow = k;
   const f = FAC[S.fac] || { c: '#ffb627', bg: '#141022' };
-  const bgs = { studio: f.bg, train: '#0c1430', office: '#20202a', cafe: '#2a1a12' };
-  scene.background.set(bgs[k]); scene.fog.color.set(bgs[k]); scene.fog.near = k === 'studio' ? 7 : 9;
-  rim.color.set(k === 'train' ? '#c9d6ff' : '#fff1dc');
+  if (b) { scene.background = null; scene.fog.near = 80; scene.fog.far = 90; setBg(b); key.color.set(WARM[b] ? '#fff0dc' : '#ffffff'); rim.color.set(WARM[b] ? '#ffd9a8' : '#e6eeff') }
+  else { scene.background = BGCOL; BGCOL.set(f.bg); scene.fog.color.set(f.bg); scene.fog.near = 7; scene.fog.far = 16; setBg(null); key.color.set('#ffffff'); rim.color.set('#fff1dc') }
   ENV.studio.userData.ring.material.color.set(f.c);
 }
+const blobTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(20,10,30,.55)'); gr.addColorStop(.6, 'rgba(20,10,30,.25)'); gr.addColorStop(1, 'rgba(20,10,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c) })();
+function blob(a) { if (a.scene.userData.blob) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(.85, .6), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .006; m.renderOrder = -1; a.scene.add(m); a.scene.userData.blob = m }
 
+/* ---------------- 지점 (이동) ---------------- */
+// 지점명은 플레이어 소속 조직의 실제 지점 이름(장소명). 등장 인물은 모두 가상.
+const BR = {
+  vision: { n: '비전본부', full: '인천 구월동 엔타스3 비전본부', city: '인천', bg: 'vision', boss: '한결 팀장', c: '#2fd6a0', xy: [104, 112], perk: '🟤 교육 퀴즈 EXP +50%', mis: { n: '🏗️ 구월동 재개발 현장', loc: 'site', job: '현장 소장님', g: 'm', moods: ['doubt', 'worry', 'curious', 'decide'], tgt: 130, d: '현장 근로자 단체 상해 설계. 안전이 먼저인 소장님을 설득해요.' },
+    hi: ['여기가 우리 본진, 비전본부예요. 교육장이 가까워서 공부하기 딱 좋죠.'] },
+  ocean: { n: '오션 지점', full: '부산 오션 지점', city: '부산', bg: 'ocean', boss: '윤슬 지점장', c: '#18a0dc', xy: [270, 316], perk: '🔵 1차 상담 목표 신뢰 −10', mis: { n: '🏖️ 해변 서핑숍 사장님', loc: 'beach', job: '서핑숍 사장님', g: 'f', moods: ['curious', 'doubt', 'worry', 'decide'], tgt: 125, d: '물놀이 사고·휴업이 걱정인 사장님. 여유 있게, 하지만 정확하게!' },
+    hi: ['어서 와요, 바다 보이는 오션 지점이에요! 여기선 첫 만남이 한결 편안해요.', '부산 고객님들은 솔직해요. 좋으면 좋다, 싫으면 싫다. 그래서 더 재밌죠.'] },
+  woori: { n: '우리 지점', full: '부산 우리 지점', city: '부산', bg: 'woori', boss: '정우 지점장', c: '#ff7a4a', xy: [252, 334], perk: '🟠 기존 고객 소개 +1건', mis: { n: '🐟 수산시장 상인회장님', loc: 'market', job: '상인회장님', g: 'm', moods: ['doubt', 'doubt', 'worry', 'decide'], tgt: 140, elite: 1, d: '시장 상인 수십 명이 이분 말 한마디에 움직여요. 💀 엘리트급 거절 주의!' },
+    hi: ['우리 지점에 온 걸 환영해요. 여기 슬로건은 "고객은 가족처럼"!', '기존 고객 한 분이 소개를 줄줄이 물고 오는 곳이 여기예요.'] },
+  suit: { n: '수트 지점', full: '광주 수트 지점', city: '광주', bg: 'suit', boss: '서윤 지점장', c: '#c9a227', xy: [118, 320], perk: '🔴 클로징 코인 +20%', mis: { n: '👔 맞춤양복점 대표님', loc: 'tailor', job: '양복점 대표님', g: 'm', moods: ['curious', 'doubt', 'curious', 'decide'], tgt: 135, d: '디테일에 까다로운 VIP. 숫자와 근거로 딱 맞게 재단해서 제안해요.' },
+    hi: ['수트 지점이에요. 우리는 제안서도 정장처럼 핏이 맞아야 해요.', '클로징은 여기가 전국 최고! 마무리 한 끗을 배워 가요.'] },
+};
+const BR_K = Object.keys(BR);
 /* ---------------- 상태 ---------------- */
 const S = { fac: null, ch: null, name: '', lv: 1, exp: 0, coin: 0, stars: 0, rec: null, look: null, done: false,
   day: 1, energy: 3, recDay: 0, ep: 0, gp: { with: 1180, urban: 1240 }, my: 0, riv: 0, owned: [], wins: 0, fails: 0, today: { w: 0, f: 0, exp: 0, coin: 0 },
-  rank: 0, cls: null, team: [], cal: null, examDay: 0, warWins: 0 };
+  rank: 0, cls: null, team: [], cal: null, examDay: 0, warWins: 0, br: 'vision', stamps: { vision: 1 }, miss: {} };
 const PRICE = { crown: 600, wing: 900, cape: 500, sash: 300, cat: 250, phones: 250 };
 const AV = {}; // id → Avatar
 let me = null, cast = {}; // 역할 → Avatar
 let stage = 'title', spin = 0, layoutFn = null;
 const shown = new Set();
-function show(list) { for (const id in AV) AV[id].scene.visible = list.includes(AV[id]); shown.clear(); list.forEach(a => shown.add(a)) }
+function show(list) { for (const id in AV) AV[id].scene.visible = list.includes(AV[id]); shown.clear(); list.forEach(a => { shown.add(a); blob(a) }) }
 function place(a, x, ry = 0, z = 0) { a.scene.position.set(x, 0, z); a.scene.rotation.y = ry; a.lookAt = null; a.moved() }
 function layout() {
   offX = offY = 0;
@@ -339,11 +426,27 @@ function frame() {
   if (me && stage === 'custom') me.scene.rotation.y += (spin - me.scene.rotation.y) * Math.min(1, dt * 8);
   if (ENV.studio.visible) for (const d of ENV.studio.userData.dots) { d.position.y += d.userData.s * dt; if (d.position.y > 4) d.position.y = 0 }
   if (ENV.train.visible) for (const l of ENV.train.userData.lights) { l.position.x -= dt * 9; if (l.position.x < -5) { l.position.x = 5; l.position.y = 1.1 + Math.random() * .9 } }
+  if (bgNow) bgEl.style.transform = `translateX(${(-cam.position.x * 22).toFixed(1)}px)`;
+  if (BUBS.size) bubPos();
   R.render(scene, cam); requestAnimationFrame(frame);
 }
+const bgEl = document.getElementById('bg');
 requestAnimationFrame(frame);
 
 /* ---------------- 공용 UI ---------------- */
+const MASCOT = `<svg viewBox="0 0 64 84"><ellipse cx="32" cy="81" rx="17" ry="3.5" fill="#000" opacity=".22"/><rect x="22" y="66" width="8" height="12" rx="3" fill="#2a2633"/><rect x="34" y="66" width="8" height="12" rx="3" fill="#2a2633"/><rect x="18" y="44" width="28" height="27" rx="9" fill="#1d2a5c"/><path d="M27 44 l5 9 l5 -9z" fill="#fff"/><path d="M31 47 l1 9 l1 -9z" fill="var(--ac)"/><circle cx="32" cy="27" r="19" fill="#ffe0c7"/><path d="M13 27 q1 -21 19 -21 q18 0 19 21 q-5 -10 -19 -11 q-11 0 -19 11z" fill="#3a2a22"/><circle cx="25" cy="30" r="2.8" fill="#2a1d24"/><circle cx="39" cy="30" r="2.8" fill="#2a1d24"/><circle cx="26" cy="29" r=".9" fill="#fff"/><circle cx="40" cy="29" r=".9" fill="#fff"/><ellipse cx="20.5" cy="36" rx="3.2" ry="2" fill="#ff9aa8" opacity=".75"/><ellipse cx="43.5" cy="36" rx="3.2" ry="2" fill="#ff9aa8" opacity=".75"/><path d="M28.5 37 q3.5 3.5 7 0" stroke="#2a1d24" stroke-width="1.7" fill="none" stroke-linecap="round"/><rect x="45" y="55" width="15" height="12" rx="2.5" fill="#8a5a3c"/><rect x="49" y="51.5" width="7" height="5" rx="1.5" fill="none" stroke="#6b432c" stroke-width="1.6"/></svg>`;
+const MODE = { walk: ['', '걸어서'], bus: ['🚌', '버스 타고'], car: ['🚗', '차 타고'], taxi: ['🚕', '택시 타고'], ktx: ['🚄', 'KTX 타고'], bike: ['🛵', '스쿠터 타고'] };
+const AUTO = { cafe: 'walk', home: 'car', site: 'car', hospital: 'bus', market: 'bus', street: 'walk', seminar: 'walk', train: 'walk', beach: 'bike', tailor: 'taxi' };
+const SCN = { cafe: '☕🌳🏪🌳☕🚏🌳', home: '🏠🌳🏡🏘️🌳🏠', site: '🏗️🚧🏢🏗️🚜🏢', hospital: '🏥🌳🏢🚏🏥🌳', market: '🏮🍎🐟🏮🥬🏪', street: '🏙️🌆🏢🏙️🚏', seminar: '🏢📚🏢🌳📚', beach: '🌊🏖️⛱️🌊🐚🏖️', tailor: '👔🏬🧵🏙️👔🏬' };
+// 장소가 바뀌면 꼬마 설계사가 뛰어가는 전환, 같은 곳이면 페이드
+async function go(k, fn, mode) {
+  const b = bgKey(k); if (!b || b === bgNow) return fade(fn);
+  const isOff = k === 'office' || b === BR[S.br || 'vision'].bg; mode = mode || (isOff ? pick(['walk', 'bus', 'taxi']) : AUTO[b] || 'walk');
+  const t = $('#trip'), [ic, lb] = MODE[mode], nm = isOff ? `📍 ${BR[S.br || 'vision'].n}` : BG[b][0], row = (SCN[b] || '🏢🌳🏠🌳🏢🚏').repeat(6);
+  t.innerHTML = `<div class="scn">${row}${row}</div><div class="scn b">${'🌳 🌼 🌳 🌷 '.repeat(14)}</div><div class="rd"></div><div class="run ${ic ? 'v' : ''}">${ic ? `<span class="veh">${ic}</span>` : '<span class="pf">💨</span>'}${MASCOT}</div><div class="tl">${nm} · ${lb} 가는 중…</div>`;
+  t.className = 'on' + (/night|home|street/.test(b) ? ' night' : ''); await wait(320); await fn(); await wait(1300);
+  const tl = t.querySelector('.tl'); tl.textContent = `도착! ✨ ${nm}`; tl.classList.add('ok'); await wait(450); t.className = ''; await wait(330);
+}
 const fade = async (fn) => { $('#fade').style.opacity = 1; await wait(650); await fn(); await wait(80); $('#fade').style.opacity = 0; await wait(400) };
 function toast(t, ms = 2000) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms) }
 function gain(t) { const d = document.createElement('div'); d.className = 'gain'; d.textContent = t; ui.appendChild(d); setTimeout(() => d.remove(), 1400) }
@@ -357,6 +460,7 @@ let skipAll = false;
 function who(spk) {
   if (spk === 'me') return { n: S.name || '나', a: me, c: 'var(--ac)' };
   if (spk === 'npc') return { n: '한결 팀장', a: cast.lead, c: '#ffd25e' };
+  if (spk === 'br') return { n: BR[S.br || 'vision'].boss, a: cast.lead, c: BR[S.br || 'vision'].c };
   if (spk === 'riv') return { n: '동기 서진', a: cast.riv, c: '#b48cff' };
   if (spk === 'cus') return { n: cast.cusName, a: cast.cus, c: '#7fd0ff' };
   return { n: '', a: null };
@@ -368,16 +472,34 @@ function focus(a, far) {
   camT.p.set(h.x + dir.x * d, h.y - .02, h.z + dir.z * d); camT.l.set(h.x, h.y - .1, h.z);
   for (const o of shown) if (o !== a) o.lookAt = h.clone(); a.lookAt = null;
 }
+// 말풍선 모드(상담): 카메라 고정, 말하는 사람 머리 옆에 풍선
+let BUB = false; const BUBS = new Set(), _hp = V(0, 0, 0);
+function bubPos() { for (const b of BUBS) { if (!b.isConnected) { BUBS.delete(b); continue } const a = b._a; if (!a) continue; a.headPos(_hp); _hp.y += .12; _hp.project(cam); let x = (_hp.x + 1) / 2 * innerWidth, y = (1 - _hp.y) / 2 * innerHeight; const l = b.classList.contains('l'); x += l ? -34 : 34; x = l ? Math.max(Math.min(x, innerWidth - 8), b.offsetWidth + 8) : Math.min(Math.max(8, x), innerWidth - b.offsetWidth - 8); y = Math.max(y, b.offsetHeight + 120); b.style.left = x + 'px'; b.style.top = y + 'px' } }
+function vsStage(cus) { const pt = innerWidth / innerHeight < .9; place(me, pt ? -.24 : -.55, .6, pt ? .45 : .25); place(cus, pt ? .28 : .5, -.55, pt ? -.45 : -.45); me.lookAt = cus.headPos(V(0, 0, 0)); cus.lookAt = me.headPos(V(0, 0, 0)); shot(pt ? [0, 1.5, 6.0] : [0, 1.36, 4.7], [0, pt ? 1.02 : .95, 0], true) }
+async function sayBub(spk, w, text, nar) {
+  const isNpc = !(spk === 'me' || spk === 'cus'); ui.querySelectorAll('.bub').forEach(b => { if (b._s === spk || isNpc || b.classList.contains('npc')) b.remove(); else b.classList.add('old') });
+  const b = document.createElement('div'); b.className = 'bub ' + (isNpc ? 'npc' : spk === 'cus' ? 'r' : 'l'); b._s = spk; b._a = isNpc ? null : w.a; b.style.setProperty('--bc', w.c || 'var(--ac)');
+  b.innerHTML = `<span class="nm">${isNpc ? '🎧 ' : ''}${esc(w.n || '')}</span><span class="tx${nar ? ' nar' : ''}"></span><span class="nx">▼</span>`; ui.appendChild(b); BUBS.add(b); bubPos();
+  const tx = b.querySelector('.tx');
+  await new Promise(res => { let i = 0, full = false; const tick = setInterval(() => { i++; tx.textContent = text.slice(0, i); bubPos(); if (i >= text.length) { full = true; clearInterval(tick) } }, 26);
+    const go = e => { if (e && e.target.closest && e.target.closest('button')) return; if (!full) { clearInterval(tick); tx.textContent = text; full = true; bubPos(); return } removeEventListener('pointerdown', go); removeEventListener('keydown', kd); res() };
+    const kd = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); go() } }; setTimeout(() => { addEventListener('pointerdown', go); addEventListener('keydown', kd) }, 60) });
+  b.querySelector('.nx')?.remove();
+}
+const PORT = {};
+function portrait(a) { if (!a || !a.scene) return null; const k = a.c.id + JSON.stringify(a.state()); if (!PORT[k]) PORT[k] = snapshot(a); return PORT[k] }
 async function say(lines, opt = {}) {
   for (const L of lines) {
     if (skipAll && !opt.noSkip) break;
     const [spk, text, fx = {}] = L; const w = who(spk);
     if (fx.e && w.a) w.a.setExpr(fx.e); if (fx.a && w.a) w.a.play(fx.a);
-    if (!opt.fixed && w.a) focus(w.a, fx.far);
     const nar = /^\(.*\)$/.test(text);
+    if (BUB) { await sayBub(spk, w, text, nar); if (fx.e && w.a && !fx.keep) w.a.setExpr('neutral'); continue }
+    if (!opt.fixed && w.a) focus(w.a, fx.far);
     ui.querySelector('.dlg')?.remove();
     const d = document.createElement('div'); d.className = 'dlg'; d.style.setProperty('--wc', w.c || 'var(--ac)');
-    d.innerHTML = (w.n ? `<div class="who">${esc(w.n)}</div>` : '') + `<div class="txt${nar ? ' nar' : ''}"></div><div class="nx">▼</div>`;
+    const pu = ui.querySelector('.walk') && w.a ? portrait(w.a) : null;
+    d.innerHTML = (pu ? `<img class="pt" src="${pu}">` : '') + (w.n ? `<div class="who">${esc(w.n)}</div>` : '') + `<div class="txt${nar ? ' nar' : ''}"></div><div class="nx">▼</div>`;
     ui.appendChild(d); const tx = d.querySelector('.txt');
     await new Promise(res => {
       let i = 0, full = false; const tick = setInterval(() => { i += 1; tx.textContent = text.slice(0, i); if (i >= text.length) { full = true; clearInterval(tick) } }, 28);
@@ -452,8 +574,8 @@ function custom(fromHub) {
   place(me, 0, 0); spin = 0; show([me]); ENV.studio.userData.ring.position.x = 0; layout();
   ui.innerHTML = `<div class="cust"><header><h3>${c.n} 꾸미기</h3><p>${FAC[S.fac].full} · ${c.t} — 캐릭터를 끌어서 돌려 볼 수 있어요</p></header><div class="steps"></div><div class="pane"></div><footer><button class="btn ghost" id="prev">이전</button><button class="btn" id="next">다음</button></footer></div><div class="rot">⟲ 드래그해서 돌리기</div>`;
   step = 0; drawStep();
-  $('#prev').onclick = () => { if (step === 0 || custFromHub) { custFromHub ? (S.look = me.state(), save(true), fade(hub)) : fade(select) } else { step--; drawStep() } };
-  $('#next').onclick = () => { if (step < STEPS.length - 1) { step++; drawStep() } else if (custFromHub) { S.name = (S.name || me.c.n).slice(0, 8); S.look = me.state(); save(true); fade(hub) } else finishCustom() };
+  $('#prev').onclick = () => { if (step === 0 || custFromHub) { custFromHub ? (S.look = me.state(), save(true), go('office', hub)) : fade(select) } else { step--; drawStep() } };
+  $('#next').onclick = () => { if (step < STEPS.length - 1) { step++; drawStep() } else if (custFromHub) { S.name = (S.name || me.c.n).slice(0, 8); S.look = me.state(); save(true); go('office', hub) } else finishCustom() };
   if (custFromHub) $('#prev').textContent = '저장하고 나가기';
 }
 function camFor(k) {
@@ -600,17 +722,18 @@ async function battle() {
 // 상담 한 판: 고객 마음 상태를 보고 공감·분석·제안을 고른다. { trust, stars, ok } 를 돌려준다.
 async function consult(o) {
   cast.cus = o.cus; cast.cusName = o.name;
-  await fade(async () => {
-    setEnv('cafe'); show([me, o.cus]); place(me, -.5, .95, .15); place(o.cus, .5, -.95, .15);
-    ui.innerHTML = ''; shot([0, 1.3, 2.9], [0, 1.0, 0], true); placeTag(o.place || '카페 만약에');
-  });
+  await go(o.env || 'cafe', async () => {
+    setEnv(o.env || 'cafe'); show([me, o.cus]); vsStage(o.cus);
+    ui.innerHTML = ''; placeTag(o.place || '카페 만약에');
+  }, o.mode);
+  BUB = true;
   if (o.intro) await say(o.intro, { noSkip: true });
   let trust = 0, good = 0, combo = 0; const f = FAC[S.fac], c = me.c, n = o.turns.length, tgt = o.target || 100;
   const pw = j => c.st[j] + f.bonus[j] + (S.lv - 1) + (S.cls ? CLS[S.cls].b[j] : 0);
   const bt = document.createElement('div'); bt.className = 'bt'; ui.innerHTML = ''; ui.appendChild(bt);
-  const drawBar = (mood, turn) => { const pc = Math.min(100, Math.round(trust / tgt * 100)); bt.innerHTML = `<div class="turn">${o.boss ? '👑 보스 · ' : o.elite ? '💀 엘리트 · ' : o.recruit ? '🌱 영입 · ' : ''}상담 ${turn}/${n}</div><div class="trust"><div class="t"><span>${esc(o.name)} 신뢰</span><b>${trust}/${tgt}</b></div><div class="bar"><b style="width:${pc}%"></b></div><div class="mood">마음 상태: <b>${mood}</b>${combo > 1 ? ` · 🔥 콤보 ${combo}` : ''}</div></div>` };
+  const drawBar = (mood, turn) => { const pc = Math.min(100, Math.round(trust / tgt * 100)); bt.querySelectorAll('.vsT,.vsB').forEach(x => x.remove()); bt.insertAdjacentHTML('afterbegin', `<div class="vsT"><div class="ic">${o.boss ? '👑' : o.elite ? '💀' : o.recruit ? '🌱' : '🙂'}</div><div class="t"><span>${esc(o.name)}</span><small>신뢰 <b style="color:#fff">${trust}</b>/${tgt}</small></div><div class="bar"><b style="width:${pc}%"></b></div><div class="md">마음 상태: <b>${mood}</b></div></div><div class="vsB"><div class="ic">💼</div><div class="t"><span>${esc(S.name)} <small>${RANKS[S.rank || 0].c} · Lv.${S.lv}</small></span><small>상담 ${turn}/${n}</small></div><div class="md">${combo > 1 ? `🔥 콤보 ${combo} · ` : ''}고객 마음 상태에 맞춰 공감·분석·제안!</div></div>`) };
   for (let t = 0; t < n; t++) {
-    const T = o.turns[t]; window.__best = T.best; drawBar(T.mood, t + 1); shot([0, 1.3, 2.9], [0, 1.0, 0]);
+    const T = o.turns[t]; window.__best = T.best; drawBar(T.mood, t + 1);
     await say([['cus', T.q, { e: T.e || (t === n - 1 ? 'relaxed' : 'sad'), keep: 1, far: 1 }]], { noSkip: true, fixed: true });
     me.lookAt = o.cus.headPos(V(0, 0, 0)); o.cus.lookAt = me.headPos(V(0, 0, 0));
     if (o.tutorial && t === 0) toast('💡 ' + T.tip, 3200);
@@ -618,7 +741,6 @@ async function consult(o) {
       const a = document.createElement('div'); a.className = 'acts';
       a.innerHTML = ACTS.map(([i, nm, sm], j) => `<button data-j="${j}"><b>${i}</b><span>${nm}</span><small>${sm} · ${pw(j)}</small></button>`).join('');
       bt.appendChild(a); a.querySelectorAll('button').forEach(b => b.onclick = () => { a.remove(); res(+b.dataset.j) });
-      const d = document.createElement('div'); d.className = 'dlg'; d.style.cursor = 'default'; d.innerHTML = `<div class="who" style="--wc:var(--ac)">${esc(S.name)}</div><div class="txt nar">(어떻게 대답할까?)</div>`; ui.appendChild(d);
     });
     ui.querySelector('.dlg')?.remove();
     const [myLine, reLine, reE, reA] = T.r[ch], ok = ch === T.best;
@@ -630,6 +752,7 @@ async function consult(o) {
     await say([['cus', reLine, { far: 1 }]], { noSkip: true });
     if (!ok && T.tip) await say([['npc', '(한결 팀장) 💡 ' + T.tip]], { noSkip: true, fixed: true });
   }
+  BUB = false; ui.querySelectorAll('.bub').forEach(b => b.remove());
   return { trust, stars: Math.max(1, Math.round(good / n * 3)), ok: trust >= tgt, good };
 }
 
@@ -645,17 +768,17 @@ async function win(stars) {
   await new Promise(res => r.querySelector('#card').onclick = res);
   r.remove(); save(true); await showCard();
 }
-function snapshot() {
-  // 카드용 상반신 사진: 잠깐 카메라를 옮겨 한 번 그린 뒤 가운데를 잘라 쓴다
-  const vis = { e: envNow }; setEnv('studio'); ENV.studio.userData.ring.visible = false;
-  const others = [...shown].filter(a => a !== me); others.forEach(a => a.scene.visible = false);
-  const r0 = me.scene.rotation.y, p0 = me.scene.position.clone(); me.scene.position.set(0, 0, 0); me.scene.rotation.y = .25; me.setExpr('happy'); me.update(0.016, cam);
-  const h = me.headY, c0 = cam.position.clone(), l0 = camL.clone(); cam.clearViewOffset(); cam.position.set(.15, h - .25, 2.0); cam.lookAt(0, h - .35, 0); cam.updateProjectionMatrix();
+function snapshot(a = me) {
+  // 상반신 사진: 잠깐 카메라를 옮겨 한 번 그린 뒤 가운데를 잘라 쓴다 (카드·대화 초상화)
+  const envV = {}; for (const e in ENV) { envV[e] = ENV[e].visible; ENV[e].visible = e === 'studio' } ENV.studio.userData.ring.visible = false; const bg0 = scene.background; scene.background = BGCOL; BGCOL.set((FAC[S.fac] || { bg: '#141022' }).bg);
+  const others = [...shown].filter(x => x !== a); others.forEach(x => x.scene.visible = false); const av0 = a.scene.visible; a.scene.visible = true; const lk0 = a.lookAt; a.lookAt = null;
+  const r0 = a.scene.rotation.y, p0 = a.scene.position.clone(); a.scene.position.set(0, 0, 0); a.scene.rotation.y = .25; a.setExpr('happy'); a.update(0.016, cam);
+  const h = a.headY, c0 = cam.position.clone(), l0 = camL.clone(); cam.clearViewOffset(); cam.position.set(.15, h - .25, 2.0); cam.lookAt(0, h - .35, 0); cam.updateProjectionMatrix();
   R.render(scene, cam);
   const W = R.domElement.width, H = R.domElement.height, cw = Math.min(W, H * .62), ch = cw * 1.6, out = document.createElement('canvas'); out.width = 500; out.height = 800;
   out.getContext('2d').drawImage(R.domElement, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, 500, 800);
   const url = out.toDataURL('image/jpeg', .85);
-  cam.position.copy(c0); camL.copy(l0); me.scene.position.copy(p0); me.scene.rotation.y = r0; others.forEach(a => a.scene.visible = true); ENV.studio.userData.ring.visible = true; setEnv(vis.e); resize();
+  cam.position.copy(c0); camL.copy(l0); a.scene.position.copy(p0); a.scene.rotation.y = r0; a.scene.visible = av0; a.lookAt = lk0; a.setExpr('neutral'); others.forEach(x => x.scene.visible = true); ENV.studio.userData.ring.visible = true; for (const e in ENV) ENV[e].visible = envV[e]; scene.background = bg0; resize();
   return url;
 }
 async function showCard(fromSave) {
@@ -665,14 +788,14 @@ async function showCard(fromSave) {
   ui.innerHTML = `<div class="res"><div class="gcard"><div class="in"><img src="${img}" alt=""><div class="top"><div>${RANKS[S.rank || 0].c} · Lv.${S.lv}</div><span>${f.full}</span></div><div class="bot"><em>${S.cls ? CLS[S.cls].n : c.t} · ${RANKS[S.rank || 0].n}</em><b>${esc(S.name)}</b><div class="sts"><div>공감<br><b>${st[0]}</b></div><div>분석<br><b>${st[1]}</b></div><div>제안<br><b>${st[2]}</b></div></div></div></div></div>
   <div style="text-align:center;font-size:13px;color:#d9d3ef;max-width:360px">${fromSave ? '다시 오신 걸 환영해요!' : '튜토리얼 완료! 저장됐어요.'} 이제 📅 씻플랜으로 하루를 계획하고, 승격 시험으로 <b>AP → RM</b>까지 올라가 보세요.</div>
   <div class="row"><button class="btn" id="go">${fromSave === 'hub' ? '지점으로 돌아가기' : '길드 생활 시작 ▶'}</button><button class="btn ghost" id="again">튜토리얼 다시 보기</button><button class="btn ghost" id="new">처음부터</button></div></div>`;
-  $('#go').onclick = () => fade(hub);
+  $('#go').onclick = () => go('office', hub);
   $('#again').onclick = () => fade(async () => { await prepCast(); stage = 'story'; layout(); prologue() });
   $('#new').onclick = () => { if (confirm('저장을 지우고 처음부터 시작할까요?')) { localStorage.removeItem(SAVE); location.reload() } };
   if (!fromSave) confetti(60);
 }
 
 /* ---------------- 저장 ---------------- */
-const KEEP = ['fac', 'ch', 'name', 'lv', 'exp', 'coin', 'stars', 'rec', 'day', 'energy', 'recDay', 'ep', 'gp', 'my', 'riv', 'owned', 'wins', 'fails', 'today', 'rank', 'cls', 'team', 'cal', 'examDay', 'warWins'];
+const KEEP = ['fac', 'ch', 'name', 'lv', 'exp', 'coin', 'stars', 'rec', 'day', 'energy', 'recDay', 'ep', 'gp', 'my', 'riv', 'owned', 'wins', 'fails', 'today', 'rank', 'cls', 'team', 'cal', 'examDay', 'warWins', 'br', 'stamps', 'miss', 'aff', 'talkD'];
 function save(done) { if (done) S.done = true; try { const o = { v: 2, done: S.done, look: me.state() }; for (const k of KEEP) o[k] = S[k]; localStorage.setItem(SAVE, JSON.stringify(o)) } catch (e) { } }
 function load() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && (s.v === 1 || s.v === 2) && s.done ? s : null } catch (e) { return null } }
 async function prepCast() { for (const c of CHARS) if (c.id !== S.ch) await getAvatar(c); if (!cast.lead) castRoles() }
@@ -720,8 +843,15 @@ const CUS_TYPES = [
   { job: '예비 신혼부부', moods: ['curious', 'worry', 'decide'], tgt: 100 },
   { job: '분식집 사장님', moods: ['doubt', 'curious', 'decide'], tgt: 110 },
   { job: '프리랜서 디자이너', moods: ['worry', 'doubt', 'decide'], tgt: 110 },
-  { job: '깐깐한 직장인', moods: ['doubt', 'curious', 'worry', 'decide'], tgt: 135 },
+  { job: '깐깐한 직장인', moods: ['doubt', 'curious', 'worry', 'decide'], tgt: 135, loc: 'street' },
+  { job: '현장 근로자', moods: ['worry', 'doubt', 'decide'], tgt: 110, loc: 'site' },
+  { job: '병원 간호사', moods: ['curious', 'worry', 'decide'], tgt: 105, loc: 'hospital' },
+  { job: '과일가게 사장님', moods: ['doubt', 'curious', 'decide'], tgt: 110, loc: 'market' },
+  { job: '맞벌이 부부', moods: ['worry', 'curious', 'doubt', 'decide'], tgt: 125, loc: 'home' },
 ];
+CUS_TYPES[1].loc = 'home'; CUS_TYPES[2].loc = 'market';
+const LOCN = l => BG[l] ? BG[l][0] : '☕ 카페';
+function locOf(str = '') { return /병원/.test(str) ? 'hospital' : /현장|공사/.test(str) ? 'site' : /시장|상가/.test(str) ? 'market' : /집|자택|댁/.test(str) ? 'home' : /교육|강의/.test(str) ? 'seminar' : /광장|역|거리|로비/.test(str) ? 'street' : 'cafe' }
 const NAMES = { m: ['태식', '준영', '도현', '민재', '성호', '재훈'], f: ['지은', '수아', '하영', '미정', '은비', '소희'] };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function makeTurns(moods) {
@@ -768,15 +898,18 @@ const EPS = [
 const SEASON = 14;
 function hubStage() {
   setEnv('office'); show([me, cast.lead]); place(me, -.45, .35, .3); place(cast.lead, 1.25, -.55, -.4);
-  me.setExpr('neutral'); cast.lead.setExpr('neutral'); shot([.1, 1.3, 3.9], [.25, 1.05, 0], true); placeTag(`DAY ${S.day} · ${FAC[S.fac].full}`);
+  me.setExpr('neutral'); cast.lead.setExpr('neutral'); shot([.1, 1.3, 3.9], [.25, 1.05, 0], true); placeTag(`DAY ${S.day} · 📍 ${BR[S.br || 'vision'].full}`);
 }
 async function hub() {
-  stage = 'hub'; layout(); await prepCast(); hubStage(); skipBtn(false);
+  S.br = BR[S.br] ? S.br : 'vision'; S.stamps = S.stamps || { vision: 1 }; S.miss = S.miss || {};
+  stage = 'hub'; layout(); await prepCast(); office2D(); skipBtn(false);
   const f = FAC[S.fac], cur = curEp(), recDone = S.recDay === S.day; ensureCal();
   const my = S.gp[S.fac], other = S.gp[S.fac === 'with' ? 'urban' : 'with'], todo = S.cal[S.day].filter(e => !e.done).length;
   const locked = cur && cur.C.rank > S.rank, pc = promoCheck(), examLbl = S.rank >= 1 && !S.cls ? '직업 시험' : pc ? `${RANKS[S.rank + 1].c} 승격 시험` : '최고 직급';
   ui.innerHTML = hudHTML() + `<div class="hubtop"><div>📅 DAY <b>${S.day}</b>/${SEASON}</div><div>⚡ <b>${S.energy}</b></div><button id="card">🪪 카드</button></div>
-  <div class="hub">
+  <div class="hub bar">
+    <button data-m="map"><b>🗺️</b><span>지점 이동</span><small>📍 ${BR[S.br].city} ${BR[S.br].n}</small></button>
+    <button data-m="field" class="${S.miss[S.br] ? '' : 'hot'}"><b>🚶</b><span>외근 나가기</span><small>${S.miss[S.br] ? '시장·병원·광장…' : '⭐ 지역 미션!'}</small></button>
     <button data-m="cal"><b>📅</b><span>씻플랜</span><small>${todo ? `오늘 일정 ${todo}개` : '오늘 일정 끝 ✔'}</small></button>
     <button data-m="story" class="${!cur ? 'done' : locked ? 'off' : ''}"><b>📖</b><span>${cur ? cur.C.n.split(' ')[0] + ' ' + (cur.i + 1) + '화' : '스토리'}</span><small>${!cur ? '모두 클리어 ✔' : locked ? `🔒 ${RANKS[cur.C.rank].c} 승격 후` : cur.E.n}</small></button>
     <button data-m="exam" class="${pc && !pc.miss.length || (S.rank >= 1 && !S.cls) ? 'hot' : ''}"><b>🎓</b><span>${examLbl}</span><small>${S.rank >= 1 && !S.cls ? '직업을 골라요' : pc ? (pc.miss.length ? `조건 ${pc.miss.length}개 남음` : '응시 가능!') : '👑'}</small></button>
@@ -786,14 +919,95 @@ async function hub() {
     <button data-m="dress"><b>👗</b><span>꾸미기·상점</span><small>🪙 ${S.coin}</small></button>
     <button data-m="end"><b>🌙</b><span>하루 마치기</span><small>정산 · 회복</small></button>
   </div>`;
-  const go = { cal: calPanel, story: hubStory, exam: hubExam, team: hubTeam, record: hubRecord, war: hubWar, dress: () => fade(() => custom(true)), end: endDay };
-  ui.querySelectorAll('.hub button').forEach(b => b.onclick = () => { ui.querySelector('.panel')?.remove(); go[b.dataset.m]() });
+  const GO = { map: hubMap, field: hubField, cal: calPanel, story: hubStory, exam: hubExam, team: hubTeam, record: hubRecord, war: hubWar, dress: () => fade(() => custom(true)), end: endDay };
+  ui.querySelectorAll('.hub button').forEach(b => b.onclick = () => { ui.querySelector('.panel')?.remove(); GO[b.dataset.m]() });
   $('#card').onclick = () => fade(() => showCard('hub'));
+  buildWalk();
+  if (S.brHi !== S.br && S.br !== 'vision') { S.brHi = S.br; S.hubTip = 1; brWelcome() }
   if (!S.hubTip) { S.hubTip = 1; (async () => { const hb = ui.querySelector('.hub'); if (hb) hb.style.visibility = 'hidden'; await wait(1300); await say([['npc', `여기가 우리 ${f.full} 사무실이에요. 하루 일정은 📅 씻플랜에 다 있어요.`, { a: 'wave' }], ['npc', '🔵 1차 상담에 성공하면 🔴 2차·클로징이 잡히고, 🟠 기존 고객은 소개를, 🟤 회사 일정은 교육 퀴즈를 줘요. 🟣 개인 일정은 쉬면서 에너지를 채우고요.'], ['npc', '조건을 채우고 🎓 시험에 붙으면 AP 사원에서 TL 팀장으로 승격! 월말까지 ' + (S.fac === 'with' ? '어반' : '위드') + ' 지점도 이겨 봐요!']], { noSkip: true }); if (hb) hb.style.visibility = '' })(); }
 }
+function office2D() { setEnv('office'); show([]); camT.p.set(0, 1.3, 4); placeTag(`DAY ${S.day} · 📍 ${BR[S.br || 'vision'].full}`) }
+// 미니 캐릭터 (SVG): 아바타의 옷 색·머리색·피부를 따라간다
+const HAIR0 = { a: '#6b4434', b: '#5b4a86', c: '#3a2a22', d: '#1a1720', e: '#8a5a3c' };
+function wearCol(st, slot, def) { const w = st.wear && st.wear[slot]; if (!w) return def; return w[1] || (WEAR[slot].items[w[0]] || {}).c || def }
+function chibiOf(a) { const st = a.state(), lk = st.look || {}, top = st.wear && st.wear.top && st.wear.top[0];
+  return chibi({ g: a.c.g, id: a.c.id, skin: lk.skin || '#ffe3cf', hair: lk.HAIR || HAIR0[a.c.id] || '#3a2a22', top: wearCol(st, 'top', a.c.g === 'f' ? '#efe3d6' : '#2b2f3a'), bot: wearCol(st, 'bottom', '#2b2f3a'), skirt: st.wear && st.wear.bottom && st.wear.bottom[0] === 'skirt', suit: /suit|three|semi/.test(top || ''), tie: st.acc && st.acc.neck && st.acc.neck[0] === 'tie' ? (st.acc.neck[1] || '#9c1c2c') : null, glass: st.acc && st.acc.face, shoe: wearCol(st, 'shoes', '#2a2633') }) }
+function chibi(o) {
+  const long = o.id === 'b' || o.long, bob = o.g === 'f' && !long, sk = o.skin, hr = o.hair;
+  const leg = (cls, x) => `<g class="lg ${cls}"><rect x="${x}" y="64" width="8" height="20" rx="3.5" fill="${o.skirt ? sk : o.bot}"/><rect x="${x - 1}" y="81" width="11" height="7" rx="3.5" fill="${o.shoe}"/></g>`;
+  const arm = (cls, x) => `<g class="ar ${cls}"><rect x="${x}" y="46" width="7" height="17" rx="3.5" fill="${o.top}"/><circle cx="${x + 3.5}" cy="64" r="3.6" fill="${sk}"/></g>`;
+  return `<svg viewBox="0 0 60 92"><ellipse cx="30" cy="89" rx="16" ry="3.6" fill="#000" opacity=".25"/>${long ? `<path d="M11 26 Q9 56 17 60 L43 60 Q51 56 49 26Z" fill="${hr}"/>` : bob ? `<path d="M11 26 Q10 46 15 48 L45 48 Q50 46 49 26Z" fill="${hr}"/>` : ''}
+  ${leg('a', 22)}${leg('b', 31)}${o.skirt ? `<path d="M17 60 L43 60 L47 73 L13 73Z" fill="${o.bot}"/>` : ''}${arm('a', 12)}${arm('b', 41)}
+  <rect x="17" y="43" width="26" height="23" rx="8" fill="${o.top}"/>${o.suit ? `<path d="M25 43 l5 9 l5 -9z" fill="#fff"/>` : `<path d="M24 43 q6 6 12 0z" fill="${sk}"/>`}${o.tie ? `<path d="M29 46 l1 10 l1.6 -10z" fill="${o.tie}"/>` : ''}
+  <circle cx="30" cy="27" r="17" fill="${sk}"/><path d="M12.5 28 q0 -21 17.5 -21 q17.5 0 17.5 21 q-3 -9 -10 -11 q-4 6 -13 7.5 q-7 .5 -12 3.5z" fill="${hr}"/>
+  <ellipse cx="24" cy="30" rx="2.4" ry="3.1" fill="#2a1d24"/><ellipse cx="36" cy="30" rx="2.4" ry="3.1" fill="#2a1d24"/><circle cx="24.8" cy="28.8" r=".9" fill="#fff"/><circle cx="36.8" cy="28.8" r=".9" fill="#fff"/>
+  ${o.glass ? `<circle cx="24" cy="30" r="4.6" fill="none" stroke="#3a2216" stroke-width="1.2"/><circle cx="36" cy="30" r="4.6" fill="none" stroke="#3a2216" stroke-width="1.2"/><path d="M28.6 30h2.8" stroke="#3a2216" stroke-width="1.2"/>` : ''}
+  <ellipse cx="19.5" cy="35.5" rx="3" ry="1.8" fill="#ff9aa8" opacity=".7"/><ellipse cx="40.5" cy="35.5" rx="3" ry="1.8" fill="#ff9aa8" opacity=".7"/><path d="M27.5 36.5 q2.5 2.4 5 0" stroke="#2a1d24" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+}
+const MATE_C = ['#2f8f6a', '#ff8a3d', '#5a7bd8', '#c04a7a', '#8a5a3c', '#18a0dc'];
+let WALK = null;
+function buildWalk() {
+  const B = BR[S.br || 'vision'], cur = curEp(), story = cur && cur.C.rank <= S.rank, pc = promoCheck(), exam = (S.rank >= 1 && !S.cls) || (pc && !pc.miss.length);
+  const L = document.createElement('div'); L.className = 'walk'; ui.prepend(L);
+  const Wd = innerWidth, Ht = innerHeight, sc = Math.max(Wd * 1.1 / 1600, Ht / 900), floorTop = Ht - 300 * sc, bar = Wd <= 620 ? 140 : 96;
+  const base = Math.min(floorTop + (Ht - floorTop) * .62, Ht - bar - 8), sw = Math.max(66, Math.min(130, Ht * .17, Wd * .19)), wall = Math.max(140, Math.min(floorTop - 6, base - sw * 1.53 - 36)), nar = Wd < 700;
+  L.style.setProperty('--sw', sw + 'px');
+  const lead = S.br === 'vision' ? '한결 팀장' : B.boss, mates = (S.team || []).slice(-2);
+  const E = [
+    { k: 'lead', n: lead, a: cast.lead, x: nar ? .17 : .34, mk: story ? '❗' : exam ? '🎓' : '', role: S.br === 'vision' ? '팀장 · 멘토' : '지점장' },
+    { k: 'riv', n: '동기 서진', a: cast.riv, x: nar ? .8 : .68, mk: '', role: '라이벌 동기' },
+    ...mates.map((m, i) => ({ k: 'mate' + i, n: m.n, mate: m, x: nar ? .62 + i * .3 : .8 + i * .1, svg: chibi({ g: i % 2 ? 'f' : 'm', id: i % 2 ? 'a' : 'c', skin: '#ffe3cf', hair: ['#3a2a22', '#6b4434'][i % 2], top: MATE_C[(m.n.charCodeAt(0) + i) % 6], bot: '#3a3f4c', shoe: '#2a2633' }), role: '우리 팀원' })),
+  ];
+  const O = [
+    { n: '🚪 출입문', x: .05, fn: doorMenu, mk: S.miss[S.br] ? '' : '⭐' }, { n: '📅 씻플랜', x: .19, fn: calPanel, mk: S.cal && S.cal[S.day] && S.cal[S.day].some(e => !e.done) ? '❗' : '' },
+    { n: '💻 내 책상', x: .52, fn: deskMenu, mk: S.recDay !== S.day ? '📝' : '' }, { n: '🪞 꾸미기', x: .93, fn: () => fade(() => custom(true)) },
+  ];
+  for (const o of O) { const d = document.createElement('div'); d.className = 'sign'; d.innerHTML = o.n + (o.mk ? `<span class="mk">${o.mk}</span>` : ''); const sx = nar ? [.11, .37, .63, .89][O.indexOf(o)] : o.x; d.style.left = Math.max(48, Math.min(Wd - 48, sx * Wd)) + 'px'; d.style.top = wall + 'px'; d.onclick = ev => { ev.stopPropagation(); walkTo(o.x * Wd + (o.x < .5 ? 50 : -50), () => o.fn()) }; L.appendChild(d) }
+  const mk = (e, svg) => { const d = document.createElement('div'); d.className = 'spr' + (e.me ? ' me' : ''); d.innerHTML = `<span class="nm">${esc(e.n)}</span>${e.mk ? `<span class="mk">${e.mk}</span>` : ''}<i class="fl">${svg}</i>`; d.style.left = e.x * Wd + 'px'; d.style.top = base + 'px'; L.appendChild(d); return d };
+  for (const e of E) { e.el = mk(e, e.svg || chibiOf(e.a)); e.px = e.x * Wd; e.el.dataset.k = e.k; e.el.onclick = ev => { ev.stopPropagation(); walkTo(e.px + (WALK.p.x < e.px ? -sw * .75 : sw * .75), () => talk(e)) } }
+  const P = { n: S.name, x: .45, me: 1 }; P.el = mk(P, chibiOf(me)); P.x = .45 * Wd;
+  const tip = document.createElement('div'); tip.className = 'wtip'; tip.textContent = '👆 바닥을 누르면 걸어가요 · 사람·표지판을 눌러 보세요'; L.appendChild(tip); setTimeout(() => tip.remove(), 4200);
+  WALK = { L, p: P, E, tx: P.x, cb: null, base };
+  L.onclick = ev => { if (ev.target === L) walkTo(ev.clientX) };
+  let t0 = performance.now(); const loop = now => { if (!L.isConnected) { if (WALK && WALK.L === L) WALK = null; return } const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
+    const d = WALK.tx - P.x, sp = 300 * dt; if (Math.abs(d) > 2) { P.x += Math.sign(d) * Math.min(Math.abs(d), sp); P.el.classList.add('mv'); P.el.classList.toggle('flip', d < 0) } else if (P.el.classList.contains('mv')) { P.el.classList.remove('mv'); const cb = WALK.cb; WALK.cb = null; cb && cb() }
+    P.el.style.left = P.x + 'px';
+    for (const e of E) { if (!e.mate) { e.el.classList.toggle('flip', P.x < e.px); continue } if (!e.t || Math.abs(e.t - e.px) < 2) { if (Math.random() < dt * .4) e.t = Math.max(.72 * Wd, Math.min(.95 * Wd, e.px + (Math.random() - .5) * 160)); e.el.classList.remove('mv') } else { const dd = e.t - e.px; e.px += Math.sign(dd) * Math.min(Math.abs(dd), 70 * dt); e.el.classList.add('mv'); e.el.classList.toggle('flip', dd < 0) } e.el.style.left = e.px + 'px' }
+    requestAnimationFrame(loop) }; requestAnimationFrame(loop);
+}
+function walkTo(x, cb) { if (!WALK) return cb && cb(); ui.querySelector('.talk')?.remove(); ui.querySelector('.panel')?.remove(); WALK.tx = Math.max(30, Math.min(innerWidth - 30, x)); WALK.cb = cb || null; if (Math.abs(WALK.tx - WALK.p.x) <= 2) { WALK.cb = null; cb && cb() } }
+// 대화창: 초상화 + 번호 선택지
+const TALKS = {
+  lead: ['오늘 첫 상담 전에 고객 마음 상태부터 읽어요. 고민엔 공감, 의심엔 분석!', '거절은 "아직"이라는 뜻이에요. 다음 약속을 꼭 잡아요.', '기록을 남기는 사람이 결국 이겨요. 오늘의 기록, 잊지 말아요.', '소개는 고객 만족이 최고일 때 부탁하는 거예요.'],
+  riv: ['어, 왔어? 이번 달은 내가 이긴다.', '어제 클로징 하나 날렸어… 너는 그런 날 어떻게 버텨?', '너 요즘 좀 늘었더라. 인정.', '길드전 점수 봤어? 방심하지 마.'],
+  mate: ['선배님! 오늘도 동행 부탁드려요!', '어제 배운 화법 써 봤는데 진짜 통했어요!', '저도 빨리 TL 달고 싶어요 💪', '커피 사 왔어요. 아메리카노 맞죠?'],
+};
+function talk(e) {
+  ui.querySelector('.talk')?.remove(); S.aff = S.aff || {}; const k = e.k.replace(/\d/, ''), af = S.aff[e.k] || 0, today = S.talkD && S.talkD[e.k] === S.day;
+  const c = e.a ? (e.k === 'lead' ? (S.br === 'vision' ? '#ffd25e' : BR[S.br].c) : '#b48cff') : '#7fd0ff', pu = e.a ? portrait(e.a) : null;
+  const ops = { lead: [['💬 대화', '조언 듣기', chat], ['📖 스토리', curEp() ? curEp().E.n : '모두 클리어', () => hubStory()], ['🎓 시험·승격', '', () => hubExam()], ['👥 나와 팀', '', () => hubTeam()]],
+    riv: [['💬 대화', '', chat], ['⚔️ 길드전 현황', '', () => hubWar()], ['☕ 같이 커피', today ? '오늘은 이미 마셨어요' : '⚡+1 · 하루 한 번', coffee, today]],
+    mate: [['💬 대화', '', chat], ['📣 격려하기', today ? '오늘은 이미 했어요' : '길드 점수 +30 · 하루 한 번', cheer, today]] }[k];
+  const p = document.createElement('div'); p.className = 'talk'; p.style.setProperty('--wc', c);
+  p.innerHTML = `${pu ? `<img class="pt" src="${pu}">` : e.svg ? `<div class="pt" style="display:grid;place-items:end center">${e.svg.replace('<svg', '<svg style="width:120px"')}</div>` : ''}<div class="hd"><b>${esc(e.n)}</b><small>${e.role}</small><div class="hz">${[0, 1, 2, 3, 4].map(i => i < af ? '💛' : '🤍').join('')}</div><div class="tx"></div></div><div class="op">${ops.map(([t, sm, , off], i) => `<button data-i="${i}" ${off ? 'disabled' : ''}>${i + 1}. ${t}${sm ? `<small>${esc(sm)}</small>` : ''}</button>`).join('')}<button data-i="bye">${ops.length + 1}. 👋 바이</button></div>`;
+  ui.appendChild(p); const tx = p.querySelector('.tx'), type = t => { let i = 0; clearInterval(p._t); p._t = setInterval(() => { tx.textContent = t.slice(0, ++i); if (i >= t.length) clearInterval(p._t) }, 24) };
+  type(k === 'lead' ? `${S.name} 님, 무슨 일이에요?` : k === 'riv' ? '뭐야, 할 말 있어?' : '선배님! 부르셨어요?');
+  function chat() { type(pick(TALKS[k])); if (!today) { S.talkD = S.talkD || {}; S.talkD[e.k] = S.day; S.aff[e.k] = Math.min(5, af + 1); p.querySelector('.hz').innerHTML = [0, 1, 2, 3, 4].map(i => i < S.aff[e.k] ? '💛' : '🤍').join(''); gain('친밀도 +1 💛'); save(true) } return true }
+  function coffee() { S.talkD = S.talkD || {}; S.talkD[e.k] = S.day; S.energy = Math.min(5, S.energy + 1); S.aff[e.k] = Math.min(5, af + 1); type('…고맙다. 다음엔 내가 살게. (⚡+1)'); gain('⚡+1 · 친밀도 +1'); save(true); return true }
+  function cheer() { S.talkD = S.talkD || {}; S.talkD[e.k] = S.day; S.gp[S.fac] += 30; S.aff[e.k] = Math.min(5, af + 1); type('선배님 덕분에 힘나요! 오늘 꼭 계약할게요! (길드 +30)'); gain('⚔️ 길드 +30'); save(true); return true }
+  p.querySelectorAll('.op button').forEach(b => b.onclick = ev => { ev.stopPropagation(); if (b.dataset.i === 'bye') { p.remove(); return } const f = ops[+b.dataset.i][2]; const stay = f(); if (stay !== true) p.remove(); else b.disabled = b.disabled || /커피|격려/.test(b.textContent) });
+}
+function menuAt(title, c, ops) {
+  ui.querySelector('.talk')?.remove(); const p = document.createElement('div'); p.className = 'talk'; p.style.setProperty('--wc', c);
+  p.innerHTML = `<div class="hd"><b>${title}</b></div><div class="op">${ops.map(([t, sm], i) => `<button data-i="${i}">${i + 1}. ${t}${sm ? `<small>${esc(sm)}</small>` : ''}</button>`).join('')}<button data-i="x">${ops.length + 1}. ↩ 닫기</button></div>`;
+  ui.appendChild(p); p.querySelectorAll('.op button').forEach(b => b.onclick = ev => { ev.stopPropagation(); p.remove(); if (b.dataset.i !== 'x') ops[+b.dataset.i][2]() });
+}
+function doorMenu() { menuAt('🚪 출입문', '#ffb627', [['🚶 외근 나가기', S.miss[S.br] ? '시장·병원·광장…' : '⭐ 지역 미션!', hubField], ['🗺️ 지점 이동', `지금 📍 ${BR[S.br].n}`, hubMap], ['🌙 퇴근하기', '하루 정산 · 회복', endDay]]) }
+function deskMenu() { menuAt('💻 내 책상', '#7fd0ff', [['📝 오늘의 기록', S.recDay === S.day ? '완료 ✔' : '하루 한 번', hubRecord], ['📅 씻플랜', '오늘 일정', calPanel], ['🪪 내 카드', '', () => fade(() => showCard('hub'))]]) }
 async function reward(r, o) {
+  BUB = false; ui.querySelectorAll('.bub').forEach(b => b.remove());
   const tier = o.boss ? 3 : o.elite ? 2 : (o.story || o.close || o.recruit) ? 1 : 0, exp = r.ok ? [60, 90, 120, 160][tier] + r.stars * 10 : 15,
-    coin = r.ok ? Math.round(([180, 300, 420, 600][tier] + r.stars * 40) * (o.close && S.cls === 'whole' ? 1.3 : 1)) : 20, gp = r.ok ? [40, 50, 70, 120][tier] + r.stars * 10 : 0;
+    coin = r.ok ? Math.round(([180, 300, 420, 600][tier] + r.stars * 40) * (o.close && S.cls === 'whole' ? 1.3 : 1) * (o.close && S.br === 'suit' ? 1.2 : 1)) : 20, gp = r.ok ? [40, 50, 70, 120][tier] + r.stars * 10 : 0;
   const up = addExp(exp); S.coin += coin; S.gp[S.fac] += gp; S.my += gp; S.today.exp += exp; S.today.coin += coin; r.ok ? (S.wins++, S.today.w++) : (S.fails++, S.today.f++);
   ui.innerHTML = ''; placeTag('');
   if (r.ok) { place(me, -.35, .35, .15); me.play('win'); o.cus.setExpr('happy'); o.cus.play('wave'); shot([-.1, 1.25, 2.4], [-.2, 1.05, 0]); confetti(o.boss ? 140 : 70) }
@@ -809,9 +1023,9 @@ async function hubConsult() {
   if (S.energy < 1) { toast('오늘 에너지를 다 썼어요. 🌙 하루 마치기로 회복하세요.'); return }
   S.energy--; const T = pick(CUS_TYPES), a = pick(cast.pool), nm = pick(NAMES[a.c.g]);
   ui.innerHTML = ''; dressCustomer(a);
-  const o = { cus: a, name: `${T.job} ${nm}`, turns: makeTurns(T.moods), target: T.tgt, place: pick(['카페 만약에', '부평역 지하상가', '원룸촌 놀이터 벤치', '고객 회사 1층 로비']),
+  const o = { cus: a, name: `${T.job} ${nm}`, turns: makeTurns(T.moods), env: T.loc || 'cafe', target: T.tgt - (S.br === 'ocean' ? 10 : 0), place: LOCN(T.loc || 'cafe') + ' · ' + BR[S.br || 'vision'].city,
     intro: [['cus', `안녕하세요, ${nm}이에요. ${T.job}인데요, 보험 얘기 좀 들어 보고 싶어서요.`, { e: 'relaxed', a: 'bow' }]] };
-  const r = await consult(o); await reward(r, o); fade(hub);
+  const r = await consult(o); await reward(r, o); go('office', hub);
 }
 async function hubStory() {
   const cur = curEp();
@@ -821,14 +1035,14 @@ async function hubStory() {
   await fade(async () => { hubStage(); ui.innerHTML = ''; placeTag(`${C.n} · ${i + 1}화`) });
   await say(E.intro, { noSkip: true });
   ui.innerHTML = ''; dressCustomer(a, { wear: { top: [E.boss ? 'knit' : 'tee', E.boss ? '#8a5a3c' : '#ffffff', E.boss ? '#6b432c' : '#2f4b9a'], bottom: [E.g === 'f' && E.boss ? 'skirt' : 'jeans', E.boss ? '#4a3340' : undefined], shoes: [E.boss ? 'loafer' : 'sneak'] }, acc: E.boss ? { face: ['round', '#8a5a3c'] } : {}, look: E.look || {} });
-  const o = { cus: a, name: E.n, turns: E.turns, target: E.tgt || 110, place: E.place, story: 1, boss: E.boss, elite: !!E.elite, hard: !!(E.hard || E.elite), recruit: E.recruit, tutorial: false };
+  const o = { cus: a, name: E.n, turns: E.turns, target: E.tgt || 110, place: E.place, env: locOf(E.place), story: 1, boss: E.boss, elite: !!E.elite, hard: !!(E.hard || E.elite), recruit: E.recruit, tutorial: false };
   const r = await consult(o);
   if (r.ok) { await say(E.outro, { noSkip: true, fixed: true }); S.ep++ }
   else await say([['cus', '오늘은 이만할게요. 다음에 다시 얘기해요.', { e: 'sad' }], ['npc', '(한결 팀장) 괜찮아요. 거절 유형 힌트를 잘 보고 다시 도전해요!']], { noSkip: true, fixed: true });
   await reward(r, o);
   if (r.ok && E.mem) addMember(E.mem);
   if (r.ok && E.boss) { confetti(160); toast(`🎉 ${C.n} 클리어!`, 3500) }
-  save(true); fade(hub);
+  save(true); go('office', hub);
 }
 async function hubRecord() {
   if (S.recDay === S.day) { toast('오늘 기록은 이미 남겼어요. 내일 또 만나요!'); return }
@@ -857,7 +1071,7 @@ async function endDay() {
   await new Promise(res => p.querySelector('#nx').onclick = res);
   S.cal[S.day].forEach(e => { if (!e.done) e.done = 2 }); S.day++; S.energy = 3 + (S.cls === 'db' ? 1 : 0); S.today = { w: 0, f: 0, exp: 0, coin: 0 };
   if (S.day > SEASON) await seasonEnd();
-  save(true); fade(hub);
+  save(true); go('office', hub);
 }
 async function seasonEnd() {
   const f = FAC[S.fac], o = S.fac === 'with' ? 'urban' : 'with', won = S.gp[S.fac] >= S.gp[o];
@@ -1009,7 +1223,7 @@ const EV = {
   first: { c: '#3b82f6', n: '1차 상담' }, close: { c: '#ef4444', n: '2차·클로징' }, self: { c: '#a855f7', n: '개인 일정' },
   office: { c: '#8b5a2b', n: '회사·사무' }, old: { c: '#f97316', n: '기존 고객 만남' } };
 const EV_SRC = ['DB', '소개', '지인', '병원 근무', '돌방'];
-function newCus() { const T = pick(CUS_TYPES), g = Math.random() < .5 ? 'm' : 'f'; return { job: T.job, g, nm: pick(NAMES[g]), moods: T.moods, tgt: T.tgt } }
+function newCus() { const T = pick(CUS_TYPES), g = Math.random() < .5 ? 'm' : 'f'; return { job: T.job, g, nm: pick(NAMES[g]), moods: T.moods, tgt: T.tgt, loc: T.loc || pick(['cafe', 'cafe', 'street', 'home']) } }
 function genDay(d) {
   const L = [], r = Math.random;
   const ofc = (S.rank >= 2 || S.cls === 'rec') && r() < .45 ? { k: 'office', t: '10:00', n: 'CIS 면담 (영입)', cis: 1 } : { k: 'office', t: '09:00', n: pick(['아침 교육', '석회 (사례 공유)', '마감식', '현장실습 동행', '청약 서류 정리']) };
@@ -1052,11 +1266,11 @@ async function playEv(e) {
   else if (e.k === 'close') await evClose(e);
   else if (e.k === 'old') await evOld(e);
   else if (e.k === 'office') await (e.cis ? evCIS(e) : evOffice(e));
-  save(true); fade(hub);
+  save(true); go('office', hub);
 }
 async function evFirst(e) {
   const c = e.cus, a = cast.pool.find(x => x.c.g === c.g) || pick(cast.pool); ui.innerHTML = ''; dressCustomer(a);
-  const o = { cus: a, name: `${c.job} ${c.nm}`, turns: makeTurns(c.moods), target: c.tgt, place: `${e.t} · 🔵 1차 상담`,
+  const L = c.loc || 'cafe', o = { cus: a, name: `${c.job} ${c.nm}`, turns: makeTurns(c.moods), target: c.tgt - (S.br === 'ocean' ? 10 : 0), env: L, place: `${e.t} · 🔵 1차 상담 · ${LOCN(L)}`,
     intro: [['cus', `안녕하세요, ${c.nm}이에요. ${e.n.split(' · ')[0]}(으)로 연락 주셔서 나왔어요.`, { e: 'relaxed', a: 'bow' }]] };
   const r = await consult(o); e.done = r.ok ? 1 : 2;
   if (r.ok) {
@@ -1070,26 +1284,149 @@ async function evClose(e) {
   const c = e.cus, a = cast.pool.find(x => x.c.g === c.g) || pick(cast.pool); ui.innerHTML = ''; dressCustomer(a);
   const E = e.el && ELITE[e.el], pool = S.rank >= 1 ? Object.keys(OBJ) : ['think', 'money', 'spouse', 'waste'];
   const objs = E ? E.objs : [pick(pool)].concat(S.rank >= 2 ? [pick(pool)] : []);
-  const o = { cus: a, name: `${c.job} ${c.nm}`, turns: [...objs.map(objTurn), decideTurn()], target: E ? E.tgt : 120 + S.rank * 5, place: `${e.t} · 🔴 2차·클로징`, close: 1, elite: !!E, hard: !!E,
+  const L = c.loc === 'home' || Math.random() < .4 ? 'home' : 'cafe', o = { cus: a, name: `${c.job} ${c.nm}`, turns: [...objs.map(objTurn), decideTurn()], target: E ? E.tgt : 120 + S.rank * 5, env: L, place: `${e.t} · 🔴 2차·클로징 · ${LOCN(L)}`, close: 1, elite: !!E, hard: !!E,
     intro: E ? [['npc', `(이어폰 너머 한결 팀장) 조심해요, ${E.n}! ${E.d}. 거절을 세게 받아치면 신뢰가 깎여요.`], ['cus', '지난번 얘기는 잘 들었는데요…', { e: 'relaxed' }]]
       : [['cus', '지난번 보장분석 잘 봤어요. 근데 몇 가지 걸리는 게 있어서요.', { e: 'relaxed', a: 'nod' }]] };
   const r = await consult(o); e.done = r.ok ? 1 : 2; await reward(r, o);
 }
 async function evOld(e) {
   const a = pick(cast.pool), nm = e.n.split(' ').pop(); dressCustomer(a); cast.cus = a; cast.cusName = '기존 고객 ' + nm;
-  await fade(async () => { setEnv('cafe'); show([me, a]); place(me, -.5, .95, .15); place(a, .5, -.95, .15); ui.innerHTML = ''; shot([0, 1.3, 2.9], [0, 1.0, 0], true); placeTag(`${e.t} · 🟠 기존 고객 만남`) });
+  const L = e.loc || (e.loc = pick(['cafe', 'home', 'hospital', 'market'])); await go(L, async () => { setEnv(L); show([me, a]); vsStage(a); ui.innerHTML = ''; placeTag(`${e.t} · 🟠 기존 고객 만남 · ${LOCN(L)}`) }); BUB = true;
   await say([['cus', pick(['요즘 잘 지내요? 지난번 청구 덕분에 진짜 살았어요.', '오랜만이에요! 갑자기 생각나서 연락했어요.', '덕분에 보험이 뭔지 좀 알게 됐어요.']), { e: 'happy', a: 'wave' }]], { noSkip: true });
   const ch = await choose(['💬 근황 챙기고 새로 생긴 보장·청구부터 점검해 드린다', '🙏 "혹시 주변에 필요한 분 없으세요?" 바로 부탁한다', '📦 이번에 나온 새 상품을 권한다']);
   const ok = S.cls === 'claim' || ch === 0 || (ch === 1 && Math.random() < .35);
   if (ok) {
     await say([['me', ch === 1 ? '혹시 주변에 저 필요한 분 없으세요?' : '요즘 새로 생긴 보장이랑 미청구된 거 없는지 한 번 볼게요.'], ['cus', '이런 것까지 챙겨 주는 담당자가 어디 있어요. 회사 동료 소개해 줄게요!', { e: 'happy', a: 'happy' }]], { noSkip: true });
-    const n = S.cls === 'claim' ? 2 : 1; for (let i = 0; i < n; i++) addEv(S.day + 1, { k: 'first', t: ['10:30', '17:00'][i], n: `소개 · ${nm} 님 지인`, cus: newCus() });
+    const n = (S.cls === 'claim' ? 2 : 1) + (S.br === 'woori' ? 1 : 0); for (let i = 0; i < n; i++) addEv(S.day + 1, { k: 'first', t: ['10:30', '15:30', '17:00'][i], n: `소개 · ${nm} 님 지인`, cus: newCus() });
     const up = addExp(40); S.coin += 120; gain('+40 EXP · 🪙120'); toast(`🔵 내일 소개 1차 상담 ${n}건이 잡혔어요!`, 2800); if (up) toast(`LEVEL UP! Lv.${S.lv}`); e.done = 1;
   } else {
     await say([['me', ch === 1 ? '혹시 주변에 저 필요한 분 없으세요?' : '이번에 새 상품이 나왔는데 하나 더 하시죠!'], ['cus', ch === 1 ? '음… 생각나면 말할게요.' : '저 이미 충분히 들었는데요…', { e: 'sad' }], ['npc', '(한결 팀장) 💡 소개는 고객 만족이 가장 높을 때! 먼저 챙겨 주고 부탁해요.']], { noSkip: true, fixed: true });
     addExp(10); e.done = 2;
   }
-  await wait(600);
+  BUB = false; await wait(600);
+}
+
+/* ---------------- 지점 이동 · 외근 · 지역 미션 ---------------- */
+const KOREA = 'M104 50 L150 40 L200 34 L244 28 L268 46 L282 80 L292 120 L300 160 L306 200 L304 240 L298 278 L286 310 L264 334 L236 348 L206 354 L178 366 L150 372 L124 366 L102 350 L90 330 L98 306 L86 286 L96 262 L84 240 L100 220 L90 196 L106 176 L96 152 L110 132 L96 116 L88 96 L100 82 Z';
+const ROUTE = (a, b) => { const [x1, y1] = BR[a].xy, [x2, y2] = BR[b].xy, mx = (x1 + x2) / 2 + (y2 - y1) * .18, my = (y1 + y2) / 2 - (x2 - x1) * .18; return `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}` };
+function stampRow() { return `<div class="stamps">${BR_K.map(k => `<span class="${S.stamps[k] ? 'on' : ''} ${S.miss[k] ? 'gold' : ''}">${S.miss[k] ? '🏅' : S.stamps[k] ? '✅' : '⬜'} ${BR[k].n}</span>`).join('')}</div>` }
+function hubMap() {
+  const p = document.createElement('div'); p.className = 'panel'; let sel = S.br === 'vision' ? 'ocean' : 'vision';
+  const draw = () => {
+    const B = BR[sel], here = sel === S.br, same = BR[sel].city === BR[S.br].city;
+    p.innerHTML = `<h3>🗺️ 지점 이동</h3><p>지점마다 혜택과 ⭐ 지역 미션이 달라요. 도장 4개를 모아 보세요!</p>${stampRow()}
+    <div class="map"><svg viewBox="40 20 300 400"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a8f6a"/><stop offset="1" stop-color="#2f6f58"/></linearGradient></defs>
+      <rect x="40" y="20" width="300" height="400" rx="18" fill="#1b3a5c"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M40 ${70 + i * 60} q40 -8 80 0 t80 0 t80 0 t80 0" stroke="#2a527a" stroke-width="2" fill="none"/>`).join('')}
+      <path d="${KOREA}" fill="url(#mg)" stroke="#9fe3c0" stroke-width="3" stroke-linejoin="round"/><ellipse cx="130" cy="404" rx="22" ry="9" fill="url(#mg)" stroke="#9fe3c0" stroke-width="2"/>
+      <path id="rt" d="${ROUTE(S.br, sel)}" stroke="#fff" stroke-width="3" stroke-dasharray="7 7" fill="none" opacity="${here ? 0 : .9}"/>
+      ${BR_K.map(k => `<g class="pin" data-k="${k}"><circle class="o" cx="${BR[k].xy[0]}" cy="${BR[k].xy[1]}" r="12" fill="${BR[k].c}" opacity="${k === sel ? .45 : .18}"/><circle cx="${BR[k].xy[0]}" cy="${BR[k].xy[1]}" r="6.5" fill="${BR[k].c}" stroke="#fff" stroke-width="2.5"/>
+        <text x="${BR[k].xy[0] + (k === 'woori' ? -10 : k === 'ocean' ? 10 : 12)}" y="${BR[k].xy[1] + (k === 'woori' ? 22 : -8)}" fill="#fff" font-size="12" font-weight="900" text-anchor="${k === 'woori' ? 'end' : 'start'}" stroke="#17151f" stroke-width="3" paint-order="stroke">${BR[k].n}${k === S.br ? ' 📍' : ''}</text></g>`).join('')}
+      <g id="trn" opacity="0"><rect x="-15" y="-9" width="30" height="18" rx="8" fill="#fff"/><rect x="-15" y="2" width="30" height="4" fill="#2f6fa8"/><rect x="2" y="-6" width="9" height="6" rx="2" fill="#7fc6ff"/><circle cx="-6" cy="-2" r="1.6" fill="#17151f"/><circle cx="-1" cy="-2" r="1.6" fill="#17151f"/><path d="M-6 2 q2.5 2.5 5 0" stroke="#17151f" stroke-width="1.2" fill="none"/></g></svg>
+      <div class="binfo"><h4 style="color:${B.c}">${B.n} ${here ? '📍 지금 여기' : ''}</h4><div>${B.full}</div><div>👤 ${B.boss}</div><div>🎁 지점 혜택: <b>${B.perk}</b></div><div>⭐ 지역 미션: ${B.mis.n} ${S.miss[sel] ? '🏅 클리어' : ''}</div><div style="color:var(--mute)">${B.mis.d}</div>
+      ${here ? '' : `<button class="btn" id="mv" style="margin-top:10px;width:100%">${same ? '🚕 택시로 이동 · 무료' : '🚄 KTX로 이동 · ⚡1'}</button>`}</div></div><button class="btn ghost" id="cl">닫기</button>`;
+    p.querySelectorAll('.pin').forEach(g => g.onclick = () => { sel = g.dataset.k; draw() });
+    p.querySelector('#cl').onclick = () => p.remove();
+    const mv = p.querySelector('#mv'); if (mv) mv.onclick = async () => {
+      if (!same && S.energy < 1) { toast('에너지가 부족해요. 🌙 하루를 마치고 내일 출발해요.'); return }
+      if (!same) S.energy--; mv.disabled = true; p.querySelector('#cl').disabled = true;
+      const path = p.querySelector('#rt'), trn = p.querySelector('#trn'), L = path.getTotalLength(), t0 = performance.now(), dur = same ? 1200 : 2300; trn.setAttribute('opacity', 1);
+      await new Promise(res => { const st = now => { const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, q = path.getPointAtLength(e * L), q2 = path.getPointAtLength(Math.min(L, e * L + 1)); const ang = Math.atan2(q2.y - q.y, q2.x - q.x) * 57.3; trn.setAttribute('transform', `translate(${q.x} ${q.y - 4 - Math.abs(Math.sin(now / 90)) * 2}) rotate(${Math.abs(ang) > 90 ? ang + 180 : ang}) scale(${Math.abs(ang) > 90 ? -1 : 1} 1)`); k < 1 ? requestAnimationFrame(st) : res() }; requestAnimationFrame(st) });
+      const first = !S.stamps[sel]; S.br = sel; S.stamps[sel] = 1; save(true); p.remove();
+      await go('office', hub, same ? 'taxi' : 'ktx');
+      if (first) { toast(`📮 ${BR[sel].n} 도장 획득! (${BR_K.filter(k => S.stamps[k]).length}/4)`, 3000); if (BR_K.every(k => S.stamps[k])) { S.coin += 300; toast('🗺️ 4개 지점 모두 방문! 보너스 🪙300', 3200) } save(true) }
+    };
+  };
+  ui.appendChild(p); draw();
+}
+async function brWelcome() {
+  const B = BR[S.br], hb = ui.querySelector('.hub'); if (hb) hb.style.visibility = 'hidden'; await wait(1100);
+  await say([['br', `${S.name} 님! ${B.full}에 온 걸 환영해요. 저는 ${B.boss}예요.`, { a: 'wave' }], ...B.hi.map(t => ['br', t]), ['br', `여기 있는 동안은 ${B.perk}! 그리고 🚶 외근에서 ⭐ ${B.mis.n} 미션도 꼭 도전해 봐요.`, { a: 'point' }]], { noSkip: true });
+  if (hb) hb.style.visibility = '';
+}
+// 외근: 지역 미션 + 장소별 미니 활동
+function hubField() {
+  const B = BR[S.br], p = document.createElement('div'); p.className = 'panel';
+  const L = [
+    ['mis', B.mis.n, (S.miss[S.br] ? '🏅 다시 도전 · ' : '⭐ 지역 미션 · ') + B.mis.d.split('.')[0], 'loc'],
+    ['market', '🏮 시장 돌방', '상인 분들께 인사 돌기 · 즉석 상담'],
+    ['hospital', '🏥 병원 청구 지원', '청구 서류 챙기기 미니게임'],
+    ['street', '🌆 광장 설문 돌방', '말 걸 사람 고르기 → 내일 1차 상담'],
+    ['cafe', '☕ 카페 보장분석 작업', '분석표 정리 퀴즈 · 경험치'],
+    ['site', '🏗️ 현장 근로자 상담', '쉬는 시간 짧은 상담'],
+  ];
+  p.innerHTML = `<h3>🚶 외근 나가기 · ${B.city}</h3><p>장소마다 하는 일이 달라요. 한 번에 ⚡1을 써요. (남은 ⚡${S.energy})</p><div class="spots">${L.map(([k, n, d, c]) => `<button data-k="${k}" class="${c || ''}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><button class="btn ghost" id="cl">닫기</button>`;
+  ui.appendChild(p); p.querySelector('#cl').onclick = () => p.remove();
+  p.querySelectorAll('.spots button').forEach(b => b.onclick = async () => {
+    if (S.energy < 1) { toast('에너지가 없어요. 🌙 하루 마치기로 회복하세요.'); return }
+    S.energy--; p.remove(); const k = b.dataset.k;
+    if (k === 'mis') await fieldMission(); else if (k === 'hospital') await fieldHospital(); else if (k === 'street') await fieldStreet(); else if (k === 'cafe') await fieldCafe(); else await fieldConsult(k);
+    save(true); go('office', hub);
+  });
+}
+async function fieldConsult(loc) {
+  const T = CUS_TYPES.find(t => t.loc === loc) || pick(CUS_TYPES), a = pick(cast.pool), nm = pick(NAMES[a.c.g]); ui.innerHTML = '';
+  dressCustomer(a, loc === 'site' ? { wear: { top: ['vest', '#ff7a2e', '#ffd25e'], bottom: [a.c.g === 'f' ? 'jeans' : 'jeans', '#4a5068'], shoes: ['boots'] }, acc: {}, look: {} } : {});
+  const o = { cus: a, name: `${T.job} ${nm}`, turns: makeTurns(T.moods), target: T.tgt, env: loc, place: `${LOCN(loc)} · 외근 · ${BR[S.br].city}`,
+    intro: [['cus', loc === 'market' ? '어서 와요~ 뭐 사러 왔어요? 아, 보험? 바쁜데… 잠깐만이에요!' : '쉬는 시간이 15분이라… 짧게 부탁해요.', { e: 'relaxed', a: 'nod' }]] };
+  const r = await consult(o); await reward(r, o);
+}
+async function fieldMission() {
+  const B = BR[S.br], M = B.mis, a = cast.pool.find(x => x.c.g === M.g) || pick(cast.pool); ui.innerHTML = '';
+  const W = { site: { top: ['vest', '#ff7a2e', '#ffd25e'], bottom: ['slacks', '#4a5068'], shoes: ['boots'] }, beach: { top: ['tee', '#18d2dc'], bottom: [M.g === 'f' ? 'shorts' : 'shorts', '#ffffff'], shoes: ['sneak', '#ffffff'] },
+    market: { top: ['knit', '#8a5a3c', '#6b432c'], bottom: ['slacks', '#3a3f4c'], shoes: ['boots'] }, tailor: { top: ['three', '#2b2f3a', '#3a4050'], bottom: ['slacks', '#2b2f3a'], shoes: ['loafer'] } }[M.loc];
+  dressCustomer(a, { wear: W, acc: M.loc === 'tailor' ? { face: ['round', '#c9a227'] } : {}, look: {} });
+  const first = !S.miss[S.br], turns = M.elite ? [objTurn(pick(Object.keys(OBJ))), ...makeTurns(M.moods.slice(1))] : makeTurns(M.moods);
+  const o = { cus: a, name: M.job, turns, target: M.tgt, env: M.loc, place: `⭐ 지역 미션 · ${M.n}`, elite: !!M.elite, hard: !!M.elite, story: 1,
+    intro: [['br', `(${B.boss}) ${M.d}`], ['cus', { site: '안전모 쓰고 오셨네요? 좋아요, 10분 드릴게요.', beach: '파도 좋은 날 오셨네~ 근데 보험은 좀 어렵던데요?', market: '보험 하는 사람 여기 하루에도 몇 명씩 와요. 다른 게 뭔데요?', tailor: '제 옷은 0.5cm까지 맞춥니다. 제안서도 그 정도는 되나요?' }[M.loc], { e: 'relaxed', a: 'nod' }]] };
+  const r = await consult(o);
+  if (r.ok && first) { S.miss[S.br] = 1; await say([['br', `해냈네요! ${B.n} 지역 미션 클리어! 🏅 이건 우리 지점 배지예요.`, { a: 'happy' }]], { noSkip: true, fixed: true }) }
+  await reward(r, o);
+  if (r.ok && first) { S.coin += 400; toast(`🏅 ${B.n} 배지 획득! 보너스 🪙400`, 3000); if (BR_K.every(k => S.miss[k])) { S.coin += 1500; confetti(180); toast('🇰🇷 전국 순회 설계사 칭호 획득! 🪙1500', 4000) } }
+}
+// 병원: 청구 서류 챙기기
+const DOCS = ['진료비 영수증', '진료비 세부내역서', '약제비 영수증', '진단서', '입퇴원확인서', '수술확인서', '가족관계증명서', '건강검진 결과지'];
+const CLAIM = [
+  ['감기로 동네 의원 통원 (실손, 소액)', ['진료비 영수증', '진료비 세부내역서', '약제비 영수증'], '소액 통원은 보통 영수증·세부내역서(+약제비 영수증)면 충분해요.'],
+  ['맹장 수술로 4일 입원', ['진단서', '수술확인서', '입퇴원확인서', '진료비 영수증', '진료비 세부내역서'], '입원·수술은 진단서(또는 수술확인서)와 입퇴원확인서까지 챙겨요.'],
+  ['넘어져 손목 골절 (진단비 + 통원)', ['진단서', '진료비 영수증', '진료비 세부내역서'], '골절 진단비는 진단명이 적힌 진단서가 핵심이에요.'],
+];
+async function fieldHospital() {
+  const a = pick(cast.pool); dressCustomer(a); cast.cus = a; cast.cusName = '기존 고객 ' + pick(NAMES[a.c.g]);
+  await go('hospital', async () => { setEnv('hospital'); show([me, a]); vsStage(a); ui.innerHTML = hudHTML(); placeTag('🏥 병원 로비 · 청구 지원') }); BUB = true;
+  const [sit, need, tip] = pick(CLAIM);
+  await say([['cus', `저 ${sit.replace(/ \(.+\)/, '')}했는데… 보험금 청구하려면 뭘 떼야 해요?`, { e: 'sad' }], ['me', '걱정 마세요. 원무과 가기 전에 서류부터 같이 챙겨요!']], { noSkip: true });
+  const picked = await new Promise(res => {
+    const p = document.createElement('div'); p.className = 'panel quiz'; const on = new Set();
+    p.innerHTML = `<h3>📄 청구 서류 챙기기</h3><p>${esc(sit)} · 필요한 서류를 모두 골라요 (${need.length}개)</p><div class="docs">${DOCS.slice().sort(() => Math.random() - .5).map(d => `<button data-d="${d}">${d}</button>`).join('')}</div><button class="btn" id="ok">원무과로!</button>`;
+    p.querySelectorAll('.docs button').forEach(b => b.onclick = () => { on.has(b.dataset.d) ? on.delete(b.dataset.d) : on.add(b.dataset.d); b.classList.toggle('on') });
+    p.querySelector('#ok').onclick = async () => { p.querySelectorAll('.docs button').forEach(b => { const d = b.dataset.d; b.disabled = true; if (need.includes(d)) b.classList.add(on.has(d) ? 'ok' : 'miss'); else if (on.has(d)) b.classList.add('ng') }); p.querySelector('#ok').remove(); await wait(1600); p.remove(); res(on) };
+    ui.appendChild(p); window.__docs = need;
+  });
+  const right = need.filter(d => picked.has(d)).length, wrong = [...picked].filter(d => !need.includes(d)).length, perfect = right === need.length && !wrong;
+  await say([['cus', perfect ? '한 번에 끝났어요! 회사 사람들한테 소문낼게요!' : '두 번 왔다 갔다 하긴 했지만… 그래도 고마워요.', { e: perfect ? 'happy' : 'relaxed', a: perfect ? 'happy' : 'nod' }], ['npc', `(한결 팀장) 💡 ${tip} ※ 실제 서류는 보험사·상품마다 달라요.`]], { noSkip: true, fixed: true });
+  const ex = 20 + right * 10 - wrong * 5, up = addExp(Math.max(10, ex)); S.coin += perfect ? 150 : 60; gain(`+${Math.max(10, ex)} EXP · 🪙${perfect ? 150 : 60}`); if (up) toast(`LEVEL UP! Lv.${S.lv}`);
+  if (perfect) { addEv(S.day + 1, { k: 'first', t: '12:30', n: `소개 · 병원 동료`, cus: newCus() }); toast('🔵 내일 소개 1차 상담이 잡혔어요!', 2600) }
+  BUB = false; ui.querySelectorAll('.bub').forEach(b => b.remove()); await wait(900);
+}
+// 광장: 말 걸 사람 고르기
+const PASS = [['☕ 벤치에서 커피 마시는 직장인', 1], ['📱 급하게 통화하며 뛰어가는 사람', 0], ['🐶 강아지와 천천히 산책하는 부부', 1], ['🎧 이어폰 끼고 빠르게 걷는 학생', 0], ['🛍️ 장바구니 들고 쉬는 어머님', 1], ['💼 서류 들고 택시 잡는 사람', 0], ['📖 분수대 앞에서 책 읽는 청년', 1], ['🏃 운동 중인 러너', 0]];
+async function fieldStreet() {
+  await go('street', async () => { setEnv('street'); show([me]); place(me, 0, 0, .1); ui.innerHTML = hudHTML(); shot([0, 1.35, 3.4], [0, 1.0, 0], true); placeTag(`🌆 도심 광장 · 설문 돌방 · ${BR[S.br].city}`) });
+  await say([['npc', '(한결 팀장) 돌방은 타이밍이에요. 여유 있어 보이는 분께 말을 걸어요. 바쁜 분은 패스!']], { noSkip: true });
+  let lead = 0, score = 0; const L = sample(PASS, 5);
+  for (const [t, ok] of L) {
+    const j = await choose([`🙋 "잠깐 설문 하나만요!" — ${t}`, `🙅 패스 — ${t}`]);
+    if ((j === 0) === !!ok) { score++; if (ok) { lead++; me.play('nod'); gain('설문 성공! 📝') } else gain('잘 넘겼어요 👍') } else { me.play('shake'); gain(ok ? '놓쳤어요…' : '"바빠요!" 😣') }
+    await wait(500);
+  }
+  const n = Math.min(2, lead); for (let i = 0; i < n; i++) addEv(S.day + 1, { k: 'first', t: ['11:30', '16:30'][i], n: `돌방 · 설문 응답자`, cus: newCus() });
+  const ex = 15 + score * 8, up = addExp(ex); S.coin += score * 20; gain(`${score}/5 · +${ex} EXP`); if (up) toast(`LEVEL UP! Lv.${S.lv}`);
+  if (n) toast(`🔵 내일 1차 상담 ${n}건이 잡혔어요!`, 2600); await wait(1000);
+}
+async function fieldCafe() {
+  await go('cafe', async () => { setEnv('cafe'); show([me]); place(me, -.2, .5, .1); me.apply && 0; ui.innerHTML = hudHTML(); shot([0, 1.3, 3.2], [0, 1.0, 0], true); placeTag('☕ 카페 · 보장분석 작업') });
+  const n = await quiz(sample(QB.basic, 3), '☕ 보장분석표 정리', '오늘 상담 준비'), ex = 20 + n * 12, up = addExp(ex); S.coin += n * 25;
+  ui.innerHTML = hudHTML(); gain(`${n}/3 · +${ex} EXP`); if (up) toast(`LEVEL UP! Lv.${S.lv}`); await wait(1000);
 }
 // 선택지 패널 (상담 버튼 모양)
 function choose(opts) {
@@ -1115,10 +1452,10 @@ function quiz(qs, title, sub) {
 }
 const sample = (a, n) => a.slice().sort(() => Math.random() - .5).slice(0, n);
 async function evOffice(e) {
-  await fade(async () => { hubStage(); ui.innerHTML = hudHTML(); placeTag(`${e.t} · 🟤 ${e.n}`) });
+  await go('seminar', async () => { hubStage(); setEnv('seminar'); place(cast.lead, .75, -.5, -.2); shot([.1, 1.3, 3.6], [.2, 1.05, 0], true); ui.innerHTML = hudHTML(); placeTag(`${e.t} · 🟤 ${e.n} · 🎓 교육장`) });
   await say([['npc', pick(['오늘 교육 내용, 짧게 퀴즈로 확인해 볼게요.', '어제 석회에서 나온 사례, 기억나요? 바로 문제 나갑니다.', '현장에서 바로 쓰는 것만 골랐어요. 세 문제!']), { a: 'point' }]], { noSkip: true });
   const bank = QB.basic.concat(S.rank >= 1 ? QB.reject : [], S.rank >= 2 ? QB.recruit : [], S.rank >= 3 ? QB.lead : []);
-  const n = await quiz(sample(bank, 3), `🟤 ${e.n}`, '교육 퀴즈'), ex = 15 + n * 15, up = addExp(ex);
+  const n = await quiz(sample(bank, 3), `🟤 ${e.n}`, '교육 퀴즈'), ex = Math.round((15 + n * 15) * (S.br === 'vision' ? 1.5 : 1)), up = addExp(ex);
   S.coin += n * 30; e.done = 1; ui.innerHTML = hudHTML(); gain(`${n}/3 정답 · +${ex} EXP`); if (up) toast(`LEVEL UP! Lv.${S.lv}`); await wait(1200);
 }
 // 영입(CIS) 상담: 대상자의 거절을 받아친다
