@@ -63,7 +63,7 @@ export const WEAR = {
       tee: { n: '👕 반팔 티', bones: ['torso', 'shoulder', 'upperArmHalf'], off: .015, c: '#ffffff', c2: '#2f4b9a', pat: 0 },
       shirt: { n: '👔 긴팔 셔츠', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .015, c: '#eef3ff', c2: '#9bb3e0', pat: 0, collar: 1 },
       knit: { n: '🧶 니트', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .014, c: '#c9b8a8', c2: '#b3a190', pat: 5 },
-      suit: { n: '🤵 정장', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .016, c: '#1d2a5c', c2: '#26356f', pat: 0, paint: { v: [.5, .14], shirt: '#ffffff' } },
+      suit: { n: '🤵 정장', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .016, c: '#1d2a5c', c2: '#26356f', pat: 0, paint: { v: [.55, .25], shirt: '#ffffff' } },
       semi: { n: '🧥 세미정장', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .016, c: '#b59b80', c2: '#9c8268', pat: 0, paint: { v: [.75, .06], w: .1, shirt: '#dfe9ff' } },
       three: { n: '🎩 쓰리피스 정장', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .017, c: '#2b2f3a', c2: '#3a4050', pat: 0, paint: { v: [.62, .1], vest: [.36, .2], shirt: '#ffffff' } },
       hood: { n: '🧥 후드티', bones: ['torso', 'shoulder', 'upperArm', 'lowerArm'], off: .016, c: '#ff8a3d', c2: '#ffb627', pat: 0, long: 1 },
@@ -137,6 +137,7 @@ export class Wardrobe {
       // 빈 칸은 가까운 칸 값으로 채우기 (같은 높이의 다른 각도 우선)
       for (let pass = 0; pass < 8; pass++) for (let t = 0; t < 12; t++) for (let a = 0; a < 16; a++) { const b = t * 16 + a; if (A.cnt[b]) continue; let sum = 0, n = 0; for (const [dt, da] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const tt = t + dt, aa = (a + da + 16) % 16; if (tt < 0 || tt > 11) continue; const bb = tt * 16 + aa; if (A.cnt[bb]) { sum += A.bins[bb]; n++ } } if (n) { A.bins[b] = sum / n; A.cnt[b] = 1 } } }
     this.chestZ = raw('upperChest') ? raw('upperChest').getWorldPosition(v3()).z : 0; this.neckY = wy('neck');
+    this.Y.spine = wy('spine'); this.Y.chest = raw('chest') ? wy('chest') : null; this.spineZ = raw('spine').getWorldPosition(v3()).z;
   }
   cyl(A, P) { const q = P.clone().sub(A.s0), t = q.dot(A.d) / A.L; if (t < -.15 || t > 1.15) return null; const pr = q.clone().sub(A.d.clone().multiplyScalar(q.dot(A.d))); const r = pr.length(); const ang = Math.atan2(pr.dot(A.w), pr.dot(A.u)); const ti = Math.min(11, Math.max(0, Math.floor(t * 12))), ai = Math.min(15, Math.floor((ang + Math.PI) / (Math.PI * 2) * 16)); return { b: ti * 16 + ai, r, t, pr } }
   nearSkin(P, d) { const c = this.cell, k = this.key; let best = 1e9; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) { const a = this.hash.get(k(P.x + x * c, P.y + y * c, P.z + z * c)); if (!a) continue; for (let i = 0; i < a.length; i += 3) { const dd = (a[i] - P.x) ** 2 + (a[i + 1] - P.y) ** 2 + (a[i + 2] - P.z) ** 2; if (dd < best) best = dd } } return Math.sqrt(best) < d }
@@ -220,6 +221,7 @@ export class Wardrobe {
     const mat = clothMat(def.c, def.c2, def.pat, pt), out = outlineMat(); out.uniforms.col.value.set(def.c).multiplyScalar(.62).lerp(new THREE.Color('#2a1d24'), .2); // 검은 선 대신 옷 색의 어두운 톤
     const cl = this.clip(def); if (cl) { mat.userData.u.hm.value.set(cl[0], cl[1], cl[2], 1); out.uniforms.hm.value.set(cl[0], cl[1], cl[2], 1) }
     grp.userData.cover = new Map();
+    const wpts = [];
     for (const mesh of this.skins) {
       const g = mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
       const inv = new THREE.Matrix4().copy(mesh.matrixWorld).invert(), M = mesh.matrixWorld;
@@ -244,6 +246,7 @@ export class Wardrobe {
       if (!idx.length) continue;
       // 몸 곡선을 그대로 따라가지 않도록: 정점을 용접해 부드럽게 다듬고(Taubin), 가슴 아래는 천이 떨어지듯 채운 뒤 바깥으로 띄운다
       const F = this.drape(def, wp, idx, pos.count);
+      for (let i = 0; i < pos.count; i++) if (F.used[i]) wpts.push(F.p[i * 3], F.p[i * 3 + 1], F.p[i * 3 + 2]);
       const ng = new THREE.BufferGeometry();
       const np = pos.clone(), nn = nor.clone(), Q = v3(), N3 = new THREE.Matrix3().setFromMatrix4(inv);
       for (let i = 0; i < np.count; i++) { if (!F.used[i]) continue; Q.set(F.p[i * 3], F.p[i * 3 + 1], F.p[i * 3 + 2]).applyMatrix4(inv); np.setXYZ(i, Q.x, Q.y, Q.z); Q.set(F.n[i * 3], F.n[i * 3 + 1], F.n[i * 3 + 2]).applyMatrix3(N3).normalize(); nn.setXYZ(i, Q.x, Q.y, Q.z) }
@@ -255,6 +258,8 @@ export class Wardrobe {
       grp.userData.cover.set(mesh, cov);
       for (const m of [mat, out]) { const sm = new THREE.SkinnedMesh(ng, m); sm.bind(mesh.skeleton, mesh.bindMatrix); sm.frustumCulled = false; sm.renderOrder = 2; mesh.parent.add(sm); grp.userData.parts = (grp.userData.parts || []).concat(sm) }
     }
+    // 허리 받침 천: VRoid가 옷 밑 피부를 지운 모델은 허리 앞이 비어 안쪽(뒤판 외곽선)이 비친다 → 셸 바로 안쪽에 얇은 원통을 깔아 구멍을 막는다
+    if ((def.bones || []).includes('torso') && wpts.length) this.waist(def, grp, mat, wpts);
     // 피부가 지워진 곳(옷 밑)은 원래 옷 메시를 몸 굵기로 당겨 붙여 메운다
     if (def.fill !== false) for (const mesh of this.orig) {
       const mn = [].concat(mesh.material).map(m => m.name).join(); if (!def.fillRe || !def.fillRe.test(mn)) continue;
@@ -262,7 +267,7 @@ export class Wardrobe {
       const M = mesh.matrixWorld, inv = new THREE.Matrix4().copy(M).invert(), np = pos.clone(), ok = new Uint8Array(pos.count), P = v3(), wp = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
         P.fromBufferAttribute(pos, i).applyMatrix4(M); const bone = mesh.skeleton.bones[dom(si, sw, i)];
-        if (!this.test(def.bones, mesh, i, P, bone)) continue;
+        if (!this.test(def.bones.filter(b => !/lowerArm|upperArmHalf/.test(b)), mesh, i, P, bone)) continue;
         if (this.vcut(def, P) || !this.vkeep(def, P)) continue;
         const A = this.ax.get(this.up(bone)); if (!A) continue; const c = this.cyl(A, P); if (!c || c.r < 1e-4) continue;
         const r = A.bins[c.b] || c.r; // 피부가 없는 구역은 원래 옷 표면 그대로
@@ -280,6 +285,32 @@ export class Wardrobe {
       const sm = new THREE.SkinnedMesh(ng, m2); sm.bind(mesh.skeleton, mesh.bindMatrix); sm.frustumCulled = false; mesh.parent.add(sm); grp.userData.parts.push(sm); grp.userData.extra = (grp.userData.extra || []).concat(m2);
     }
     grp.userData.mat = mat; return grp;
+  }
+  waist(def, grp, mat, pts) {
+    const H = this.vrm.humanoid, raw = n => H.getRawBoneNode(n), mesh = this.skins[0], bones = mesh.skeleton.bones;
+    // 뼈 위치는 만들 때(휴식 자세) 재 둔 값을 쓴다: 허브의 SD 모드에서는 실제 뼈 높이가 달라진다
+    const ys = this.Y.spine, yc = this.Y.chest ?? ys + .12;
+    const y0 = this.Y.hips + .01, y1 = Math.min(this.neckY - .13, yc + .06), NB = 8, SEG = 28, xw = Math.max(this.X.shoulder * .9, .16), cz = this.spineZ;
+    if (!(y1 > y0 + .05)) return;
+    let R = [];
+    for (let b = 0; b <= NB; b++) { const y = y0 + (y1 - y0) * b / NB, h = (y1 - y0) / NB * .7; let xm = 0, zf = -1e3, zb = 1e3, n = 0;
+      for (let i = 0; i < pts.length; i += 3) { if (Math.abs(pts[i + 1] - y) > h || Math.abs(pts[i]) > xw) continue; xm = Math.max(xm, Math.abs(pts[i])); zf = Math.max(zf, pts[i + 2]); zb = Math.min(zb, pts[i + 2]); n++ }
+      R.push(n > 8 && xm > .04 ? { xm, zf, zb } : null) }
+    for (let pass = 0; pass < NB; pass++) R = R.map((r, b) => r || R[b - 1] || R[b + 1] || null);
+    if (R.some(r => !r)) return;
+    const bi = n => { let b = raw(n), k = -1; while (b && (k = bones.indexOf(b)) < 0) b = b.parent; return Math.max(0, k) };
+    const iH = bi('hips'), iS = bi('spine'), iC = raw('chest') ? bi('chest') : iS;
+    const inv = new THREE.Matrix4().copy(mesh.matrixWorld).invert(), N = (NB + 1) * (SEG + 1);
+    const pos = new Float32Array(N * 3), wpos = new Float32Array(N * 3), sk = new Float32Array(N * 4), sw = new Float32Array(N * 4), P = v3();
+    for (let b = 0; b <= NB; b++) { const y = y0 + (y1 - y0) * b / NB, r = R[b], rx = r.xm * .97 - .003, df = Math.max(r.zf - cz, rx * .68) * .97 - .003, db = Math.max(cz - r.zb, rx * .45) * .97 - .003;
+      let a0, a1, t; if (y < ys) { a0 = iH; a1 = iS; t = (y - this.Y.hips) / Math.max(.01, ys - this.Y.hips) } else { a0 = iS; a1 = iC; t = (y - ys) / Math.max(.01, yc - ys) } t = Math.min(1, Math.max(0, t));
+      for (let j = 0; j <= SEG; j++) { const a = j / SEG * Math.PI * 2, c = Math.cos(a), k = b * (SEG + 1) + j;
+        P.set(Math.sin(a) * rx, y, cz + c * (c > 0 ? df : db)); wpos.set([P.x, P.y, P.z], k * 3); P.applyMatrix4(inv); pos.set([P.x, P.y, P.z], k * 3);
+        sk.set([a0, a1, 0, 0], k * 4); sw.set([1 - t, t, 0, 0], k * 4) } }
+    const idx = []; for (let b = 0; b < NB; b++) for (let j = 0; j < SEG; j++) { const p = b * (SEG + 1) + j, q = p + SEG + 1; idx.push(p, q, p + 1, p + 1, q, q + 1) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('wpos', new THREE.BufferAttribute(wpos, 3));
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(sk, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals();
+    const sm = new THREE.SkinnedMesh(g, mat); sm.bind(mesh.skeleton, mesh.bindMatrix); sm.frustumCulled = false; sm.renderOrder = 1; mesh.parent.add(sm); grp.userData.parts.push(sm);
   }
   skirt(def, dresserAnchor) {
     // 플레어 스커트: 엉덩이 뼈에 붙는 원뿔 (다리가 움직여도 자연스럽게 보이도록 길이를 무릎 위로)

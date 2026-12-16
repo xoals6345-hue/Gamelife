@@ -91,13 +91,13 @@ export class Avatar {
     this.hairDonor = true;
   }
   // SD(미니) 비율: 같은 모델에서 머리를 키우고 팔다리를 줄인다 (사무실 2.5D 화면용)
-  sd(on) {
+  sd(on, quiet) {
     on = !!on; if (on === !!this.isSD) return; this.isSD = on; const hb = this.hb;
     hb('head').scale.setScalar(this.hs0 * (on ? 1.85 : 1));
     for (const n of ['leftUpperLeg', 'rightUpperLeg']) hb(n)?.scale.setScalar(on ? .7 : 1);
     for (const n of ['leftUpperArm', 'rightUpperArm']) hb(n)?.scale.setScalar(on ? .8 : 1);
     this.sdDrop = on ? (this.hipY - this.footY) * .3 : 0; this.vrm.scene.position.y = -this.sdDrop;
-    this.vrm.scene.updateMatrixWorld(true); this.resetSprings();
+    this.vrm.scene.updateMatrixWorld(true); if (!quiet) this.resetSprings();
   }
   // 의자에 앉기 (상담용): 허벅지 수평, 무릎 90°, 팔은 테이블 위
   sit(on) { this.sitting = !!on; this.seatY = this.kneeY - .02 }
@@ -106,8 +106,8 @@ export class Avatar {
   play(a, then) { this.act = ACTIONS[a] ? a : null; this.actT = 0; this.then = then; if (a === 'win') { this.expr0 = this.expr; this.setExpr('happy') } if (!this.act && then) then() }
   // 순간 이동 뒤에는 머리카락 물리를 리셋해서 머리가 휘날리지 않게
   moved() { this.vrm.scene.updateMatrixWorld(true); this.vrm.springBoneManager?.reset?.() }
-  // 옷을 몸에 맞출 때는 원점·정면 상태여야 하므로 잠시 위치를 되돌린다
-  rest(fn) { const s = this.scene, p = s.position.clone(), r = s.rotation.y, vis = s.visible; s.position.set(0, 0, 0); s.rotation.y = 0; s.updateMatrixWorld(true); try { fn() } finally { s.position.copy(p); s.rotation.y = r; s.visible = vis; s.updateMatrixWorld(true); this.moved() } }
+  // 옷을 몸에 맞출 때는 원점·정면·원래 비율(SD 끔) 상태여야 하므로 잠시 되돌린다 — SD 상태로 맞추면 옷 아래쪽이 허리 위에서 잘린다
+  rest(fn) { const s = this.scene, p = s.position.clone(), r = s.rotation.y, vis = s.visible, sd0 = this.isSD; if (sd0) this.sd(false, 1); s.position.set(0, 0, 0); s.rotation.y = 0; s.updateMatrixWorld(true); try { fn() } finally { if (sd0) this.sd(true, 1); s.position.copy(p); s.rotation.y = r; s.visible = vis; s.updateMatrixWorld(true); this.moved() } }
   wear(slot, id, c, c2, pat) { this.rest(() => this.ward.set(slot, id, c, c2, pat)) }
   acc(slot, id, c) { this.rest(() => this.dresser.set(slot, id, c)) }
   headPos(v = new THREE.Vector3()) { return this.head.getWorldPosition(v) }
@@ -133,7 +133,9 @@ export class Avatar {
       if (ACTIONS[this.act](this.actT, P)) { if (this.act === 'win') this.setExpr(this.expr0 || 'neutral'); this.act = null; const f = this.then; this.then = null; f && f() }
     }
     if (this.sitting) { P.lLeg = P.rLeg = -1.5; P.lKnee = P.rKnee = 1.5; P.hip = -(this.hipY - this.kneeY - .03) / (this.vrm.scene.scale.y || 1); P.hipZ *= .3;
-      if (!this.act || /nod|shake/.test(this.act)) { P.lU = -1.12; P.rU = 1.12; P.lX = P.rX = -.55; P.lL = -1.15; P.rL = 1.15; P.curl = .45 } }
+      if (this.act === 'bow') P.bow *= .35;
+      if (!this.act || /nod|shake|bow/.test(this.act)) { P.lX = P.rX = -.08; P.lU = -1.38; P.rU = 1.38; P.lL = -.8; P.rL = .8; P.curl = .35 }
+      if (this.ride) { P.lX = P.rX = -1.0; P.lU = -1.15; P.rU = 1.15; P.lL = -.3; P.rL = .3; P.curl = .85 } }
     set('hips', 0, 0, P.hipZ * .5);
     set('leftUpperArm', P.lX, P.lY, P.lU); set('rightUpperArm', P.rX, P.rY, P.rU);
     set('leftLowerArm', 0, P.lL, 0); set('rightLowerArm', 0, P.rL, 0); set('rightHand', 0, 0, P.rHandZ); set('leftHand', 0, 0, 0);

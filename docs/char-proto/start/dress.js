@@ -85,7 +85,7 @@ function glasses(c, dark, heart) {
   const g = new G.Group();
   const lens = heart ? new G.ShapeGeometry(heartShape()) : new G.CircleGeometry(.27, 24);
   for (const x of [-.36, .36]) {
-    g.add(M(heart ? new G.ExtrudeGeometry(heartShape(), { depth: .04, bevelEnabled: false }) : new G.TorusGeometry(.28, .035, 6, 28), c, { p: [x, 0, heart ? -.02 : 0], out: !heart }));
+    g.add(M(heart ? new G.ExtrudeGeometry(heartShape(), { depth: .04, bevelEnabled: false }) : new G.TorusGeometry(.27, .02, 6, 32), c, { p: [x, 0, heart ? -.02 : 0], out: false }));
     if (dark || heart) g.add(M(lens, new G.MeshBasicMaterial({ color: heart ? '#ff7ab0' : '#17151f', transparent: true, opacity: .82 }), { p: [x, 0, .03], tint: false, out: false }));
     g.add(M(new G.BoxGeometry(.04, .04, 1.1), c, { p: [x * 1.95, .05, -.55], out: false }));
   }
@@ -134,8 +134,8 @@ export function measure(root, rig) {
   const up = bb(H.filter(p => p.y > hb.y + hh * .35));
   const w = (up.max.x - up.min.x) / 2, cx = (up.max.x + up.min.x) / 2, cz = (up.max.z + up.min.z) / 2, d = (up.max.z - up.min.z) / 2;
   const headC = new THREE.Vector3(cx, top - w * 1.0, cz);
-  let eyeY, eyeZ;
-  if (rig.eyes && rig.eyes.length) { const e = rig.eyes.map(b => b.getWorldPosition(v3()).applyMatrix4(inv)); eyeY = (e[0].y + e[1].y) / 2 }
+  let eyeY, eyeZ, eyeX = null;
+  if (rig.eyes && rig.eyes.length) { const e = rig.eyes.map(b => b.getWorldPosition(v3()).applyMatrix4(inv)); eyeY = (e[0].y + e[1].y) / 2; if (e.length > 1) eyeX = (e[0].x + e[1].x) / 2 }
   else eyeY = hb.y + hh * (rig.eyeK ?? .36);
   const near = H.filter(p => Math.abs(p.y - eyeY) < hh * .08 && Math.abs(p.x - cx) < w * .5);
   eyeZ = near.length ? Math.max(...near.map(p => p.z)) : cz + d;
@@ -146,7 +146,7 @@ export function measure(root, rig) {
   const neckY = Math.min(hb.y, tB.max.y);
   const handPts = P.length ? P.sort((a, b) => a.y - b.y).slice(0, Math.max(1, Math.ceil(P.length * (rig.handLow || 1)))) : [rig.hand.getWorldPosition(v3()).applyMatrix4(inv)];
   const hp = handPts.reduce((a, p) => a.add(p), v3()).multiplyScalar(1 / handPts.length);
-  return { headC, w, d, eyeY, eyeZ, tw, tcx, frontZ, backZ, neckY, tTop: tB.max.y, tMid: (tB.max.y + tB.min.y) / 2, tBot: tB.min.y, hand: hp, height: all.max.y - all.min.y, hb };
+  return { headC, w, d, eyeY, eyeZ, eyeX, tw, tcx, frontZ, backZ, neckY, tTop: tB.max.y, tMid: (tB.max.y + tB.min.y) / 2, tBot: tB.min.y, hand: hp, height: all.max.y - all.min.y, hb };
 }
 function isVisible(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true }
 
@@ -156,7 +156,7 @@ export class Dresser {
   anchor(slot, at) {
     const m = this.m, tu = this.tune, a = new THREE.Group(); let bone;
     if (slot === 'head') { a.position.copy(m.headC); a.position.y += (tu.hatY || 0) * m.w; a.scale.set(m.w * (tu.hatS || 1), m.w * (tu.hatS || 1), Math.max(m.d, m.w * .85) * (tu.hatS || 1)); bone = this.rig.head }
-    else if (slot === 'face') { a.position.set(m.headC.x, m.eyeY + (tu.eyeY || 0) * m.w, m.eyeZ + (.02 + (tu.eyeZ || 0)) * m.w); a.scale.setScalar(m.w * .78 * (tu.glS || 1)); bone = this.rig.head }
+    else if (slot === 'face') { a.position.set(m.eyeX ?? m.headC.x, m.eyeY + ((tu.eyeY || 0) + .015) * m.w, m.eyeZ + (.02 + (tu.eyeZ || 0)) * m.w); a.scale.setScalar(m.w * .84 * (tu.glS || 1)); bone = this.rig.head }
     else if (slot === 'neck') {
       if (at === 'neckc') { a.position.set(m.tcx, m.neckY - m.tw * .05, (m.frontZ + m.backZ) / 2 + (m.frontZ - m.backZ) * .2); a.scale.setScalar(m.tw * .8) }
       else { a.position.set(m.tcx, m.neckY - m.tw * .12, m.frontZ + m.tw * .03); a.scale.setScalar(m.tw * .8) }

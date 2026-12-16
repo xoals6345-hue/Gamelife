@@ -11,8 +11,12 @@ const rg = (stops, cx = .5, cy = .5, rad = .5) => { const k = id('r'); return [k
 function rnd(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296 }
 
 // ---------- 창밖 풍경 ----------
+// 창밖 풍경: 실사 사진(Poly Haven CC0 파노라마에서 잘라 낸 장면). 불러오기 전에는 벡터 그림.
+const PH = {}, PH_K = ['city-day', 'cafe-day', 'city-night', 'sea-day', 'harbor-sunset', 'mount-day', 'fields-day', 'trees-day', 'sea-sunset'];
+export const photosReady = Promise.all(PH_K.map(k => fetch(new URL(`./photos/${k}.jpg`, import.meta.url)).then(r => r.ok ? r.blob() : null).then(b => b && new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b) })).then(u => { if (u) PH[k] = u }).catch(() => { }))).then(() => { for (const k in cache) delete cache[k] });
 function view(kind, x, y, w, h, R) {
   let s = '', d = '';
+  if (PH[kind]) { const [gk, gd] = lg([['0', '#ffffff', .0], ['1', '#000000', .12]]); return { s: `<image href="${PH[kind]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>` + r(x, y, w, h, `url(#${gk})`), d: gd } }
   const sky = { day: [['0', '#7fb8ff'], ['.7', '#cfe6ff'], ['1', '#fff1d6']], sunset: [['0', '#3b3a7a'], ['.45', '#e9779a'], ['.8', '#ffb86b'], ['1', '#ffe0a6']], night: [['0', '#0b1030'], ['.7', '#26315e'], ['1', '#4a3d6e']], dusk: [['0', '#2b2d6b'], ['.6', '#8a5fa8'], ['1', '#ffb08a']] };
   const t = kind.split('-'), tone = t[1] || 'day', [gk, gd] = lg(sky[tone]); d += gd; s += r(x, y, w, h, `url(#${gk})`);
   if (tone === 'day') { s += el(x + w * .8, y + h * .2, 40, 14, '#fff', 'opacity=".8"') + el(x + w * .25, y + h * .3, 60, 16, '#fff', 'opacity=".7"') }
@@ -99,7 +103,7 @@ function assemble(parts) { let s = '', d = ''; for (const p of parts) { if (!p) 
 const SC = {
   cafe() {
     const b = room({ seed: 3, wall: [['0', '#5a3b2c'], ['1', '#8a5e44']], wainscot: '#4a2f22', trim: '#c79a6b', floor: [['0', '#a06d4a'], ['1', '#6b4530']], fline: '#3a2216', flo: .18,
-      win: [{ v: 'city-day', x: 90, y: 110, w: 420, h: 330, cols: 2, frame: '#2a1a12' }, { v: 'city-day', x: 1090, y: 110, w: 420, h: 330, cols: 2, frame: '#2a1a12' }] });
+      win: [{ v: 'cafe-day', x: 90, y: 110, w: 420, h: 330, cols: 2, frame: '#2a1a12' }, { v: 'cafe-day', x: 1090, y: 110, w: 420, h: 330, cols: 2, frame: '#2a1a12' }] });
     const R = b.R; let s = '';
     // 에스프레소 바 + 메뉴판(그림만)
     s += rr(600, 120, 400, 190, 10, '#2a1a12') + r(620, 140, 360, 150, '#3b2a20') + [0, 1, 2, 3, 4].map(i => r(640, 160 + i * 26, 140 + R() * 120, 8, '#ffd9a0', 'opacity=".7"')).join('') + el(920, 210, 36, 36, '#ffd9a0', 'opacity=".3"');
