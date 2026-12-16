@@ -56,7 +56,8 @@ export class Avatar {
     this.dresser = new Dresser(v.scene, { head: hb('head'), neck: hb('neck'), torso: [hb('spine'), hb('chest'), hb('upperChest')], hand: hb('rightHand'), eyes: [hb('leftEye'), hb('rightEye')].filter(Boolean), flip: this.v0, headSet: [hb('head'), hb('leftEye'), hb('rightEye'), hb('jaw')] }, { hatS: 1.18, hatY: .08, eyeY: -.1, eyeZ: -.1, glS: .92 });
     // 머리 크기 비율 맞추기: 옷·소품을 잰 뒤 머리뼈만 줄인다 (모자도 머리뼈 아래라 같이 줄어듦)
     if (opts.headScale) { hb('head').scale.setScalar(opts.headScale); v.scene.updateMatrixWorld(true) }
-    this.headY = hb('head').getWorldPosition(_v).y;
+    this.headY = hb('head').getWorldPosition(_v).y; this.hs0 = opts.headScale || 1;
+    this.hipY = hb('hips').getWorldPosition(_v).y; this.kneeY = hb('leftLowerLeg').getWorldPosition(_v).y; this.footY = hb('leftFoot').getWorldPosition(_v).y;
     this.resetSprings();
   }
   // 다른 VRoid의 머리카락을 이 아바타 머리뼈에 붙인다 (머리 물리는 없이 고정)
@@ -89,6 +90,17 @@ export class Avatar {
     });
     this.hairDonor = true;
   }
+  // SD(미니) 비율: 같은 모델에서 머리를 키우고 팔다리를 줄인다 (사무실 2.5D 화면용)
+  sd(on) {
+    on = !!on; if (on === !!this.isSD) return; this.isSD = on; const hb = this.hb;
+    hb('head').scale.setScalar(this.hs0 * (on ? 1.85 : 1));
+    for (const n of ['leftUpperLeg', 'rightUpperLeg']) hb(n)?.scale.setScalar(on ? .7 : 1);
+    for (const n of ['leftUpperArm', 'rightUpperArm']) hb(n)?.scale.setScalar(on ? .8 : 1);
+    this.sdDrop = on ? (this.hipY - this.footY) * .3 : 0; this.vrm.scene.position.y = -this.sdDrop;
+    this.vrm.scene.updateMatrixWorld(true); this.resetSprings();
+  }
+  // 의자에 앉기 (상담용): 허벅지 수평, 무릎 90°, 팔은 테이블 위
+  sit(on) { this.sitting = !!on; this.seatY = this.kneeY - .02 }
   resetSprings() { const sb = this.vrm.springBoneManager; if (sb) { sb.setInitState?.(); sb.reset?.() } }
   setExpr(e) { this.expr = e; const em = this.vrm.expressionManager; if (!em) return; for (const k of ['happy', 'relaxed', 'surprised', 'sad', 'angry']) em.setValue(k, k === e ? 1 : 0) }
   play(a, then) { this.act = ACTIONS[a] ? a : null; this.actT = 0; this.then = then; if (a === 'win') { this.expr0 = this.expr; this.setExpr('happy') } if (!this.act && then) then() }
@@ -120,13 +132,15 @@ export class Avatar {
       this.actT += dt;
       if (ACTIONS[this.act](this.actT, P)) { if (this.act === 'win') this.setExpr(this.expr0 || 'neutral'); this.act = null; const f = this.then; this.then = null; f && f() }
     }
+    if (this.sitting) { P.lLeg = P.rLeg = -1.5; P.lKnee = P.rKnee = 1.5; P.hip = -(this.hipY - this.kneeY - .03) / (this.vrm.scene.scale.y || 1); P.hipZ *= .3;
+      if (!this.act || /nod|shake/.test(this.act)) { P.lU = -1.12; P.rU = 1.12; P.lX = P.rX = -.55; P.lL = -1.15; P.rL = 1.15; P.curl = .45 } }
     set('hips', 0, 0, P.hipZ * .5);
     set('leftUpperArm', P.lX, P.lY, P.lU); set('rightUpperArm', P.rX, P.rY, P.rU);
     set('leftLowerArm', 0, P.lL, 0); set('rightLowerArm', 0, P.rL, 0); set('rightHand', 0, 0, P.rHandZ); set('leftHand', 0, 0, 0);
     set('spine', P.bow * .5 + P.sp * .05, 0, -P.hipZ * .6); set('chest', P.bow * .5 - P.sp * .05, 0, 0); set('upperChest', -P.sp * .04, 0, 0);
     set('neck', P.hx, 0, 0); set('head', P.hx * .5, P.hd, P.hd * .3 + P.tilt);
     set('leftUpperLeg', P.lLeg, 0, -P.hipZ * .3); set('rightUpperLeg', P.rLeg, 0, -P.hipZ * .3); set('leftLowerLeg', P.lKnee, 0, 0); set('rightLowerLeg', P.rKnee, 0, 0);
-    set('leftFoot', -P.lKnee * .3, 0, 0); set('rightFoot', -P.rKnee * .3, 0, 0);
+    set('leftFoot', this.sitting ? 0 : -P.lKnee * .3, 0, 0); set('rightFoot', this.sitting ? 0 : -P.rKnee * .3, 0, 0);
     for (const side of ['left', 'right']) { const sg = side === 'left' ? 1 : -1;
       for (const f of FING) { const c = side === 'right' && P.point && f === 'Index' ? 0 : side === 'right' && P.point ? 1.1 : P.curl;
         for (const [s, m] of [['Proximal', 1], ['Intermediate', 1.1], ['Distal', .8]]) { const n = side + f + s; if (f === 'Thumb') set(n, 0, sg * c * .4 * m, 0); else set(n, 0, 0, sg * c * m * (f === 'Index' ? .8 : 1)) } } }
