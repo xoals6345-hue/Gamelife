@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>클로드 음성비서</title>
+<meta name="theme-color" content="#171426">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#171426;--panel:#221e36;--line:#363052;--ink:#f3f0ff;--sub:#a9a3c4;--accent:#d97757;--ok:#5fd39a;--warn:#ffcf5c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Noto Sans KR",sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}
+button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer;background:var(--panel)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
+.me{align-self:flex-end;background:#3a3360}
+.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.sys{align-self:center;color:var(--sub);font-size:14px;text-align:center}
+.act{display:block;margin-top:8px;background:var(--accent);color:#fff;text-decoration:none;text-align:center;padding:10px;border-radius:10px;font-weight:700}
+#dock{padding:12px 16px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px}
+#status{color:var(--sub);font-size:15px;min-height:1.5em;text-align:center}
+#interim{color:var(--ink);font-size:15px;min-height:1.5em;text-align:center;opacity:.8}
+#mic{width:96px;height:96px;border-radius:50%;background:var(--accent);display:grid;place-items:center;box-shadow:0 6px 24px #d9775755;transition:transform .15s}
+#mic svg{width:42px;height:42px}
+#mic.listening{background:#e0533a;animation:pulse 1.2s infinite}
+#mic.busy{background:#6c6491}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #e0533a99}100%{box-shadow:0 0 0 26px #e0533a00}}
+#row{display:flex;gap:8px;width:100%}
+#text{flex:1;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
+.chip{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub)}
+.chip input{width:20px;height:20px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(520px,94vw);padding:18px}
+dialog::backdrop{background:#000a}
+dialog label{display:block;margin:12px 0 4px;font-weight:700;font-size:14px}
+dialog input,dialog select,dialog textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.hint{color:var(--sub);font-size:13px;margin:4px 0 0}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.primary{background:var(--accent);color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>클로드 음성비서</h1>
+  <div style="display:flex;gap:6px">
+    <button id="newChat" aria-label="새 대화">새 대화</button>
+    <button id="openSettings" aria-label="설정">설정</button>
+  </div>
+</header>
+
+<main id="log" aria-live="polite"></main>
+
+<section id="dock">
+  <div id="interim"></div>
+  <div id="status">마이크를 누르고 말씀하세요</div>
+  <button id="mic" aria-label="말하기">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
+  </button>
+  <label class="chip"><input type="checkbox" id="wake"> "클로드야"로 부르기 (화면 켜둔 동안)</label>
+  <div id="row">
+    <input id="text" placeholder="글로 입력해도 돼요" enterkeyhint="send">
+    <button id="send" class="primary">보내기</button>
+  </div>
+</section>
+
+<dialog id="settings">
+  <h2 style="margin:0;font-size:20px">설정</h2>
+  <label for="key">Claude API 키</label>
+  <input id="key" type="password" autocomplete="off" placeholder="sk-ant-...">
+  <p class="hint">키는 이 휴대폰 브라우저에만 저장되고, Claude 서버(api.anthropic.com)로만 전송됩니다. platform.claude.com 에서 발급받을 수 있어요.</p>
+  <label for="model">모델</label>
+  <select id="model">
+    <option value="claude-opus-5-5">Claude Opus 5.5 (똑똑함, 기본값)</option>
+    <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (균형)</option>
+    <option value="claude-haiku-5-5">Claude Haiku 5.5 (가장 빠르고 저렴)</option>
+  </select>
+  <label for="rate">읽어주는 속도</label>
+  <input id="rate" type="range" min="0.7" max="1.6" step="0.1" value="1.1">
+  <label for="about">Claude에게 알려줄 내 정보 (선택)</label>
+  <textarea id="about" rows="3" placeholder="예: 보험 영업을 하고 있고, 존댓말로 짧게 답해주면 좋겠어."></textarea>
+  <div class="btns">
+    <button id="closeSettings">닫기</button>
+    <button id="saveSettings" class="primary">저장</button>
+  </div>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const log = $('log'), statusEl = $('status'), interimEl = $('interim'), mic = $('mic');
+
+// ---------- 설정 ----------
+const store = {
+  get key() { return localStorage.getItem('cv_key') || ''; },
+  get model() { return localStorage.getItem('cv_model') || 'claude-opus-5-5'; },
+  get rate() { return parseFloat(localStorage.getItem('cv_rate') || '1.1'); },
+  get about() { return localStorage.getItem('cv_about') || ''; },
+};
+function openSettings() {
+  $('key').value = store.key; $('model').value = store.model;
+  $('rate').value = store.rate; $('about').value = store.about;
+  $('settings').showModal();
+}
+$('openSettings').onclick = openSettings;
+$('closeSettings').onclick = () => $('settings').close();
+$('saveSettings').onclick = () => {
+  localStorage.setItem('cv_key', $('key').value.trim());
+  localStorage.setItem('cv_model', $('model').value);
+  localStorage.setItem('cv_rate', $('rate').value);
+  localStorage.setItem('cv_about', $('about').value.trim());
+  $('settings').close();
+  addMsg('sys', '설정을 저장했어요.');
+};
+
+// ---------- 화면 ----------
+function addMsg(kind, text) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + kind; el.textContent = text;
+  log.appendChild(el); log.scrollTop = log.scrollHeight;
+  return el;
+}
+function setStatus(t) { statusEl.textContent = t; }
+
+// ---------- 대화 기록 ----------
+// 답변(content)을 받은 그대로 다시 보냄. 기록을 중간에서 잘라내지 않고, 길어지면 새 대화로 시작.
+let history = [];
+const MAX_TURNS = 20;
+$('newChat').onclick = () => { history = []; log.innerHTML = ''; addMsg('sys', '새 대화를 시작했어요.'); };
+
+function systemPrompt() {
+  const now = new Date().toLocaleString('ko-KR', { dateStyle: 'full', timeStyle: 'short' });
+  return `너는 사용자의 안드로이드 휴대폰에서 동작하는 한국어 음성비서야. 답변은 소리로 읽히니까 이렇게 해:
+- 보통 1~3문장으로 짧고 자연스러운 구어체 존댓말로 답해. 자세히 말해 달라고 하면 그때 길게.
+- 마크다운, 목록 기호, 표, 이모지, 괄호 설명은 쓰지 마.
+- 숫자, 날짜, 금액은 소리 내어 읽기 좋게 써.
+- 사용자가 전화, 문자, 길찾기, 검색을 원하면, 답변 맨 끝 줄에 아래 형식 중 하나만 덧붙여. 화면에 버튼으로 바뀌고 소리로는 읽지 않아.
+  [[call:전화번호]]  [[sms:전화번호|보낼 내용]]  [[map:장소나 주소]]  [[search:검색어]]
+  전화번호를 모르면 번호 칸을 비워 둬(예: [[call:]]). 연락처는 네가 볼 수 없다고 짧게 알려줘.
+- 실시간 정보(날씨, 뉴스, 주가 등)는 알 수 없으니 [[search:...]] 버튼을 제안해.
+현재 시각: ${now}` + (store.about ? `\n사용자 정보: ${store.about}` : '');
+}
+
+// ---------- Claude 호출 ----------
+async function askClaude(userText) {
+  if (!store.key) { addMsg('sys', '먼저 설정에서 Claude API 키를 넣어 주세요.'); openSettings(); return; }
+  if (history.length >= MAX_TURNS * 2) { history = []; addMsg('sys', '대화가 길어져서 새 대화로 이어갈게요.'); }
+
+  addMsg('me', userText);
+  history.push({ role: 'user', content: userText });
+  mic.classList.add('busy'); setStatus('생각하는 중…');
+
+  const model = store.model;
+  const body = {
+    model,
+    max_tokens: 16000,
+    system: systemPrompt(),
+    messages: history,
+    output_config: { effort: 'low' }, // 대화용: 빠른 응답
+  };
+  const headers = {
+    'content-type': 'application/json',
+    'x-api-key': store.key,
+    'anthropic-version': '2026-10-21',
+    'anthropic-dangerous-direct-browser-access': 'true',
+  };
+  // 안전 분류기가 거절하면 서버가 다른 모델로 자동 재시도 (Haiku 5.5는 미지원)
+  if (model !== 'claude-haiku-5-5') {
+    headers['anthropic-beta'] = 'server-side-fallback-2026-07-01';
+    body.fallbacks = 'default';
+  }
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      history.pop();
+      const msg = data?.error?.message || res.statusText;
+      const hint = res.status === 401 ? ' (API 키를 확인해 주세요)'
+                 : res.status === 429 ? ' (요청이 많아요. 잠시 후 다시)'
+                 : res.status === 529 ? ' (서버가 바빠요. 잠시 후 다시)' : '';
+      addMsg('sys', `오류 ${res.status}: ${msg}${hint}`);
+      speak('오류가 났어요.');
+      return;
+    }
+    if (data.stop_reason === 'refusal') {
+      history.pop();
+      addMsg('sys', '이 요청은 답할 수 없다고 해요. 다르게 물어봐 주세요.');
+      speak('그 요청은 답하기 어려워요.');
+      return;
+    }
+    history.push({ role: 'assistant', content: data.content });
+    const full = data.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+    const { spoken, action } = parseAction(full);
+    const el = addMsg('ai', spoken || '(빈 답변)');
+    if (action) el.appendChild(action);
+    speak(spoken);
+  } catch (e) {
+    history.pop();
+    addMsg('sys', '인터넷 연결을 확인해 주세요. (' + e.message + ')');
+  } finally {
+    mic.classList.remove('busy');
+    if (!wakeOn) setStatus('마이크를 누르고 말씀하세요');
+    else if (!speaking) startWakeListening();
+  }
+}
+
+function parseAction(text) {
+  const m = text.match(/\[\[(call|sms|map|search):([^\]]*)\]\]/);
+  if (!m) return { spoken: text, action: null };
+  const spoken = text.replace(m[0], '').trim();
+  const [, type, raw] = m;
+  const a = document.createElement('a'); a.className = 'act';
+  if (type === 'call') {
+    const num = raw.replace(/[^0-9+]/g, '');
+    a.href = 'tel:' + num; a.textContent = num ? `📞 ${num} 전화 걸기` : '📞 전화 앱 열기';
+  } else if (type === 'sms') {
+    const [num, msg = ''] = raw.split('|');
+    a.href = `sms:${num.replace(/[^0-9+]/g, '')}?body=${encodeURIComponent(msg.trim())}`;
+    a.textContent = '💬 문자 보내기';
+  } else if (type === 'map') {
+    a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(raw.trim());
+    a.target = '_blank'; a.rel = 'noopener'; a.textContent = `🗺️ "${raw.trim()}" 지도 열기`;
+  } else {
+    a.href = 'https://www.google.com/search?q=' + encodeURIComponent(raw.trim());
+    a.target = '_blank'; a.rel = 'noopener'; a.textContent = `🔎 "${raw.trim()}" 검색`;
+  }
+  return { spoken, action: a };
+}
+
+// ---------- 음성 출력 ----------
+let koVoice = null, speaking = false;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices();
+  koVoice = vs.find(v => v.lang === 'ko-KR' && /google/i.test(v.name)) || vs.find(v => v.lang?.startsWith('ko')) || null;
+}
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text) {
+  if (!('speechSynthesis' in window) || !text) { afterSpeak(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR'; u.rate = store.rate; if (koVoice) u.voice = koVoice;
+  speaking = true; stopListening();        // 자기 목소리를 다시 듣지 않도록
+  u.onend = u.onerror = () => { speaking = false; afterSpeak(); };
+  speechSynthesis.speak(u);
+}
+function afterSpeak() { if (wakeOn) startWakeListening(); }
+
+// ---------- 음성 인식 ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, mode = null; // 'ptt' | 'wake'
+const WAKE = /(클로드|클라우드|글로드|claude)\s*(야|아)?[,.!?\s]*/i;
+let awaitingCommand = false, awaitTimer = null;
+
+function stopListening() {
+  if (rec) { rec.onend = null; try { rec.abort(); } catch {} rec = null; }
+  mic.classList.remove('listening'); interimEl.textContent = '';
+}
+
+function newRec(continuous) {
+  const r = new SR();
+  r.lang = 'ko-KR'; r.interimResults = true; r.continuous = continuous; r.maxAlternatives = 1;
+  r.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      addMsg('sys', '마이크 권한이 필요해요. 주소창 왼쪽 자물쇠 → 권한 → 마이크 허용.');
+      setWake(false);
+    } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
+      setStatus('인식 오류: ' + e.error);
+    }
+  };
+  return r;
+}
+
+// 누르고 말하기
+function startPTT() {
+  if (!SR) { addMsg('sys', '이 브라우저는 음성 인식을 지원하지 않아요. 크롬으로 열어 주세요.'); return; }
+  speechSynthesis.cancel(); speaking = false;
+  stopListening();
+  mode = 'ptt'; rec = newRec(false);
+  let finalText = '';
+  rec.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalText += t; else interim += t;
+    }
+    interimEl.textContent = finalText + interim;
+  };
+  rec.onend = () => {
+    mic.classList.remove('listening'); interimEl.textContent = ''; rec = null;
+    const t = finalText.trim();
+    if (t) askClaude(t);
+    else if (wakeOn) startWakeListening();
+    else setStatus('못 들었어요. 다시 눌러 주세요');
+  };
+  rec.start(); mic.classList.add('listening'); setStatus('듣는 중… 말씀하세요');
+}
+
+// "클로드야" 대기 모드
+let wakeOn = false, wakeLock = null;
+async function setWake(on) {
+  wakeOn = on; $('wake').checked = on;
+  if (on) {
+    if (!SR) { addMsg('sys', '이 브라우저는 음성 인식을 지원하지 않아요.'); wakeOn = false; $('wake').checked = false; return; }
+    try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+    addMsg('sys', '"클로드야, ○○ 해줘" 하고 불러 보세요. 화면이 켜져 있는 동안만 들어요.');
+    startWakeListening();
+  } else {
+    awaitingCommand = false; clearTimeout(awaitTimer);
+    stopListening(); wakeLock?.release?.(); wakeLock = null;
+    setStatus('마이크를 누르고 말씀하세요');
+  }
+}
+$('wake').onchange = (e) => setWake(e.target.checked);
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && wakeOn) {
+    try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+    if (!rec && !speaking) startWakeListening();
+  }
+});
+
+function startWakeListening() {
+  if (!wakeOn || speaking || mic.classList.contains('busy')) return;
+  stopListening();
+  mode = 'wake'; rec = newRec(true);
+  rec.onresult = (e) => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript.trim();
+      if (!e.results[i].isFinal) {
+        interimEl.textContent = awaitingCommand || WAKE.test(t) ? t : '';
+        continue;
+      }
+      interimEl.textContent = '';
+      if (awaitingCommand) { awaitingCommand = false; clearTimeout(awaitTimer); handleCommand(t); return; }
+      const m = t.match(WAKE);
+      if (!m) continue;
+      const cmd = t.slice(m.index + m[0].length).trim();
+      if (cmd.length >= 2) { handleCommand(cmd); return; }
+      // 이름만 불렀으면 다음 말을 명령으로
+      awaitingCommand = true; mic.classList.add('listening'); setStatus('네, 말씀하세요');
+      beep();
+      clearTimeout(awaitTimer);
+      awaitTimer = setTimeout(() => { awaitingCommand = false; mic.classList.remove('listening'); setStatus('"클로드야" 하고 불러 주세요'); }, 8000);
+    }
+  };
+  rec.onend = () => { rec = null; if (wakeOn && !speaking && !mic.classList.contains('busy')) setTimeout(startWakeListening, 250); };
+  try { rec.start(); } catch {}
+  if (!awaitingCommand) setStatus('"클로드야" 하고 불러 주세요');
+}
+function handleCommand(t) { stopListening(); askClaude(t); }
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.12); o.onended = () => ctx.close();
+  } catch {}
+}
+
+// ---------- 버튼 ----------
+mic.onclick = () => {
+  if (mic.classList.contains('busy')) return;
+  if (rec && mode === 'ptt') { rec.stop(); return; }   // 다시 누르면 끝
+  startPTT();
+};
+function sendText() {
+  const t = $('text').value.trim(); if (!t) return;
+  $('text').value = ''; speechSynthesis.cancel(); stopListening(); askClaude(t);
+}
+$('send').onclick = sendText;
+$('text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) sendText(); });
+
+// ---------- 시작 ----------
+addMsg('sys', '안녕하세요! 가운데 마이크를 누르고 말씀하시거나, 아래 "클로드야로 부르기"를 켜 보세요.');
+if (!store.key) addMsg('sys', '처음이면 오른쪽 위 "설정"에서 Claude API 키를 넣어 주세요.');
+if (!SR) addMsg('sys', '이 브라우저는 음성 인식을 지원하지 않아요. 안드로이드 크롬으로 열어 주세요.');
+</script>
+</body>
+</html>
