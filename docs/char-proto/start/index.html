@@ -775,7 +775,7 @@ function tripScene() {
 }
 function tripFrame(dt) {
   const T = TRIP, S0 = TS; T.t += dt; const sp = T.speed;
-  S0.lane.offset.x += dt * sp * .27; S0.walkM.offset.x += dt * sp * .5;
+  S0.lane.offset.x += dt * sp / 3.75; S0.walkM.offset.x += dt * sp * .5;
   for (const L of S0.layers) for (const o of L.g.children) { o.position.x -= dt * sp * L.sp; if (o.position.x < -L.W0 / 2) o.position.x += L.W0 }
   if (T.veh) { T.veh.traverse(o => { if (o.userData.wheel) o.rotation.y -= dt * sp * 4 }); T.veh.position.y = Math.abs(Math.sin(T.t * 9)) * .025 }
   const a = me; if (T.veh) { a.scene.position.y = T.veh.position.y + T.seatOff } a.update(dt, S0.cm); if (!T.veh && a.act !== 'walk') a.play('walk');
@@ -791,8 +791,9 @@ async function tripRun(mode, b, label) {
   const asp = innerWidth / innerHeight, pt = asp < .9; S0.cm.aspect = asp; S0.cm.updateProjectionMatrix();
   if (veh) { veh.visible = true; veh.position.set(0, 0, mode === 'ktx' ? .4 : .4); me.sit(true); me.scene.rotation.y = Math.PI / 2 - .5; me.ride = mode === 'bike'; me.scene.position.set(mode === 'bike' ? -.24 : mode === 'taxi' || mode === 'car' ? -.36 : mode === 'ktx' ? .4 : veh.userData.L * .12, 0, mode === 'bike' ? 0 : mode === 'taxi' || mode === 'car' ? .3 : .38); if (mode === 'bike') me.scene.rotation.y = Math.PI / 2 - .25; me.update(0, S0.cm); me.pose(0);
     const hy = me.hb('hips').getWorldPosition(V(0, 0, 0)).y; TRIP = { t: 0, speed: mode === 'ktx' ? 9 : mode === 'walk' ? 1.4 : 5, veh, seatOff: veh.userData.seat + .12 - hy } }
-  else { me.sit(false); me.scene.position.set(0, 0, .2); me.scene.rotation.y = 1.15; TRIP = { t: 0, speed: 1.6, veh: null, seatOff: 0 } }
-  const d = (pt ? 1.55 : 1) * (mode === 'ktx' ? 10.5 : mode === 'bus' ? 9 : veh && mode !== 'bike' ? 7.8 : 6.4), cy = veh ? (mode === 'ktx' || mode === 'bus' ? 1.05 : .85) : .75; S0.cm.position.set(0, cy + .45, d); S0.cm.lookAt(0, cy, 0);
+  // 걷기: 캐릭터는 길 방향(+x)을 똑바로 보고 걷고, 3/4 모습은 카메라를 앞쪽으로 돌려서 만든다 → 땅이 흐르는 방향 = 발이 미는 방향. 땅 속도 = 실제 걸음 속도(발 미끄럼 없음)
+  else { me.sit(false); me.gait = 1; me.scene.position.set(0, 0, .2); me.scene.rotation.y = Math.PI / 2; TRIP = { t: 0, speed: me.walkSpeed(1), veh: null, seatOff: 0 } }
+  const d = (pt ? 1.55 : 1) * (mode === 'ktx' ? 10.5 : mode === 'bus' ? 9 : veh && mode !== 'bike' ? 7.8 : 6.4), cy = veh ? (mode === 'ktx' || mode === 'bus' ? 1.05 : .85) : .75, orb = veh ? 0 : .42; S0.cm.position.set(Math.sin(orb) * d, cy + .45, (veh ? 0 : .2) + Math.cos(orb) * d); S0.cm.lookAt(0, cy, veh ? 0 : .2);
   const t = $('#trip'); t.innerHTML = `<div class="tl">${label}</div>`; t.className = 'on3'; ui.style.visibility = 'hidden'; $('#fade').style.opacity = 0;
   await wait(2100); t.querySelector('.tl').textContent = label.replace(/ · .*$/, '') + ' 도착! ✨'; t.querySelector('.tl').classList.add('ok'); await wait(500);
   return () => { TRIP = null; me.ride = false; t.className = ''; ui.style.visibility = ''; me.sit(keep.sit); me.sd(keep.sd); keep.parent.add(me.scene); me.scene.position.copy(keep.p); me.scene.rotation.y = keep.r; me.scene.visible = keep.vis; me.lookAt = keep.look; if (me.scene.userData.blob) me.scene.userData.blob.visible = true; me.act = null; me.moved() };
@@ -1359,6 +1360,7 @@ function buildWalk() {
   const mk = (e) => { const d = document.createElement('div'); d.className = 'spr h3' + (e.me ? ' me' : ''); d.innerHTML = `<span class="nm">${esc(e.n)}</span>${e.mk ? `<span class="mk">${e.mk}</span>` : ''}<i class="fl"></i>`; d.style.left = e.x * Wd + 'px'; d.style.top = base + 'px'; L.appendChild(d); return d };
   for (const e of E) { e.el = mk(e); e.px = e.x * Wd; e.el.dataset.k = e.k; e.el.onclick = ev => { ev.stopPropagation(); walkTo(e.px + (WALK.p.x < e.px ? -sw * .75 : sw * .75), () => talk(e)) } }
   const px0 = nar ? .38 : .45, P = { n: S.name, x: px0, me: 1, a: me }; P.el = mk(P); P.x = px0 * Wd;
+  const FACE = Math.sin(1.25), pxM = hh / hgt; // 걸을 때 몸 방향(1.25rad)의 옆 성분 · 화면 1m당 픽셀
   const put = (a, px, mv, face) => { a.scene.position.set(toW(px), 0, 0); const t = mv ? Math.sign(mv) * 1.25 : face; a.scene.rotation.y += (t - a.scene.rotation.y) * .2; if (mv && a.act !== 'walk') a.play('walk'); if (!mv && a.act === 'walk') a.act = null };
   const tip = document.createElement('div'); tip.className = 'wtip'; tip.textContent = matchMedia('(pointer:coarse)').matches ? '👆 바닥을 누르면 걸어가요 · 가까이 가면 대화 버튼이 떠요' : '👆 바닥 클릭 또는 ←→ 로 이동 · 가까이 가서 Space'; L.appendChild(tip); setTimeout(() => tip.remove(), 4200);
   WALK = { L, p: P, E, tx: P.x, cb: null, base };
@@ -1378,9 +1380,10 @@ function buildWalk() {
   let t0 = performance.now(); const loop = now => { if (!L.isConnected || !me.isSD) { if (WALK && WALK.L === L) WALK = null; return } if (TRIP) { t0 = now; requestAnimationFrame(loop); return } // 이동 연출 중에는 사무실 걷기가 내 캐릭터를 건드리지 않게
     const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
     if (keys.size) { const dir = [...keys].reduce((s, v) => s + v, 0); if (dir) { WALK.cb = null; WALK.tx = Math.max(30, Math.min(Wd - 30, P.x + dir * 60)) } } sense();
-    const d = WALK.tx - P.x, sp = 300 * dt; if (Math.abs(d) > 2) { P.x += Math.sign(d) * Math.min(Math.abs(d), sp); P.el.classList.add('mv'); P.el.classList.toggle('flip', d < 0) } else if (P.el.classList.contains('mv')) { P.el.classList.remove('mv'); const cb = WALK.cb; WALK.cb = null; cb && cb() }
+    // 화면 속도 = 걸음 속도(m/s) × 화면 1m당 픽셀 → 발이 바닥에서 미끄러지지 않는다
+    me.gait = 1.5; const d = WALK.tx - P.x, sp = me.walkSpeed(1.5) * FACE * pxM * dt; if (Math.abs(d) > 2) { P.x += Math.sign(d) * Math.min(Math.abs(d), sp); P.el.classList.add('mv'); P.el.classList.toggle('flip', d < 0) } else if (P.el.classList.contains('mv')) { P.el.classList.remove('mv'); const cb = WALK.cb; WALK.cb = null; cb && cb() }
     P.el.style.left = P.x + 'px'; const nb = E.find(e => Math.abs(e.px - P.x) < sw * 1.6); put(me, P.x, Math.abs(d) > 2 ? d : 0, nb ? (nb.px > P.x ? .8 : -.8) : 0);
-    for (const e of E) { const ed = e.t ? e.t - e.px : 0; put(e.a, e.px, e.mate && Math.abs(ed) >= 2 ? ed : 0, Math.abs(P.x - e.px) < sw * 1.6 ? (P.x < e.px ? -.7 : .7) : .25 * (e.px < Wd / 2 ? 1 : -1)); if (!e.mate) continue; if (!e.t || Math.abs(e.t - e.px) < 2) { if (Math.random() < dt * .4) e.t = Math.max((nar ? .5 : .72) * Wd, Math.min((nar ? .7 : .95) * Wd, e.px + (Math.random() - .5) * 160)); e.el.classList.remove('mv') } else { const dd = e.t - e.px; e.px += Math.sign(dd) * Math.min(Math.abs(dd), 70 * dt); e.el.classList.add('mv'); e.el.classList.toggle('flip', dd < 0) } e.el.style.left = e.px + 'px' }
+    for (const e of E) { const ed = e.t ? e.t - e.px : 0; put(e.a, e.px, e.mate && Math.abs(ed) >= 2 ? ed : 0, Math.abs(P.x - e.px) < sw * 1.6 ? (P.x < e.px ? -.7 : .7) : .25 * (e.px < Wd / 2 ? 1 : -1)); if (!e.mate) continue; if (!e.t || Math.abs(e.t - e.px) < 2) { if (Math.random() < dt * .4) e.t = Math.max((nar ? .5 : .72) * Wd, Math.min((nar ? .7 : .95) * Wd, e.px + (Math.random() - .5) * 160)); e.el.classList.remove('mv') } else { const dd = e.t - e.px; e.a.gait = 1; e.px += Math.sign(dd) * Math.min(Math.abs(dd), e.a.walkSpeed(1) * FACE * pxM * dt); e.el.classList.add('mv'); e.el.classList.toggle('flip', dd < 0) } e.el.style.left = e.px + 'px' }
     requestAnimationFrame(loop) }; requestAnimationFrame(loop);
 }
 function walkTo(x, cb) { if (!WALK) return cb && cb(); talkEnd(); ui.querySelector('.panel')?.remove(); WALK.tx = Math.max(30, Math.min(innerWidth - 30, x)); WALK.cb = cb || null; if (Math.abs(WALK.tx - WALK.p.x) <= 2) { WALK.cb = null; cb && cb() } }

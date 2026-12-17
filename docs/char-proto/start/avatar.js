@@ -17,11 +17,47 @@ async function parse(buf) {
 
 /* 동작 정의: 기본 자세 값(P)을 시간 k에 따라 바꾼다. true를 돌려주면 끝.
    축 약속(정면 +Z 기준): 팔 z=내리기/올리기, 팔 x(-)=앞으로, 아래팔 y=팔꿈치 굽히기(왼쪽 -, 오른쪽 +) */
+const WALK_W = 6.6, WALK_A = .33, WALK_D = .6; // 걸음 위상 속도(rad/s) · 허벅지 흔들기 폭(rad) · 한 주기 중 발이 땅에 붙어 있는 비율(사람 보행 ≈ 60%)
+const sst = x => (x = x < 0 ? 0 : x > 1 ? 1 : x) * x * (3 - 2 * x);
+/* 다리 하나의 보행 주기 p(0 = 뒤꿈치 착지): 발목이 가야 할 자리(엉덩관절 기준 앞 z, 지면에서 들린 높이 lift)와 지면 기준 발 각도 ab.
+   디딤(0~0.6): 발이 땅에 붙은 채 '일정한 속도'로 뒤로 → 배경을 같은 속도로 흘리면 미끄러지지 않는다. 후반엔 발볼을 축으로 뒤꿈치가 들린다.
+   들림(0.6~1): 발볼이 떨어지고 무릎이 접히며 발이 살짝 떠서 앞으로, 착지 직전 발끝을 든다. */
+function walkFoot(p, A, G, s, yw) {
+  const L = G.a + G.b, st = 2 * L * Math.sin(A), Z0 = st * .4 + G.fz * .15, ab1 = .6, hr = .66; // 착지점을 조금 앞(40%)에 두고 뒤로 더 밀어 차야 뒷다리가 곧게 펴진다
+  const heel = ab => [G.fz * Math.cos(ab) - G.fy * Math.sin(ab), G.fz * Math.sin(ab) + G.fy * Math.cos(ab) - G.fy]; // 발볼 기준 발목의 뒤쪽 거리·들린 높이
+  let z, lift, ab, w; // w: 이 발이 몸무게를 받는 정도(엉덩이 높이를 정할 때 씀)
+  if (p < WALK_D) { const u = p / WALK_D; w = 1;
+    if (u < hr) { z = Z0 - st * u; lift = 0; ab = -.22 * (1 - sst(u / .16)) }
+    else { ab = ab1 * sst((u - hr) / (1 - hr)); const [bk, up] = heel(ab); z = Z0 - st * u + G.fz - bk; lift = up } }
+  else { const u = (p - WALK_D) / (1 - WALK_D), [bk, up] = heel(ab1), z1 = Z0 - st + G.fz - bk, e = u - Math.sin(2 * Math.PI * u) / (2 * Math.PI);
+    z = z1 + (Z0 - z1) * e; lift = up * (1 - sst(u / .5)) + L * .07 * Math.pow(Math.sin(Math.PI * Math.min(1, u / .86)), 1.3); w = u > .72 ? 1 : 0;
+    ab = u < .45 ? ab1 - (ab1 + .03) * sst(u / .45) : -.03 - .19 * sst((u - .45) / .55) }
+  // 골반이 돌면(yw) 엉덩관절도 앞뒤로 움직이므로 그만큼 빼야 땅 위 발 위치가 그대로다 (+yw = 왼쪽 엉덩이가 뒤로)
+  // 골반 뼈를 넓히면(체형) 그 배율이 다리의 앞뒤 움직임에도 곱해진다(pz) → 미리 나눠서 푼다
+  z = (z + (s === 'l' ? 1 : -1) * G.lat * Math.sin(yw)) / Math.cos(yw) / G.pz;
+  return { z, lift, ab, w } }
+// 2관절 IK: 엉덩관절에서 발목까지 (앞 z, 아래 y)에 닿도록 허벅지·무릎을 푼다. 다리 굵기/길이 배율이 다르면 정강이 앞뒤 성분이 r배가 되므로 무릎은 수치로 찾는다
+function legIK(F, G, hip, P, s) {
+  const L = G.a + G.b, y = L + hip - F.lift, D = Math.min(L * .999, Math.max(Math.abs(G.a - G.b) + 1e-3, Math.hypot(F.z, y)));
+  let k0 = 0, k1 = Math.PI; for (let i = 0; i < 14; i++) { const k = (k0 + k1) / 2, zt = G.b * G.r * Math.sin(k), yt = G.a + G.b * Math.cos(k); if (zt * zt + yt * yt > D * D) k0 = k; else k1 = k }
+  const knee = (k0 + k1) / 2, th = Math.atan2(F.z, y) + Math.atan2(G.b * G.r * Math.sin(knee), G.a + G.b * Math.cos(knee));
+  P[s + 'Leg'] = -th; P[s + 'Knee'] = knee; P[s + 'Foot'] = F.ab + th - knee }
 const ACTIONS = {
   wave: (k, P) => { P.rU = -1.05; P.rX = -.25; P.rL = 1.5 + Math.sin(k * 9) * .35; P.rHandZ = .15; P.tilt = .06; return k > 2.2 },
   jump: (k, P) => { const j = Math.max(0, Math.sin(Math.min(1, k / .75) * Math.PI)); P.hip = j * .14; P.lU = -1.25; P.rU = 1.25; P.lX = P.rX = .45 * j; P.lL = -.5; P.rL = .5; P.lKnee = P.rKnee = j * .35; P.lLeg = P.rLeg = -j * .25; P.hx -= j * .08; return k > .9 },
   win: (k, P) => { const b = Math.sin(k * 7); P.lU = .9 + b * .08; P.rU = -.9 - b * .08; P.lX = P.rX = -.25; P.lL = -.35; P.rL = .35; P.hip = Math.abs(Math.sin(k * 5.5)) * .05; P.curl = .95; return k > 2.6 },
-  walk: (k, P) => { const w = Math.sin(k * 6); P.lLeg = w * .4; P.rLeg = -w * .4; P.lKnee = Math.max(0, -w) * .5; P.rKnee = Math.max(0, w) * .5; P.lX = w * .3; P.rX = -w * .3; P.hip = Math.abs(Math.cos(k * 6)) * .02; P.hipZ = 0; return k > 3 },
+  // 걷기 한 주기(보행 주기): 뒤꿈치 착지 → 디딤(무릎 살짝) → 발끝 차기 → 흔들기(통과 직전 무릎 최대) / 팔은 '반대쪽' 다리와 함께, 앞 팔은 팔꿈치를 더 굽힘
+  // 골반은 앞으로 나간 다리 쪽으로 돌고 가슴은 반대로 비틀림, 두 발이 벌어질 때 몸이 낮고 지나칠 때 높다. 멈출 때까지 끊김 없이 반복(위상이 튀지 않게).
+  walk: (k, P) => { const G = P.leg; if (!G) return false;
+    const g = P.gait || 1, A = WALK_A * (.75 + .25 * g), L = G.a + G.b, pl = (k * WALK_W / (2 * Math.PI) + .3) % 1, pr = (pl + .5) % 1;
+    const fw = Math.cos(2 * Math.PI * (pl - .04)); P.hipY = -.08 * fw; // 왼다리가 앞으로 나갈수록 fw → +1, 골반도 그쪽이 앞으로
+    // 엉덩이 높이 = 땅에 닿은 발이 허락하는 만큼(거꾸로 선 진자처럼 호를 그림): 두 발이 벌어질 때 낮고, 한 발로 지나갈 때 높다. 한가운데선 무릎을 살짝 굽혀 덜 출렁이게
+    const FL = walkFoot(pl, A, G, 'l', P.hipY), FR = walkFoot(pr, A, G, 'r', P.hipY), Lk = L * .997;
+    let hip = -L * .008; for (const F of [FL, FR]) if (F.w) hip = Math.min(hip, Math.sqrt(Math.max(0, Lk * Lk - F.z * F.z)) + F.lift - L);
+    P.hip = hip; legIK(FL, G, hip, P, 'l'); legIK(FR, G, hip, P, 'r'); const low = Math.max(0, Math.min(1, -hip / (L * .06))); P.hipZ = -.045 * Math.cos(2 * Math.PI * (pl - .8)); P.bow = .05;
+    P.lU = -1.34; P.rU = 1.34; P.lX = .4 * fw + .04; P.rX = -.4 * fw + .04;
+    P.lL = -(.3 + .3 * Math.max(0, -fw)); P.rL = .3 + .3 * Math.max(0, fw); P.curl = .4;
+    P.hd = -P.hipY * .3; P.hx += .012 * low; return false },
   bow: (k, P) => { P.bow = Math.sin(Math.min(1, k / 1.6) * Math.PI) * .5; P.lX = P.rX = -.25 * P.bow / .5; P.lL = -.6; P.rL = .6; return k > 1.7 },
   think: (k, P) => { P.rU = 1.2; P.rX = -.6; P.rY = .65; P.rL = 1.9; P.rHandZ = -.2; P.curl = .6; P.tilt = .1; P.hd = .12; P.hx += .05; return k > 2.4 },
   nod: (k, P) => { P.hx += Math.sin(Math.min(k, 1.2) / 1.2 * Math.PI * 3) * .13; return k > 1.2 },
@@ -159,17 +195,23 @@ export class Avatar {
       if (so) so.scale.set(1 / b, 1, 1 / b);
       if (ua) { const p0 = ua.userData.p0 ??= ua.position.clone(), s0 = so ? (so.userData.p0 ??= so.position.clone()) : null, S = Math.abs(s0 ? s0.x : 0), C = Math.max(1e-4, Math.abs(p0.x)); ua.position.copy(p0).multiplyScalar(((S + C) * b * w - S * b) / C) }
       set(sdn + 'UpperArm', al * SDA, t * SDA, t * SDA); set(sdn + 'Hand', 1 / al, 1 / t, 1 / t);
-      set(sdn + 'UpperLeg', lt * SDL / p, ll * SDL, lt * SDL / pz); set(sdn + 'Foot', 1 / lt, 1 / ll, 1 / lt);
+      set(sdn + 'UpperLeg', lt * SDL / p, ll * SDL, lt * SDL / pz); this.legK = { pz, r: lt / (pz * ll) }; set(sdn + 'Foot', 1 / lt, 1 / ll, 1 / lt);
     }
     // 몸통·어깨가 넓은 체형은 팔꿈치가 몸통에 닿은 채 아래팔이 바깥으로 벌어져 보인다 → 가만히 설 때 아래팔을 그만큼 안쪽으로 모은다
     this.armIn = R ? 0 : Math.max(0, Math.min(.3, (b * w - .92) * .9));
     const h = R ? 1 : B.h, s0 = this.s0 ?? (this.s0 = this.vrm.scene.scale.x);
     this.vrm.scene.scale.setScalar(s0 * h);
     this.sdDrop = (this.hipY - this.footY) * (1 - ll * SDL) * h; this.vrm.scene.position.y = -this.sdDrop;
-    this.vrm.scene.updateMatrixWorld(true);
+    this.vrm.scene.updateMatrixWorld(true); this.legGeo();
   }
   // 의자에 앉기 (상담용): 허벅지 수평, 무릎 90°, 팔은 테이블 위
   sit(on) { this.sitting = !!on; this.seatY = this.kneeY - .02 }
+  // 걷기 속도(m/s): 다리 길이 × 보폭 각도 × 걸음 수. 배경·화면 이동을 이 값에 맞추면 발이 미끄러지지 않는다
+  walkSpeed(g = 1) { const A = WALK_A * (.75 + .25 * g); return 2 * (this.leg ? this.leg.w : .7) * Math.sin(A) * WALK_W * g / (2 * Math.PI * WALK_D) }
+  // 다리 치수(모델 단위): 허벅지 a, 정강이 b, 발목→발볼 앞 거리 fz, 발목 높이 fy, 실제 다리 길이 w
+  legGeo() { const hb = this.hb, w = n => { const o = hb(n); return o && o.getWorldPosition(new THREE.Vector3()) }, u = w('leftUpperLeg'), l = w('leftLowerLeg'), f = w('leftFoot'), t = w('leftToes'), hp = w('hips'); if (!u || !l || !f) return;
+    const sc = this.vrm.scene.getWorldScale(new THREE.Vector3()).y || 1, a = u.distanceTo(l) / sc, b = l.distanceTo(f) / sc;
+    this.leg = { a, b, fz: t ? Math.max(.03, Math.hypot(t.x - f.x, t.z - f.z) / sc) : (a + b) * .14, fy: t ? Math.max(.02, (f.y - t.y) / sc) : (a + b) * .07, lat: hp ? Math.hypot(u.x - hp.x, u.z - hp.z) / sc : .08, w: (a + b) * sc, pz: 1, r: 1, ...this.legK } }
   resetSprings() { const sb = this.vrm.springBoneManager; if (sb) { sb.setInitState?.(); sb.reset?.() } }
   setMix(ex = {}) { const em = this.vrm.expressionManager; if (!em) return; for (const k of ['happy', 'relaxed', 'surprised', 'sad', 'angry']) em.setValue(k, ex[k] || 0); this.expr = Object.keys(ex).sort((a, b) => ex[b] - ex[a])[0] || 'neutral' }
   emote(m) { this.mood = MOODS[m] ? m : null; this.moodT = 0; this.setMix(this.mood ? MOODS[m].ex : {}) }
@@ -195,27 +237,27 @@ export class Avatar {
   pose(dt, snap) {
     const S = this.v0 ? -1 : 1, H = this.vrm.humanoid, B = n => H.getNormalizedBoneNode(n);
     // 목표 자세로 부드럽게 다가간다 (동작 사이가 툭 끊기지 않게)
-    const k = snap || !dt ? 1 : 1 - Math.exp(-dt * 14);
+    const k = snap || !dt ? 1 : 1 - Math.exp(-dt * (this.act === 'walk' ? 14 + 46 * Math.min(1, this.actT / .35) : 14)); // 걷는 중엔 목표 자세를 거의 그대로 따라가야 발이 땅에서 안 뜬다
     const set = (n, x = 0, y = 0, z = 0) => { const b = B(n); if (!b) return; _e.set(x * S, y, z * S); _q.setFromEuler(_e); if (k >= 1) b.quaternion.copy(_q); else b.quaternion.slerp(_q, k) };
     const t = this.t, br = Math.sin(t * 1.6) * .5 + .5, sway = Math.sin(t * .55);
     const ai = this.armIn || 0, P = { lU: -1.3, rU: 1.3, lX: .04, rX: -.04, lY: 0, rY: 0, lL: -.22, rL: .22, lZ: -ai, rZ: ai, sp: .015 * br, hd: Math.sin(t * .7) * .05, hx: Math.sin(t * .9) * .025 + .03,
-      hip: 0, lLeg: 0, rLeg: 0, lKnee: 0, rKnee: 0, bow: 0, hipZ: sway * .02, curl: .3, rHandZ: 0, tilt: 0, point: 0 };
+      hip: 0, lLeg: 0, rLeg: 0, lKnee: 0, rKnee: 0, lFoot: null, rFoot: null, bow: 0, hipY: 0, hipZ: sway * .02, gait: this.gait || 1, leg: this.leg, curl: .3, rHandZ: 0, tilt: 0, point: 0 };
     if (this.mood && MOODS[this.mood] && this.act !== 'walk' && !this.sitting) { P.lZ = P.rZ = 0; MOODS[this.mood].p(P, t) }
     if (this.act) {
-      this.actT += dt; P.lZ = P.rZ = 0;
+      this.actT += dt * (this.act === 'walk' ? this.gait || 1 : 1); P.lZ = P.rZ = 0;
       if (ACTIONS[this.act](this.actT, P)) { if (this.act === 'win') this.setExpr(this.expr0 || 'neutral'); this.act = null; const f = this.then; this.then = null; f && f() }
     }
     if (this.sitting) { P.lZ = P.rZ = 0; P.lLeg = P.rLeg = -1.5; P.lKnee = P.rKnee = 1.5; P.hip = -(this.hipY - this.kneeY - .03) / (this.vrm.scene.scale.y || 1); P.hipZ *= .3;
       if (this.act === 'bow') P.bow *= .35;
       if (!this.act || /nod|shake|bow/.test(this.act)) { P.lX = P.rX = -.08; P.lU = -1.38; P.rU = 1.38; P.lL = -.8; P.rL = .8; P.curl = .35 }
       if (this.ride) { P.lX = P.rX = -1.0; P.lU = -1.15; P.rU = 1.15; P.lL = -.3; P.rL = .3; P.curl = .85 } }
-    set('hips', 0, 0, P.hipZ * .5);
+    set('hips', 0, P.hipY, P.hipZ * .5);
     set('leftUpperArm', P.lX, P.lY, P.lU); set('rightUpperArm', P.rX, P.rY, P.rU);
     set('leftLowerArm', 0, P.lL, P.lZ); set('rightLowerArm', 0, P.rL, P.rZ); set('rightHand', 0, 0, P.rHandZ); set('leftHand', 0, 0, 0);
-    set('spine', P.bow * .5 + P.sp * .05, 0, -P.hipZ * .6); set('chest', P.bow * .5 - P.sp * .05, 0, 0); set('upperChest', -P.sp * .04, 0, 0);
+    set('spine', P.bow * .5 + P.sp * .05, -P.hipY * .9, -P.hipZ * .6); set('chest', P.bow * .5 - P.sp * .05, -P.hipY * .6, 0); set('upperChest', -P.sp * .04, 0, 0);
     set('neck', P.hx, 0, 0); set('head', P.hx * .5, P.hd, P.hd * .3 + P.tilt);
     set('leftUpperLeg', P.lLeg, 0, -P.hipZ * .3); set('rightUpperLeg', P.rLeg, 0, -P.hipZ * .3); set('leftLowerLeg', P.lKnee, 0, 0); set('rightLowerLeg', P.rKnee, 0, 0);
-    set('leftFoot', this.sitting ? 0 : -P.lKnee * .3, 0, 0); set('rightFoot', this.sitting ? 0 : -P.rKnee * .3, 0, 0);
+    set('leftFoot', this.sitting ? 0 : P.lFoot ?? -P.lKnee * .3, 0, 0); set('rightFoot', this.sitting ? 0 : P.rFoot ?? -P.rKnee * .3, 0, 0);
     for (const side of ['left', 'right']) { const sg = side === 'left' ? 1 : -1;
       for (const f of FING) { const c = side === 'right' && P.point && f === 'Index' ? 0 : side === 'right' && P.point ? 1.1 : P.curl;
         for (const [s, m] of [['Proximal', 1], ['Intermediate', 1.1], ['Distal', .8]]) { const n = side + f + s; if (f === 'Thumb') set(n, 0, sg * c * .4 * m, 0); else set(n, 0, 0, sg * c * m * (f === 'Index' ? .8 : 1)) } } }
