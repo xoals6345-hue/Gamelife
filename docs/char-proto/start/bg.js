@@ -11,12 +11,12 @@ const rg = (stops, cx = .5, cy = .5, rad = .5) => { const k = id('r'); return [k
 function rnd(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296 }
 
 // ---------- 창밖 풍경 ----------
-// 창밖 풍경: 실사 사진(Poly Haven CC0 파노라마에서 잘라 낸 장면). 불러오기 전에는 벡터 그림.
+// 창밖 풍경: 실사 사진(Poly Haven CC0 파노라마에서 잘라 낸 장면)을 640px·64색 픽셀아트로 바꿔 또렷한 도트로 확대한다(흐릿한 확대 대신). 불러오기 전에는 벡터 그림.
 const PH = {}, PH_K = ['city-day', 'cafe-day', 'city-night', 'sea-day', 'harbor-sunset', 'mount-day', 'fields-day', 'trees-day', 'sea-sunset'];
-export const photosReady = Promise.all(PH_K.map(k => fetch(new URL(`./photos/${k}.jpg`, import.meta.url)).then(r => r.ok ? r.blob() : null).then(b => b && new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b) })).then(u => { if (u) PH[k] = u }).catch(() => { }))).then(() => { for (const k in cache) delete cache[k] });
+export const photosReady = Promise.all(PH_K.map(k => fetch(new URL(`./photos/${k}.png`, import.meta.url)).then(r => r.ok ? r.blob() : null).then(b => b && new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b) })).then(u => { if (u) PH[k] = u }).catch(() => { }))).then(() => { for (const k in cache) delete cache[k] });
 function view(kind, x, y, w, h, R) {
   let s = '', d = '';
-  if (PH[kind]) { const [gk, gd] = lg([['0', '#ffffff', .0], ['1', '#000000', .12]]); return { s: `<image href="${PH[kind]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>` + r(x, y, w, h, `url(#${gk})`), d: gd } }
+  if (PH[kind]) { const [gk, gd] = lg([['0', '#ffffff', .0], ['1', '#000000', .12]]); return { s: `<image href="${PH[kind]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" image-rendering="pixelated" style="image-rendering:pixelated"/>` + r(x, y, w, h, `url(#${gk})`), d: gd } }
   const sky = { day: [['0', '#7fb8ff'], ['.7', '#cfe6ff'], ['1', '#fff1d6']], sunset: [['0', '#3b3a7a'], ['.45', '#e9779a'], ['.8', '#ffb86b'], ['1', '#ffe0a6']], night: [['0', '#0b1030'], ['.7', '#26315e'], ['1', '#4a3d6e']], dusk: [['0', '#2b2d6b'], ['.6', '#8a5fa8'], ['1', '#ffb08a']] };
   const t = kind.split('-'), tone = t[1] || 'day', [gk, gd] = lg(sky[tone]); d += gd; s += r(x, y, w, h, `url(#${gk})`);
   if (tone === 'day') { s += el(x + w * .8, y + h * .2, 40, 14, '#fff', 'opacity=".8"') + el(x + w * .25, y + h * .3, 60, 16, '#fff', 'opacity=".7"') }
@@ -87,7 +87,17 @@ function room(o) {
 // 창으로 들어오는 빛줄기
 function rays(x, w, col = '#fff6dc', a = .18) { const [k, dd] = lg([['0', col, a], ['1', col, 0]]); return { d: dd, s: pa(`M${x} 80 L${x + w} 80 L${x + w + 380} ${H} L${x + 160} ${H} Z`, `url(#${k})`) } }
 // 화분
-const plant = (x, y, s = 1, pot = '#e9dccb') => { let o = pa(`M${x - 34 * s} ${y - 70 * s} L${x + 34 * s} ${y - 70 * s} L${x + 26 * s} ${y} L${x - 26 * s} ${y} Z`, pot) + r(x - 38 * s, y - 78 * s, 76 * s, 10 * s, pot, 'opacity=".9"'); const lv = ['#2f8f6a', '#3fae7c', '#247457']; for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + (i - 5) * .27, L = (90 + (i % 3) * 30) * s; o += el(x + Math.cos(a) * L * .55, y - 78 * s + Math.sin(a) * L * .55, 14 * s, L * .32, lv[i % 3], `transform="rotate(${a * 57.3 + 90} ${x + Math.cos(a) * L * .55} ${y - 78 * s + Math.sin(a) * L * .55})"`) } return el(x, y + 4, 44 * s, 8 * s, '#000', 'opacity=".18"') + o };
+// 화분: 잎마다 밝은 면/어두운 면 두 톤 + 가운데 잎맥 + 안쪽 잎은 어둡게(깊이) + 화분 하이라이트 (스타일라이즈드 게임 소품 방식)
+const plant = (x, y, s = 1, pot = '#e9dccb') => {
+  let o = pa(`M${x - 34 * s} ${y - 70 * s} L${x + 34 * s} ${y - 70 * s} L${x + 26 * s} ${y} L${x - 26 * s} ${y} Z`, pot) + pa(`M${x + 8 * s} ${y - 70 * s} L${x + 34 * s} ${y - 70 * s} L${x + 26 * s} ${y} L${x + 6 * s} ${y} Z`, '#000', 'opacity=".1"') + r(x - 38 * s, y - 78 * s, 76 * s, 10 * s, pot) + r(x - 38 * s, y - 70 * s, 76 * s, 3 * s, '#000', 'opacity=".12"') + r(x - 30 * s, y - 64 * s, 6 * s, 54 * s, '#fff', 'opacity=".25"');
+  const L1 = ['#3fae7c', '#4cbf86', '#36a06f'], L0 = ['#1f6b4c', '#247457', '#1b5e43'];
+  const leaf = (a, L, w, k, back) => { const bx = x, by = y - 74 * s, tx = bx + Math.cos(a) * L, ty = by + Math.sin(a) * L, nx = -Math.sin(a) * w, ny = Math.cos(a) * w, mx = (bx + tx) / 2, my = (by + ty) / 2 - L * .08;
+    const lt = back ? L0[k % 3] : L1[k % 3], dk = back ? '#16503a' : L0[k % 3];
+    return pa(`M${bx} ${by} Q${mx + nx} ${my + ny} ${tx} ${ty} Q${mx} ${my} ${bx} ${by} Z`, lt) + pa(`M${bx} ${by} Q${mx - nx} ${my - ny} ${tx} ${ty} Q${mx} ${my} ${bx} ${by} Z`, dk) + `<path d="M${bx} ${by} Q${mx} ${my} ${tx} ${ty}" stroke="${back ? '#2b7a58' : '#a6e3c0'}" stroke-width="${1.6 * s}" fill="none" opacity=".75"/>`;
+  };
+  for (let i = 0; i < 7; i++) o += leaf(-Math.PI / 2 + (i - 3) * .36 + .12, (80 + (i % 3) * 18) * s, 15 * s, i, 1);
+  for (let i = 0; i < 9; i++) o += leaf(-Math.PI / 2 + (i - 4) * .3, (98 + ((i * 7) % 3) * 22) * s, 17 * s, i, 0);
+  return el(x, y + 4, 44 * s, 8 * s, '#000', 'opacity=".18"') + o };
 const shadow = (x, y, w) => el(x, y, w, w * .12, '#000', 'opacity=".2"');
 const pendant = (x, y, c = '#ffd9a0', shade = '#2a2633') => { const [k, dd] = rg([['0', c, .55], ['1', c, 0]]); return { d: dd, s: r(x - 1, 0, 2, y - 20, '#2a2633') + pa(`M${x - 30} ${y} L${x - 14} ${y - 24} L${x + 14} ${y - 24} L${x + 30} ${y} Z`, shade) + el(x, y + 2, 14, 6, c) + el(x, y + 90, 130, 110, `url(#${k})`) } };
 const frame = (x, y, w, h, c1, c2) => rr(x, y, w, h, 4, '#3a2f2a') + r(x + 8, y + 8, w - 16, h - 16, c1) + pa(`M${x + 8} ${y + h - 8} L${x + w * .4} ${y + h * .45} L${x + w * .6} ${y + h * .65} L${x + w * .75} ${y + h * .5} L${x + w - 8} ${y + h - 8} Z`, c2) + el(x + w * .7, y + h * .3, 10, 10, '#fff3c4');

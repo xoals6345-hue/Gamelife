@@ -23,12 +23,57 @@ const ACTIONS = {
   win: (k, P) => { const b = Math.sin(k * 7); P.lU = .9 + b * .08; P.rU = -.9 - b * .08; P.lX = P.rX = -.25; P.lL = -.35; P.rL = .35; P.hip = Math.abs(Math.sin(k * 5.5)) * .05; P.curl = .95; return k > 2.6 },
   walk: (k, P) => { const w = Math.sin(k * 6); P.lLeg = w * .4; P.rLeg = -w * .4; P.lKnee = Math.max(0, -w) * .5; P.rKnee = Math.max(0, w) * .5; P.lX = w * .3; P.rX = -w * .3; P.hip = Math.abs(Math.cos(k * 6)) * .02; P.hipZ = 0; return k > 3 },
   bow: (k, P) => { P.bow = Math.sin(Math.min(1, k / 1.6) * Math.PI) * .5; P.lX = P.rX = -.25 * P.bow / .5; P.lL = -.6; P.rL = .6; return k > 1.7 },
-  think: (k, P) => { P.rU = 1.2; P.rX = -.75; P.rY = .5; P.rL = 2.35; P.rHandZ = -.2; P.curl = .6; P.tilt = .1; P.hd = .12; P.hx += .05; return k > 2.4 },
+  think: (k, P) => { P.rU = 1.2; P.rX = -.6; P.rY = .65; P.rL = 1.9; P.rHandZ = -.2; P.curl = .6; P.tilt = .1; P.hd = .12; P.hx += .05; return k > 2.4 },
   nod: (k, P) => { P.hx += Math.sin(Math.min(k, 1.2) / 1.2 * Math.PI * 3) * .13; return k > 1.2 },
   shake: (k, P) => { P.hd = Math.sin(Math.min(k, 1.2) / 1.2 * Math.PI * 4) * .22; return k > 1.2 },
   point: (k, P) => { P.rU = 1.3; P.rX = -1.35; P.rY = .25; P.rL = .1; P.point = 1; P.tilt = -.04; return k > 2 },
   happy: (k, P) => { P.hip = Math.abs(Math.sin(k * 7)) * .03; P.lL = -.5; P.rL = .5; P.tilt = Math.sin(k * 4) * .06; return k > 1.4 },
 };
+
+
+/* 대화 감정(무드) 10종: 표정 섞기 + 계속 유지되는 자세. 짧은 동작(ACTIONS)이 오면 그 위에 덮인다.
+   대사 흐름에 맞춰 emote(이름)으로 바꾼다. */
+export const MOODS = {
+  smile: { n: '미소', ex: { happy: .6 }, p: (P, t) => { P.lU = -1.2; P.rU = 1.2; P.lX = P.rX = -.38; P.lL = -1.0; P.rL = 1.0; P.lY = -.35; P.rY = .35; P.curl = .45; P.tilt = .07 + Math.sin(t * 1.3) * .02 } },
+  laugh: { n: '웃음', ex: { happy: 1 }, p: (P, t) => { const b = Math.abs(Math.sin(t * 7)); P.hip = b * .012; P.rU = 1.12; P.rX = -.7; P.rY = .6; P.rL = 1.6; P.curl = .7; P.lU = -1.25; P.lX = -.2; P.lL = -.7; P.hx -= .06 + b * .03; P.tilt = .1 } },
+  serious: { n: '진지', ex: { neutral: 1 }, p: P => { P.lU = -1.15; P.rU = 1.15; P.lX = P.rX = -.62; P.lY = -.8; P.rY = .8; P.lL = -1.55; P.rL = 1.55; P.curl = .8; P.hx += .02; P.hd = 0 } },
+  sad: { n: '슬픔', ex: { sad: .9 }, p: P => { P.hx += .24; P.lU = -1.42; P.rU = 1.42; P.lX = P.rX = -.22; P.lY = -.3; P.rY = .3; P.lL = -.45; P.rL = .45; P.curl = .2; P.bow = .07; P.tilt = -.05 } },
+  angry: { n: '화남', ex: { angry: .95 }, p: P => { P.lU = -.95; P.rU = .95; P.lX = P.rX = .35; P.lL = -1.75; P.rL = 1.75; P.curl = 1.1; P.hx -= .05; P.hd = 0 } },
+  surprised: { n: '놀람', ex: { surprised: 1 }, p: (P, t) => { P.lU = -1.0; P.rU = 1.0; P.lX = P.rX = -.55; P.lL = -1.6; P.rL = 1.6; P.curl = .05; P.hx -= .08; P.hip = .01 } },
+  shy: { n: '수줍음', ex: { happy: .35, relaxed: .45 }, p: (P, t) => { P.lU = -1.25; P.rU = 1.25; P.lX = P.rX = .5; P.lL = -.7; P.rL = .7; P.hx += .14; P.tilt = .13; P.hipZ = Math.sin(t * 1.6) * .045; P.lKnee = .12 } },
+  worry: { n: '고민', ex: { sad: .45 }, p: P => { P.rU = 1.2; P.rX = -.6; P.rY = .65; P.rL = 1.9; P.rHandZ = -.2; P.curl = .6; P.tilt = .1; P.hd = .12; P.lU = -1.2; P.lX = -.55; P.lY = -.5; P.lL = -1.5 } },
+  confident: { n: '자신감', ex: { happy: .45 }, p: P => { P.rU = 1.2; P.rX = -.5; P.rY = .75; P.rL = 1.65; P.curl = .9; P.lU = -.95; P.lX = .35; P.lL = -1.75; P.hx -= .06 } },
+  explain: { n: '설명', ex: { happy: .2 }, p: (P, t) => { P.rU = .95; P.rX = -.85; P.rL = .8 + Math.sin(t * 3) * .18; P.rHandZ = .35; P.curl = .1; P.tilt = .04 } },
+};
+// 대사 내용으로 무드를 고른다 (태그가 없을 때)
+export function moodOf(t = '') {
+  t = String(t);
+  if (/ㅋㅋ|하하|ㅎㅎ|웃기/.test(t)) return 'laugh';
+  if (/헉|어\?!|진짜요\?|정말요\?|세상에|와[,!]|뭐라고|깜짝/.test(t)) return 'surprised';
+  if (/화나|짜증|그만|됐어요|싫|불쾌|이게 뭐/.test(t)) return 'angry';
+  if (/죄송|미안|슬프|힘들|우울|아파|속상|ㅠ/.test(t)) return 'sad';
+  if (/고마|감사|부끄|칭찬|덕분/.test(t)) return 'shy';
+  if (/걱정|고민|글쎄|흠|음…|잘 모르|어쩌|불안/.test(t)) return 'worry';
+  if (/이긴다|자신|맡겨|꼭|해낼|문제없|내가/.test(t)) return 'confident';
+  if (/중요|기억해|해야|원칙|조심|명심/.test(t)) return 'serious';
+  if (/예를 들|그러니까|첫째|방법|설명|이렇게|거든요/.test(t)) return 'explain';
+  if (/!|좋아|반가|안녕|축하|최고|💛|😊/.test(t)) return 'smile';
+  return /\?$/.test(t.trim()) ? 'explain' : 'smile';
+}
+
+
+// 체형 값 계산: 성별 기본 + 나이·키 + 세부 조절(1 = 기본). 반환값은 뼈 배율.
+export const BODY_KEYS = [['age', '나이', 18, 65, 1], ['ht', '키(cm)', 148, 192, 1], ['sh', '어깨 너비', .85, 1.2, .01], ['tr', '몸통 두께', .85, 1.25, .01], ['arm', '팔 두께', .8, 1.3, .01], ['armL', '팔 길이', .9, 1.1, .01], ['hip', '골반 너비', .85, 1.2, .01], ['leg', '다리 두께', .85, 1.25, .01], ['legL', '다리 길이', .9, 1.12, .01]];
+export function bodyBase(g) { return g === 'm' ? { age: 30, ht: 176, sh: 1, tr: 1, arm: 1, armL: 1, hip: 1, leg: 1, legL: 1 } : { age: 27, ht: 162, sh: 1, tr: 1, arm: 1, armL: 1, hip: 1, leg: 1, legL: 1 } }
+export function bodyScale(g, bp, ident) {
+  if (ident) return { h: 1, head: 1, sh: 1, tr: 1, arm: 1, armL: 1, hip: 1, leg: 1, legL: 1 };
+  const m = g === 'm', d = { ...bodyBase(g), ...(bp || {}) };
+  // 성별 차이(기본 체형): 남자는 어깨·몸통·팔이 넓고 굵게, 골반은 좁게 / 여자는 어깨 좁고 골반 넓게, 팔은 가늘게
+  const G = m ? { sh: 1.13, tr: 1.1, arm: 1.2, hip: .93, leg: 1.07 } : { sh: .95, tr: .95, arm: .9, hip: 1.1, leg: 1.02 };
+  // 나이: 20대 초반은 머리가 조금 크고 팔다리 가늘게, 40대 이후는 몸통이 조금 두껍게
+  const a = d.age, young = Math.max(0, (24 - a) / 6), mid = Math.max(0, Math.min(1, (a - 38) / 20));
+  return { h: d.ht / (m ? 172 : 160), head: 1 + young * .04, sh: G.sh * d.sh, tr: G.tr * d.tr * (1 + mid * .06), arm: G.arm * d.arm * (1 - young * .04), armL: d.armL, hip: G.hip * d.hip, leg: G.leg * d.leg * (1 - young * .03), legL: d.legL };
+}
 
 export class Avatar {
   // opts: { scale, headScale, hairFrom: ArrayBuffer(머리를 빌려 올 다른 VRoid 파일) }
@@ -42,7 +87,8 @@ export class Avatar {
     this.vrm = v; this.v0 = v.meta && v.meta.metaVersion === '0';
     this.scene = new THREE.Group(); this.scene.add(v.scene); // 바깥 그룹으로만 옮기고 돌린다 (VRM0은 안쪽이 180° 돌아가 있음)
     if (opts.scale) v.scene.scale.setScalar(opts.scale); // 키 맞추기 (옷·소품 재기 전에)
-    v.scene.traverse(o => { o.frustumCulled = false });
+    // 컷아웃(알파 테스트) 재질: 레이스·머리카락 가장자리가 계단·점으로 깨지지 않게 MSAA 알파-커버리지로 부드럽게
+    v.scene.traverse(o => { o.frustumCulled = false; if (o.material) for (const m of [].concat(o.material)) if (m.alphaTest > 0 || m.transparent === false && m.map && /HAIR|CLOTH/i.test(m.name)) { m.alphaToCoverage = true; m.needsUpdate = true } });
     v.scene.updateMatrixWorld(true);
     this.lookT = new THREE.Object3D(); if (v.lookAt) v.lookAt.target = this.lookT;
     this.act = null; this.actT = 0; this.expr = 'neutral'; this.t = Math.random() * 10; this.blinkT = 1 + Math.random() * 2; this.glance = 0; this.glanceT = 2; this.look = {};
@@ -92,22 +138,41 @@ export class Avatar {
   }
   // SD(미니) 비율: 같은 모델에서 머리를 키우고 팔다리를 줄인다 (사무실 2.5D 화면용)
   sd(on, quiet) {
-    on = !!on; if (on === !!this.isSD) return; this.isSD = on; const hb = this.hb;
-    hb('head').scale.setScalar(this.hs0 * (on ? 1.85 : 1));
-    for (const n of ['leftUpperLeg', 'rightUpperLeg']) hb(n)?.scale.setScalar(on ? .7 : 1);
-    for (const n of ['leftUpperArm', 'rightUpperArm']) hb(n)?.scale.setScalar(on ? .8 : 1);
-    this.sdDrop = on ? (this.hipY - this.footY) * .3 : 0; this.vrm.scene.position.y = -this.sdDrop;
-    this.vrm.scene.updateMatrixWorld(true); if (!quiet) this.resetSprings();
+    on = !!on; if (on === !!this.isSD) return; this.isSD = on; this.scales();
+    if (!quiet) this.resetSprings();
+  }
+  // 체형: 키·나이·어깨·몸통·팔·골반·다리(굵기/길이)를 뼈 크기로 조절. 성별 기본값이 다르다(남: 넓은 어깨·굵은 몸통·팔).
+  // 자식 뼈는 부모 크기를 물려받으므로, 원하는 '최종' 크기가 되도록 부모 몫을 나눠 준다 (예: 팔은 몸통·어깨가 넓어진 만큼 되돌림).
+  body(bp) { this.bodyP = bp ? { ...bp } : null; this.scales(); this.resetSprings() }
+  bodyVals() { return bodyScale(this.c && this.c.g, this.bodyP) }
+  scales() {
+    const hb = this.hb, R = this._rest, sd = !R && this.isSD, B = R ? bodyScale(null, null, true) : this.bodyVals();
+    const SDH = sd ? 1.38 : 1, SDL = sd ? .86 : 1, SDA = sd ? .9 : 1;
+    const set = (n, x, y, z) => { const o = hb(n); if (o) o.scale.set(x, y, z) };
+    const p = B.hip, pz = (p + 1) / 2, b = B.tr, w = B.sh, t = B.arm, al = B.armL, lt = B.leg, ll = B.legL;
+    set('hips', p, 1, pz); set('spine', b / p, 1, b / pz); set('neck', 1 / b, 1, 1 / b);
+    const hd = this.hs0 * B.head * SDH; set('head', hd, hd, hd);
+    for (const sdn of ['left', 'right']) {
+      set(sdn + 'Shoulder', w, 1, 1);
+      set(sdn + 'UpperArm', al * SDA / (b * w), t * SDA, t * SDA / b); set(sdn + 'Hand', 1 / al, 1 / t, 1 / t);
+      set(sdn + 'UpperLeg', lt * SDL / p, ll * SDL, lt * SDL / pz); set(sdn + 'Foot', 1 / lt, 1 / ll, 1 / lt);
+    }
+    const h = R ? 1 : B.h, s0 = this.s0 ?? (this.s0 = this.vrm.scene.scale.x);
+    this.vrm.scene.scale.setScalar(s0 * h);
+    this.sdDrop = (this.hipY - this.footY) * (1 - ll * SDL) * h; this.vrm.scene.position.y = -this.sdDrop;
+    this.vrm.scene.updateMatrixWorld(true);
   }
   // 의자에 앉기 (상담용): 허벅지 수평, 무릎 90°, 팔은 테이블 위
   sit(on) { this.sitting = !!on; this.seatY = this.kneeY - .02 }
   resetSprings() { const sb = this.vrm.springBoneManager; if (sb) { sb.setInitState?.(); sb.reset?.() } }
+  setMix(ex = {}) { const em = this.vrm.expressionManager; if (!em) return; for (const k of ['happy', 'relaxed', 'surprised', 'sad', 'angry']) em.setValue(k, ex[k] || 0); this.expr = Object.keys(ex).sort((a, b) => ex[b] - ex[a])[0] || 'neutral' }
+  emote(m) { this.mood = MOODS[m] ? m : null; this.moodT = 0; this.setMix(this.mood ? MOODS[m].ex : {}) }
   setExpr(e) { this.expr = e; const em = this.vrm.expressionManager; if (!em) return; for (const k of ['happy', 'relaxed', 'surprised', 'sad', 'angry']) em.setValue(k, k === e ? 1 : 0) }
   play(a, then) { this.act = ACTIONS[a] ? a : null; this.actT = 0; this.then = then; if (a === 'win') { this.expr0 = this.expr; this.setExpr('happy') } if (!this.act && then) then() }
   // 순간 이동 뒤에는 머리카락 물리를 리셋해서 머리가 휘날리지 않게
   moved() { this.vrm.scene.updateMatrixWorld(true); this.vrm.springBoneManager?.reset?.() }
   // 옷을 몸에 맞출 때는 원점·정면·원래 비율(SD 끔) 상태여야 하므로 잠시 되돌린다 — SD 상태로 맞추면 옷 아래쪽이 허리 위에서 잘린다
-  rest(fn) { const s = this.scene, p = s.position.clone(), r = s.rotation.y, vis = s.visible, sd0 = this.isSD; if (sd0) this.sd(false, 1); s.position.set(0, 0, 0); s.rotation.y = 0; s.updateMatrixWorld(true); try { fn() } finally { if (sd0) this.sd(true, 1); s.position.copy(p); s.rotation.y = r; s.visible = vis; s.updateMatrixWorld(true); this.moved() } }
+  rest(fn) { const s = this.scene, p = s.position.clone(), r = s.rotation.y, vis = s.visible, sd0 = this.isSD; this._rest = 1; this.scales(); s.position.set(0, 0, 0); s.rotation.y = 0; s.updateMatrixWorld(true); try { fn() } finally { this._rest = 0; this.scales(); s.position.copy(p); s.rotation.y = r; s.visible = vis; s.updateMatrixWorld(true); this.moved() } }
   wear(slot, id, c, c2, pat) { this.rest(() => this.ward.set(slot, id, c, c2, pat)) }
   acc(slot, id, c) { this.rest(() => this.dresser.set(slot, id, c)) }
   headPos(v = new THREE.Vector3()) { return this.head.getWorldPosition(v) }
@@ -117,8 +182,9 @@ export class Avatar {
     for (const k in WEAR) { const w = (st.wear || {})[k]; this.ward.set(k, w ? w[0] : null, w && w[1], w && w[2], w && w[3]) }
     for (const s of SLOTS) { const a = (st.acc || {})[s.k]; this.dresser.set(s.k, a ? a[0] : null, a && a[1]) }
     for (const k of ['skin', 'HAIR', 'EyeIris', 'Tops', 'Bottoms', 'Shoes']) this.setLook(k, (st.look || {})[k] || null);
+    if (st.body !== undefined) { this.bodyP = st.body ? { ...st.body } : null; if (this.c) this.scales() }
   }
-  state() { return { wear: this.ward.state(), acc: this.dresser.state(), look: { ...this.look } } }
+  state() { return { wear: this.ward.state(), acc: this.dresser.state(), look: { ...this.look }, body: this.bodyP ? { ...this.bodyP } : null } }
   setLook(k, v) { if (v) this.look[k] = v; else delete this.look[k]; if (k === 'skin') this.paint.skinTone(v); else this.paint.paint(k, v) }
   pose(dt, snap) {
     const S = this.v0 ? -1 : 1, H = this.vrm.humanoid, B = n => H.getNormalizedBoneNode(n);
@@ -128,6 +194,7 @@ export class Avatar {
     const t = this.t, br = Math.sin(t * 1.6) * .5 + .5, sway = Math.sin(t * .55);
     const P = { lU: -1.3, rU: 1.3, lX: .04, rX: -.04, lY: 0, rY: 0, lL: -.22, rL: .22, sp: .015 * br, hd: Math.sin(t * .7) * .05, hx: Math.sin(t * .9) * .025 + .03,
       hip: 0, lLeg: 0, rLeg: 0, lKnee: 0, rKnee: 0, bow: 0, hipZ: sway * .02, curl: .3, rHandZ: 0, tilt: 0, point: 0 };
+    if (this.mood && MOODS[this.mood] && this.act !== 'walk' && !this.sitting) MOODS[this.mood].p(P, t);
     if (this.act) {
       this.actT += dt;
       if (ACTIONS[this.act](this.actT, P)) { if (this.act === 'win') this.setExpr(this.expr0 || 'neutral'); this.act = null; const f = this.then; this.then = null; f && f() }
@@ -154,7 +221,7 @@ export class Avatar {
     if (this.lookAt) this.lookT.position.copy(this.lookAt); else if (cam) this.lookT.position.copy(cam.position); if (this.glance && this.off) this.lookT.position.add(this.off);
     this.lookT.updateMatrixWorld();
     this.blinkT -= dt; const bl = this.blinkT < 0 ? Math.sin(Math.min(1, -this.blinkT / .15) * Math.PI) : 0; if (this.blinkT < -.15) this.blinkT = 2 + Math.random() * 3.5;
-    const em = this.vrm.expressionManager; if (em) { em.setValue('blink', this.expr === 'happy' ? 0 : bl); if (this.expr === 'neutral') em.setValue('relaxed', .15) }
+    const em = this.vrm.expressionManager; if (em) { em.setValue('blink', this.expr === 'happy' ? 0 : bl); if (this.expr === 'neutral' && !this.mood) em.setValue('relaxed', .15) }
     this.vrm.update(Math.min(dt, 1 / 30)); this.dresser.tick(dt);
   }
   dispose() { this.scene.removeFromParent(); VRMUtils.deepDispose(this.vrm.scene) }
