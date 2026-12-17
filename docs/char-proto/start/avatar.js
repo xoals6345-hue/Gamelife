@@ -153,10 +153,16 @@ export class Avatar {
     set('hips', p, 1, pz); set('spine', b / p, 1, b / pz); set('neck', 1 / b, 1, 1 / b);
     const hd = this.hs0 * B.head * SDH; set('head', hd, hd, hd);
     for (const sdn of ['left', 'right']) {
-      set(sdn + 'Shoulder', w, 1, 1);
-      set(sdn + 'UpperArm', al * SDA / (b * w), t * SDA, t * SDA / b); set(sdn + 'Hand', 1 / al, 1 / t, 1 / t);
+      // 어깨뼈를 옆으로 늘리면 그 늘어남이 팔 좌표계에 그대로 물려져, 팔을 내리면 바깥으로 벌어지고 짧아진다(A자 자세처럼 보임).
+      // → 어깨뼈에서 몸통 폭 배율을 되돌려 팔 좌표계를 균일(1:1:1)하게 두고, 어깨 너비는 위팔 관절을 바깥으로 '옮겨서' 만든다.
+      const so = hb(sdn + 'Shoulder'), ua = hb(sdn + 'UpperArm');
+      if (so) so.scale.set(1 / b, 1, 1 / b);
+      if (ua) { const p0 = ua.userData.p0 ??= ua.position.clone(), s0 = so ? (so.userData.p0 ??= so.position.clone()) : null, S = Math.abs(s0 ? s0.x : 0), C = Math.max(1e-4, Math.abs(p0.x)); ua.position.copy(p0).multiplyScalar(((S + C) * b * w - S * b) / C) }
+      set(sdn + 'UpperArm', al * SDA, t * SDA, t * SDA); set(sdn + 'Hand', 1 / al, 1 / t, 1 / t);
       set(sdn + 'UpperLeg', lt * SDL / p, ll * SDL, lt * SDL / pz); set(sdn + 'Foot', 1 / lt, 1 / ll, 1 / lt);
     }
+    // 몸통·어깨가 넓은 체형은 팔꿈치가 몸통에 닿은 채 아래팔이 바깥으로 벌어져 보인다 → 가만히 설 때 아래팔을 그만큼 안쪽으로 모은다
+    this.armIn = R ? 0 : Math.max(0, Math.min(.3, (b * w - .92) * .9));
     const h = R ? 1 : B.h, s0 = this.s0 ?? (this.s0 = this.vrm.scene.scale.x);
     this.vrm.scene.scale.setScalar(s0 * h);
     this.sdDrop = (this.hipY - this.footY) * (1 - ll * SDL) * h; this.vrm.scene.position.y = -this.sdDrop;
@@ -192,20 +198,20 @@ export class Avatar {
     const k = snap || !dt ? 1 : 1 - Math.exp(-dt * 14);
     const set = (n, x = 0, y = 0, z = 0) => { const b = B(n); if (!b) return; _e.set(x * S, y, z * S); _q.setFromEuler(_e); if (k >= 1) b.quaternion.copy(_q); else b.quaternion.slerp(_q, k) };
     const t = this.t, br = Math.sin(t * 1.6) * .5 + .5, sway = Math.sin(t * .55);
-    const P = { lU: -1.3, rU: 1.3, lX: .04, rX: -.04, lY: 0, rY: 0, lL: -.22, rL: .22, sp: .015 * br, hd: Math.sin(t * .7) * .05, hx: Math.sin(t * .9) * .025 + .03,
+    const ai = this.armIn || 0, P = { lU: -1.3, rU: 1.3, lX: .04, rX: -.04, lY: 0, rY: 0, lL: -.22, rL: .22, lZ: -ai, rZ: ai, sp: .015 * br, hd: Math.sin(t * .7) * .05, hx: Math.sin(t * .9) * .025 + .03,
       hip: 0, lLeg: 0, rLeg: 0, lKnee: 0, rKnee: 0, bow: 0, hipZ: sway * .02, curl: .3, rHandZ: 0, tilt: 0, point: 0 };
-    if (this.mood && MOODS[this.mood] && this.act !== 'walk' && !this.sitting) MOODS[this.mood].p(P, t);
+    if (this.mood && MOODS[this.mood] && this.act !== 'walk' && !this.sitting) { P.lZ = P.rZ = 0; MOODS[this.mood].p(P, t) }
     if (this.act) {
-      this.actT += dt;
+      this.actT += dt; P.lZ = P.rZ = 0;
       if (ACTIONS[this.act](this.actT, P)) { if (this.act === 'win') this.setExpr(this.expr0 || 'neutral'); this.act = null; const f = this.then; this.then = null; f && f() }
     }
-    if (this.sitting) { P.lLeg = P.rLeg = -1.5; P.lKnee = P.rKnee = 1.5; P.hip = -(this.hipY - this.kneeY - .03) / (this.vrm.scene.scale.y || 1); P.hipZ *= .3;
+    if (this.sitting) { P.lZ = P.rZ = 0; P.lLeg = P.rLeg = -1.5; P.lKnee = P.rKnee = 1.5; P.hip = -(this.hipY - this.kneeY - .03) / (this.vrm.scene.scale.y || 1); P.hipZ *= .3;
       if (this.act === 'bow') P.bow *= .35;
       if (!this.act || /nod|shake|bow/.test(this.act)) { P.lX = P.rX = -.08; P.lU = -1.38; P.rU = 1.38; P.lL = -.8; P.rL = .8; P.curl = .35 }
       if (this.ride) { P.lX = P.rX = -1.0; P.lU = -1.15; P.rU = 1.15; P.lL = -.3; P.rL = .3; P.curl = .85 } }
     set('hips', 0, 0, P.hipZ * .5);
     set('leftUpperArm', P.lX, P.lY, P.lU); set('rightUpperArm', P.rX, P.rY, P.rU);
-    set('leftLowerArm', 0, P.lL, 0); set('rightLowerArm', 0, P.rL, 0); set('rightHand', 0, 0, P.rHandZ); set('leftHand', 0, 0, 0);
+    set('leftLowerArm', 0, P.lL, P.lZ); set('rightLowerArm', 0, P.rL, P.rZ); set('rightHand', 0, 0, P.rHandZ); set('leftHand', 0, 0, 0);
     set('spine', P.bow * .5 + P.sp * .05, 0, -P.hipZ * .6); set('chest', P.bow * .5 - P.sp * .05, 0, 0); set('upperChest', -P.sp * .04, 0, 0);
     set('neck', P.hx, 0, 0); set('head', P.hx * .5, P.hd, P.hd * .3 + P.tilt);
     set('leftUpperLeg', P.lLeg, 0, -P.hipZ * .3); set('rightUpperLeg', P.rLeg, 0, -P.hipZ * .3); set('leftLowerLeg', P.lKnee, 0, 0); set('rightLowerLeg', P.rKnee, 0, 0);

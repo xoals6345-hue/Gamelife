@@ -10,6 +10,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #view{position:fixed;inset:0}#view canvas{position:relative;display:block;width:100%;height:100%;touch-action:none}
 #bg{position:absolute;inset:0 -5%;background:#141022}#bg i{position:absolute;inset:0;background-size:cover;background-position:center bottom;opacity:0;transition:opacity .7s}#bg i.on{opacity:1}
+@media (max-aspect-ratio:3/4){#bg i{background-size:auto 112%}} /* 세로 화면: 천장을 조금 더 잘라 벽·바닥 위주로 */
 #trip{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;transition:opacity .3s;overflow:hidden;background:linear-gradient(#a9d8ff,#e9f5ff 58%,#cfe8b8 58%,#b6d99a)}
 #trip.on3{opacity:1;pointer-events:auto;background:none}#trip.on3 .tl{top:14%}
 #trip.on{opacity:1;pointer-events:auto}#trip.night{background:linear-gradient(#1d2450,#4a3d6e 58%,#2a3a3a 58%,#1f2d2b)}
@@ -1335,14 +1336,15 @@ let WALK = null;
 function buildWalk() {
   const B = BR[S.br || 'vision'], cur = curEp(), story = cur && cur.C.rank <= S.rank, pc = promoCheck(), exam = (S.rank >= 1 && !S.cls) || (pc && !pc.miss.length);
   const L = document.createElement('div'); L.className = 'walk'; ui.prepend(L);
-  const Wd = innerWidth, Ht = innerHeight, sc = Math.max(Wd * 1.1 / 1600, Ht / 900), floorTop = Ht - 300 * sc, bar = Wd <= 620 ? 140 : 96;
-  const base = Math.min(floorTop + (Ht - floorTop) * .62, Ht - bar - 8), sw = Math.max(66, Math.min(130, Ht * .17, Wd * .19)), wall = Math.max(140, Math.min(floorTop - 6, base - sw * 1.53 - 36)), nar = Wd < 700;
+  const Wd = innerWidth, Ht = innerHeight, port = matchMedia('(max-aspect-ratio:3/4)').matches, sc = Math.max(Wd * 1.1 / 1600, Ht * (port ? 1.12 : 1) / 900), floorTop = Ht - 300 * sc, bar = Wd <= 620 ? 140 : 96;
+  // 배경(bg.js 사무실)은 눈높이 238cm·지평선 y430의 원근으로 그려져 있다 → 키 165cm 캐릭터가 화면 높이 hh로 보이는 깊이에 발을 둔다
+  const sw = Math.max(66, Math.min(130, Ht * .17, Wd * .19)), hh = Math.max(sw * 1.7, Math.min(Ht * (port ? .24 : .19), Wd * .5)), base = Math.min(Ht - (900 - (430 + 238 * (hh / sc) / 165)) * sc, Ht - bar - 8), wall = Math.max(140, Math.min(floorTop - 6, base - Math.max(sw * 1.53 + 36, hh + 24))), nar = Wd < 700;
   L.style.setProperty('--sw', sw + 'px');
   const lead = S.br === 'vision' ? '한결 팀장' : B.boss, mates = (S.team || []).slice(-2);
   const E = [
-    { k: 'lead', n: lead, a: cast.lead, x: nar ? .17 : .34, mk: story ? '❗' : exam ? '🎓' : '', role: S.br === 'vision' ? '팀장 · 멘토' : '지점장' },
-    { k: 'riv', n: '동기 서진', a: cast.riv, x: nar ? .86 : .68, mk: '', role: '라이벌 동기' },
-    ...mates.map((m, i) => ({ k: 'mate' + i, n: m.n, mate: m, a: cast.pool[(i + 1) % cast.pool.length], x: nar ? .6 - i * .1 : .8 + i * .1, role: '우리 팀원' })).filter((e, i, A) => A.findIndex(x => x.a === e.a) === i),
+    { k: 'lead', n: lead, a: cast.lead, x: nar ? .13 : .34, mk: story ? '❗' : exam ? '🎓' : '', role: S.br === 'vision' ? '팀장 · 멘토' : '지점장' },
+    { k: 'riv', n: '동기 서진', a: cast.riv, x: nar ? .88 : .68, mk: '', role: '라이벌 동기' },
+    ...mates.map((m, i) => ({ k: 'mate' + i, n: m.n, mate: m, a: cast.pool[(i + 1) % cast.pool.length], x: nar ? .64 - i * .13 : .8 + i * .1, role: '우리 팀원' })).filter((e, i, A) => A.findIndex(x => x.a === e.a) === i),
   ];
   const O = [
     { n: '🚪 출입문', x: .05, fn: doorMenu, mk: S.miss[S.br] ? '' : '⭐' }, { n: '📅 씻플랜', x: .19, fn: calPanel, mk: S.cal && S.cal[S.day] && S.cal[S.day].some(e => !e.done) ? '❗' : '' },
@@ -1351,12 +1353,12 @@ function buildWalk() {
   for (const o of O) { const d = document.createElement('div'); d.className = 'sign'; const [ic, ...lb] = o.n.split(' '); d.innerHTML = `<b>${ic}</b><span>${lb.join(' ')}</span>` + (o.mk ? `<i class="mk">${o.mk}</i>` : ''); const sx = nar ? [.11, .37, .63, .89][O.indexOf(o)] : o.x; o.px = Math.max(48, Math.min(Wd - 48, sx * Wd)); o.el = d; d.style.left = o.px + 'px'; d.style.top = wall + 'px'; d.onclick = ev => { ev.stopPropagation(); walkTo(o.x * Wd + (o.x < .5 ? 50 : -50), () => o.fn()) }; L.appendChild(d) }
   // 2.5D: 진짜 3D 모델을 SD(미니) 비율로 바꿔 배경 바닥 위를 걷게 한다
   const ALL = [me, ...E.map(e => e.a)]; show(ALL); ALL.forEach(a => a.sd(true)); me.scene.position.set(0, 0, 0); me.update(0, cam);
-  const hgt = me.headPos(V(0, 0, 0)).y + .2, tn = Math.tan(cam.fov / 2 * Math.PI / 180), hh = Math.max(sw * 1.7, Math.min(Ht * .19, Wd * .36)), dist = hgt * Ht / (2 * tn * hh), camY = (base / Ht - .5) * 2 * dist * tn;
+  const hgt = me.headPos(V(0, 0, 0)).y + .2, tn = Math.tan(cam.fov / 2 * Math.PI / 180), dist = hgt * Ht / (2 * tn * hh), camY = (base / Ht - .5) * 2 * dist * tn;
   shot([0, camY, dist], [0, camY, 0], true); const toW = px => (px / Wd * 2 - 1) * dist * tn * (Wd / Ht);
   L.style.setProperty('--hw', sw * .62 + 'px'); L.style.setProperty('--hh', hh + 'px');
   const mk = (e) => { const d = document.createElement('div'); d.className = 'spr h3' + (e.me ? ' me' : ''); d.innerHTML = `<span class="nm">${esc(e.n)}</span>${e.mk ? `<span class="mk">${e.mk}</span>` : ''}<i class="fl"></i>`; d.style.left = e.x * Wd + 'px'; d.style.top = base + 'px'; L.appendChild(d); return d };
   for (const e of E) { e.el = mk(e); e.px = e.x * Wd; e.el.dataset.k = e.k; e.el.onclick = ev => { ev.stopPropagation(); walkTo(e.px + (WALK.p.x < e.px ? -sw * .75 : sw * .75), () => talk(e)) } }
-  const P = { n: S.name, x: .45, me: 1, a: me }; P.el = mk(P); P.x = .45 * Wd;
+  const px0 = nar ? .38 : .45, P = { n: S.name, x: px0, me: 1, a: me }; P.el = mk(P); P.x = px0 * Wd;
   const put = (a, px, mv, face) => { a.scene.position.set(toW(px), 0, 0); const t = mv ? Math.sign(mv) * 1.25 : face; a.scene.rotation.y += (t - a.scene.rotation.y) * .2; if (mv && a.act !== 'walk') a.play('walk'); if (!mv && a.act === 'walk') a.act = null };
   const tip = document.createElement('div'); tip.className = 'wtip'; tip.textContent = matchMedia('(pointer:coarse)').matches ? '👆 바닥을 누르면 걸어가요 · 가까이 가면 대화 버튼이 떠요' : '👆 바닥 클릭 또는 ←→ 로 이동 · 가까이 가서 Space'; L.appendChild(tip); setTimeout(() => tip.remove(), 4200);
   WALK = { L, p: P, E, tx: P.x, cb: null, base };

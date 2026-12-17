@@ -13,10 +13,10 @@ function rnd(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1
 // ---------- 창밖 풍경 ----------
 // 창밖 풍경: 실사 사진(Poly Haven CC0 파노라마에서 잘라 낸 장면)을 640px·64색 픽셀아트로 바꿔 또렷한 도트로 확대한다(흐릿한 확대 대신). 불러오기 전에는 벡터 그림.
 const PH = {}, PH_K = ['city-day', 'cafe-day', 'city-night', 'sea-day', 'harbor-sunset', 'mount-day', 'fields-day', 'trees-day', 'sea-sunset'];
-export const photosReady = Promise.all(PH_K.map(k => fetch(new URL(`./photos/${k}.png`, import.meta.url)).then(r => r.ok ? r.blob() : null).then(b => b && new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b) })).then(u => { if (u) PH[k] = u }).catch(() => { }))).then(() => { for (const k in cache) delete cache[k] });
+export const photosReady = Promise.all(PH_K.map(k => fetch(new URL(`./photos/${k}-g.jpg`, import.meta.url)).then(r => r.ok ? r.blob() : null).then(b => b && new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b) })).then(u => { if (u) PH[k] = u }).catch(() => { }))).then(() => { for (const k in cache) delete cache[k] });
 function view(kind, x, y, w, h, R) {
   let s = '', d = '';
-  if (PH[kind]) { const [gk, gd] = lg([['0', '#ffffff', .0], ['1', '#000000', .12]]); return { s: `<image href="${PH[kind]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" image-rendering="pixelated" style="image-rendering:pixelated"/>` + r(x, y, w, h, `url(#${gk})`), d: gd } }
+  if (PH[kind]) { const [gk, gd] = lg([['0', '#ffffff', .0], ['1', '#000000', .12]]); return { s: `<image href="${PH[kind]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>` + r(x, y, w, h, `url(#${gk})`), d: gd } }
   const sky = { day: [['0', '#7fb8ff'], ['.7', '#cfe6ff'], ['1', '#fff1d6']], sunset: [['0', '#3b3a7a'], ['.45', '#e9779a'], ['.8', '#ffb86b'], ['1', '#ffe0a6']], night: [['0', '#0b1030'], ['.7', '#26315e'], ['1', '#4a3d6e']], dusk: [['0', '#2b2d6b'], ['.6', '#8a5fa8'], ['1', '#ffb08a']] };
   const t = kind.split('-'), tone = t[1] || 'day', [gk, gd] = lg(sky[tone]); d += gd; s += r(x, y, w, h, `url(#${gk})`);
   if (tone === 'day') { s += el(x + w * .8, y + h * .2, 40, 14, '#fff', 'opacity=".8"') + el(x + w * .25, y + h * .3, 60, 16, '#fff', 'opacity=".7"') }
@@ -110,6 +110,192 @@ function sofa(x, y, w, c, c2) { return shadow(x + w / 2, y + 96, w * .55) + rr(x
 function assemble(parts) { let s = '', d = ''; for (const p of parts) { if (!p) continue; if (typeof p === 'string') s += p; else { s += p.s; d += p.d || '' } } return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs>${d}</defs>${s}</svg>` }
 
 // ---------- 장면들 ----------
+// ---------- 사무실: 실제 치수(cm)로 3D 배치 → 원근 투영 (캐릭터와 같은 비율) ----------
+// 기준: 사무실 캐릭터(약 165cm)가 바닥 y≈775에 서면 화면에서 약 239 단위 → 눈높이 238cm, 초점 725, 뒷벽 깊이 8m.
+// 그림체: 캐릭터처럼 진한 외곽선 + 2단 셀 명암(윗면 밝게, 옆면 보랏빛 그림자), 그라데이션은 빛(창·조명)에만.
+const O3 = { VY: 430, HE: 238, F: 725, ZW: 800 };
+const pj = (X, z, h) => { const u = O3.F / z; return [VX + X * u, O3.VY + (O3.HE - h) * u] };
+const uAt = z => O3.F / z, xW = x => (x - VX) / uAt(O3.ZW); // 뒷벽 위 화면 x → 실제 X(cm)
+const LN = '#2f2836', OL = (w = 2) => `stroke="${LN}" stroke-width="${w.toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"`;
+const pts = a => a.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+const poly = (P, f, o = '') => `<path d="M${pts(P)} Z" fill="${f}" ${o}/>`;
+const lw = z => Math.max(1.3, Math.min(3, .6 + 1.3 * uAt(z)));
+function shade(hex, k) { // k>0 밝게, k<0 보랏빛 그림자 쪽으로
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  if (k >= 0) { r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k } else { const t = -k; r = r * (1 - t) + 60 * t; g = g * (1 - t) + 50 * t; b = b * (1 - t) + 86 * t }
+  return '#' + [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('') }
+// 상자: 보이는 면(옆·위/아래·앞)만, 셀 명암 + 외곽선
+function box(X0, X1, z0, z1, h0, h1, c, o = {}) {
+  let s = ''; const ol = o.nol ? '' : OL(o.w ?? lw(z0));
+  if (X0 > 0) s += poly([pj(X0, z0, h0), pj(X0, z1, h0), pj(X0, z1, h1), pj(X0, z0, h1)], o.side || shade(c, -.24), ol);
+  else if (X1 < 0) s += poly([pj(X1, z0, h0), pj(X1, z1, h0), pj(X1, z1, h1), pj(X1, z0, h1)], o.side || shade(c, -.24), ol);
+  if (h1 < O3.HE) s += poly([pj(X0, z0, h1), pj(X1, z0, h1), pj(X1, z1, h1), pj(X0, z1, h1)], o.top || shade(c, .18), ol);
+  else if (h0 > O3.HE) s += poly([pj(X0, z0, h0), pj(X1, z0, h0), pj(X1, z1, h0), pj(X0, z1, h0)], shade(c, -.3), ol);
+  return s + poly([pj(X0, z0, h0), pj(X1, z0, h0), pj(X1, z0, h1), pj(X0, z0, h1)], o.front || c, ol) }
+const wr = (X0, X1, h0, h1, f, o = '', z = O3.ZW) => poly([pj(X0, z, h0), pj(X1, z, h0), pj(X1, z, h1), pj(X0, z, h1)], f, o);
+const fshadow = (X, z, rx, rz, a = .22) => { const [x, y] = pj(X, z, 0), u = uAt(z); return el(x, y, rx * u, Math.max(1.5, rz * u * O3.HE / z), '#2a2340', `opacity="${a}"`) };
+// 원기둥(화분·머그): 셀 명암은 딱 끊기는 가로 그라데이션
+function cyl(X, z, r, h0, h1, c, D, o = {}) {
+  const [x, yb] = pj(X, z, h0), [, yt] = pj(X, z, h1), u = uAt(z), rx = r * u, ryT = Math.max(1, r * u * (O3.HE - h1) / z), ryB = Math.max(1, r * u * (O3.HE - h0) / z), rb = rx * (o.taper ?? 1);
+  const [gk, gd] = lg([['0', shade(c, .22)], ['.18', shade(c, .22)], ['.18', c], ['.62', c], ['.62', shade(c, -.2)], ['1', shade(c, -.2)]], 1, 0); D.push(gd);
+  const ol = OL(lw(z));
+  return `<path d="M${x - rb} ${yb} L${x - rx} ${yt} A${rx} ${ryT} 0 0 0 ${x + rx} ${yt} L${x + rb} ${yb} A${rb} ${ryB * (o.taper ?? 1)} 0 0 1 ${x - rb} ${yb} Z" fill="url(#${gk})" ${ol}/>` + el(x, yt, rx, ryT, o.rim || shade(c, .3), ol) + (o.soil ? el(x, yt + ryT * .1, rx * .82, ryT * .7, o.soil) : '') }
+// 잎 하나(로컬 cm 좌표 → 화면): 잎맥을 기준으로 밝은 쪽/그늘 쪽 두 톤 + 외곽선
+function leafAt(T, bx, bh, ang, len, wid, c1, c2, w, curl = .12) {
+  const tx = bx + Math.cos(ang) * len, th = bh + Math.sin(ang) * len, nx = -Math.sin(ang) * wid, nh = Math.cos(ang) * wid, mx = (bx + tx) / 2, mh = (bh + th) / 2 - len * curl;
+  const P = (a, b) => T(a, b).map(v => v.toFixed(1)).join(' ');
+  return `<path d="M${P(bx, bh)} Q${P(mx + nx, mh + nh)} ${P(tx, th)} Q${P(mx, mh)} ${P(bx, bh)} Z" fill="${c1}"/>` + `<path d="M${P(bx, bh)} Q${P(mx - nx, mh - nh)} ${P(tx, th)} Q${P(mx, mh)} ${P(bx, bh)} Z" fill="${c2}"/>`
+    + `<path d="M${P(bx, bh)} Q${P(mx + nx, mh + nh)} ${P(tx, th)} Q${P(mx - nx, mh - nh)} ${P(bx, bh)} Z" fill="none" ${OL(w)}/>` + `<path d="M${P(bx, bh)} Q${P(mx, mh)} ${P(tx, th)}" fill="none" stroke="${shade(c1, .35)}" stroke-width="${(w * .6).toFixed(2)}" opacity=".8"/>` }
+const billboard = (X, z) => { const u = uAt(z); return (lx, lh) => [VX + (X + lx) * u, O3.VY + (O3.HE - lh) * u] };
+// 고무나무: 두툼한 타원 잎이 줄기 위쪽 2/3에서 사방으로, 잎마다 외곽선·두 톤·광택 점
+function ficus(X, z, H, D, pot = '#f1ece3', seed = 1) {
+  const R = rnd(seed), T = billboard(X, z), u = uAt(z), w = lw(z) * .8; let s = fshadow(X, z, 30, 26) + cyl(X, z, 21, 0, 36, pot, D, { taper: .8, soil: '#5a3d2e' });
+  const P = (a, b) => T(a, b).map(v => v.toFixed(1)).join(' ');
+  s += `<path d="M${P(0, 34)} Q${P(-5, H * .5)} ${P(2, H * .93)}" fill="none" stroke="#6b4a33" stroke-width="${(3 * u).toFixed(1)}" stroke-linecap="round"/>` + `<path d="M${P(-2, H * .45)} Q${P(-14, H * .6)} ${P(-18, H * .7)}" fill="none" stroke="#6b4a33" stroke-width="${(1.8 * u).toFixed(1)}" stroke-linecap="round"/>`;
+  const L = []; for (let i = 0; i < 26; i++) { const t = i / 25, bh = H * (.38 + t * .58), side = R() < .5 ? -1 : 1, up = t > .85 ? 1.25 : .35 + R() * .8, ang = Math.PI / 2 - side * (Math.PI / 2 - up) + (R() - .5) * .3, len = 15 + R() * 6 - t * 3, back = R() < .4;
+    L.push([bh, side * (1 + R() * 5) - (bh < H * .7 ? 8 : 0) * (side < 0), ang, len, len * (.42 + R() * .08), back]) }
+  L.sort((a, b) => (b[5] - a[5]) || (a[0] - b[0]));
+  for (const [bh, bx, ang, len, wid, back] of L) { s += leafAt(T, bx, bh, ang, len, wid, back ? '#3d8a5f' : '#5cb37a', back ? '#296548' : '#3d8a5f', w, .04);
+    if (!back) { const [gx, gy] = T(bx + Math.cos(ang) * len * .55 - Math.sin(ang) * wid * .3, bh + Math.sin(ang) * len * .55 + Math.cos(ang) * wid * .3); s += el(gx, gy, 1.8 * u, 1 * u, '#ffffff', `opacity=".55" transform="rotate(${(-ang * 57.3).toFixed(0)} ${gx.toFixed(1)} ${gy.toFixed(1)})"`) } }
+  return s }
+// 몬스테라(앞쪽 큰 화분): 긴 잎자루 + 하트형 큰 잎, 갈라진 틈은 외곽선 색 선으로
+function monstera(X, z, H, D, pot = '#f1ece3', seed = 2) {
+  const R = rnd(seed), T = billboard(X, z), u = uAt(z), w = lw(z) * .85; let s = fshadow(X, z, 40, 34) + cyl(X, z, 26, 0, 42, pot, D, { taper: .82, soil: '#5a3d2e' });
+  const P = (a, b) => T(a, b).map(v => v.toFixed(1)).join(' ');
+  const lv = [[-.95, .62], [.9, .6], [-.45, .95], [.4, .9], [-.15, 1], [1.15, .4], [-1.2, .42], [.05, .78]];
+  lv.sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]));
+  for (const [dx, hh] of lv) { const bx = dx * 30 + (R() - .5) * 6, bh = 40 + (H - 60) * hh, L = 34 + R() * 10, Wd = L * .9, a = Math.atan2(.35 + hh * .4, dx) + (R() - .5) * .3, back = Math.abs(dx) > 1;
+    s += `<path d="M${P(0, 40)} Q${P(bx * .4, bh * .9)} ${P(bx, bh)}" fill="none" stroke="${back ? '#2f6b45' : '#3f8a58'}" stroke-width="${(1.6 * u).toFixed(1)}"/>`;
+    const dxa = Math.cos(a), dha = Math.sin(a), nx = -dha, nh = dxa, Q = (s1, t1) => P(bx + dxa * s1 * L + nx * t1 * Wd, bh + dha * s1 * L + nh * t1 * Wd);
+    const c1 = back ? '#2f7a4f' : '#4aa36a', c2 = back ? '#225c3c' : '#2f7a4f';
+    s += `<path d="M${Q(0, 0)} C${Q(-.18, .5)} ${Q(.45, .62)} ${Q(1, 0)} L${Q(0, 0)} Z" fill="${c1}"/><path d="M${Q(0, 0)} C${Q(-.18, -.5)} ${Q(.45, -.62)} ${Q(1, 0)} L${Q(0, 0)} Z" fill="${c2}"/>`;
+    s += `<path d="M${Q(0, 0)} C${Q(-.18, .5)} ${Q(.45, .62)} ${Q(1, 0)} C${Q(.45, -.62)} ${Q(-.18, -.5)} ${Q(0, 0)} Z" fill="none" ${OL(w)}/>`;
+    s += `<path d="M${Q(0, 0)} L${Q(.95, 0)}" stroke="${shade(c1, .35)}" stroke-width="${(w * .6).toFixed(2)}"/>`;
+    for (const t of [.25, .45, .65]) for (const sg of [1, -1]) s += `<path d="M${Q(t + .06, sg * .4 * (1 - t * .5))} L${Q(t, sg * .1)}" stroke="${LN}" stroke-width="${(w * .75).toFixed(2)}" stroke-linecap="round"/>` }
+  return s }
+// 산세베리아(꼿꼿한 칼 모양 잎, 노란 테)
+function snake(X, z, H, D, pot = '#3a3646', seed = 3) {
+  const R = rnd(seed), T = billboard(X, z), w = lw(z) * .8; let s = fshadow(X, z, 20, 18) + cyl(X, z, 15, 0, 30, pot, D, { taper: .85, soil: '#4a3426' });
+  for (let i = 0; i < 9; i++) { const bx = (i - 4) * 2.6, top = H * (.6 + R() * .4), lean = (i - 4) * (1.5 + R() * 2), wd = 3 + R() * 1.5; const P = (a, b) => T(a, b).map(v => v.toFixed(1)).join(' ');
+    s += `<path d="M${P(bx - wd, 30)} Q${P(bx - wd * .8 + lean * .5, top * .6)} ${P(bx + lean, top)} Q${P(bx + wd * .8 + lean * .5, top * .6)} ${P(bx + wd, 30)} Z" fill="${i % 2 ? '#3f7f4e' : '#2f6a43'}" ${OL(w)}/>` + `<path d="M${P(bx + wd * .2, 30)} Q${P(bx + wd * .3 + lean * .5, top * .6)} ${P(bx + lean, top)}" fill="none" stroke="#c9d36a" stroke-width="${(.9 * uAt(z)).toFixed(2)}" opacity=".9"/>` }
+  return s }
+// 호접란(난초): 넓은 잎 3장 + 휘어진 꽃대 + 꽃 5~7송이, 하얀 도자기 화분
+function orchid(X, z, D, col = '#ffffff', eye = '#d9468f', seed = 5) {
+  const R = rnd(seed), T = billboard(X, z), u = uAt(z), w = lw(z) * .7; let s = fshadow(X, z, 9, 8, .18) + cyl(X, z, 7, 0, 12, '#fbfaf7', D, { taper: .85, soil: '#7a5a3a' });
+  for (const [a, l] of [[2.7, 16], [.45, 15], [1.9, 13]]) s += leafAt(T, 0, 12, a, l, 4.2, '#3f8a5a', '#2a6644', w, .05);
+  const P = (a, b) => T(a, b).map(v => v.toFixed(1)).join(' ');
+  s += `<path d="M${P(0, 12)} Q${P(-2, 48)} ${P(10, 52)} T${P(24, 40)}" fill="none" stroke="#5e7a3a" stroke-width="${(.7 * u + .4).toFixed(2)}"/>` + `<path d="M${P(-1, 12)} L${P(-2, 44)}" stroke="#8a6a4a" stroke-width="${(.5 * u + .3).toFixed(2)}"/>`;
+  const fl = [[-1, 44], [3, 50], [9, 52], [15, 49], [20, 45], [24, 40]];
+  for (const [fx, fh] of fl) { const [cx, cy] = T(fx, fh), r = 3.6 * u; let p = '';
+    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * Math.PI * 2 / 5 + R() * .2, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r * .9; p += el(px, py, r * .62, r * .5, col, `transform="rotate(${(a * 57.3).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})" ${OL(w * .7)}`) }
+    s += p + el(cx, cy, r * .42, r * .38, eye, OL(w * .5)) + el(cx - r * .1, cy - r * .1, r * .14, r * .12, '#fff3a8') }
+  return s }
+// 책상: 상판(두께 3cm) + 양옆 다리판 + 가림판, 모니터·키보드·머그·서류·난초
+function desk3(Xc, D, o = {}) {
+  const z1 = O3.ZW - (o.back ?? 28), z0 = z1 - 72, W2 = (o.w ?? 150) / 2, X0 = Xc - W2, X1 = Xc + W2, top = o.top || '#f3eee6', leg = o.leg || '#9aa0ad';
+  let s = fshadow(Xc, z0 + 40, W2 + 8, 40, .16);
+  s += box(X0 + 4, X1 - 4, z1 - 6, z1 - 4, 22, 70, shade(leg, .25)) + box(X0, X0 + 4, z0 + 4, z1, 0, 70, leg) + box(X1 - 4, X1, z0 + 4, z1, 0, 70, leg) + box(X0, X1, z0, z1, 70, 73, top, { front: shade(top, -.08) });
+  // 모니터 (24인치: 54×32cm)
+  const mz = z1 - 18; s += box(Xc - 10, Xc + 10, mz - 9, mz + 3, 73, 74.5, '#3a3646') + box(Xc - 2.5, Xc + 2.5, mz, mz + 3, 74, 88, '#3a3646') + box(Xc - 27, Xc + 27, mz - 2.5, mz, 86, 118, '#25222e');
+  const sc = [pj(Xc - 25.5, mz - 2.6, 87.5), pj(Xc + 25.5, mz - 2.6, 87.5), pj(Xc + 25.5, mz - 2.6, 116.5), pj(Xc - 25.5, mz - 2.6, 116.5)];
+  const [sk, sd] = lg([['0', o.scr || '#bfe3ff'], ['1', o.scr2 || '#7fb6e8']]); D.push(sd); s += poly(sc, `url(#${sk})`);
+  for (let i = 0; i < 4; i++) { const h = 112 - i * 6; s += poly([pj(Xc - 22, mz - 2.7, h), pj(Xc - 22 + [30, 38, 24, 34][i], mz - 2.7, h), pj(Xc - 22 + [30, 38, 24, 34][i], mz - 2.7, h - 2.2), pj(Xc - 22, mz - 2.7, h - 2.2)], '#ffffff', 'opacity=".75"') }
+  s += box(Xc - 20, Xc + 20, z0 + 14, z0 + 28, 73, 74.6, '#e6e8ef') + box(Xc + 26, Xc + 34, z0 + 16, z0 + 24, 73, 74.5, '#ffffff');
+  s += box(X0 + 10, X0 + 40, z0 + 10, z0 + 32, 73, 75, '#ffffff', { top: '#fbfaf7' }) + cyl(X1 - 26, z0 + 18, 4, 73, 83, o.mug || '#ff9a5a', D);
+  if (o.orchid !== false) s += orchid0(X1 - 12, z1 - 14, D, o.seed || 5);
+  return s }
+const orchid0 = (X, z, D, seed, h = 73) => `<g transform="translate(0 ${(-h * uAt(z)).toFixed(1)})">${orchid(X, z, D, '#ffffff', '#d9468f', seed)}</g>`;
+// 사무용 의자(등받이가 카메라 쪽): 바퀴 5발 + 가스 실린더 + 좌판 + 등받이
+function chair3(Xc, z, c = '#3d4a66') {
+  let s = fshadow(Xc, z, 30, 26, .2); const u = uAt(z), [bx, by] = pj(Xc, z, 3), w = lw(z);
+  for (const [dx, dz] of [[-26, 8], [26, 8], [-16, -22], [16, -22], [0, 26]]) { const [ex, ey] = pj(Xc + dx, z + dz, 3); s += `<line x1="${bx}" y1="${by}" x2="${ex}" y2="${ey}" stroke="#2a2633" stroke-width="${(2.6 * u).toFixed(2)}" stroke-linecap="round"/>` + el(ex, ey + 1.5 * u, 2.6 * u, 2 * u, '#1d1a24') }
+  s += box(Xc - 2.5, Xc + 2.5, z - 2.5, z + 2.5, 5, 42, '#8b90a0') + box(Xc - 25, Xc + 25, z - 23, z + 23, 42, 50, c) + box(Xc - 23, Xc + 23, z - 27, z - 21, 54, 104, c, { front: c });
+  const [hx, hy] = pj(Xc, z - 27.2, 92); s += el(hx, hy, 12 * u, 2.2 * u, shade(c, .2), 'opacity=".7"'); // 등받이 하이라이트
+  return s }
+// 낮은 수납장 + 바인더
+function cabinet(X0, X1, D, c = '#e9e4da') {
+  const z1 = O3.ZW - 2, z0 = z1 - 45; let s = fshadow((X0 + X1) / 2, z0 + 20, (X1 - X0) / 2 + 4, 24, .14) + box(X0, X1, z0, z1, 0, 80, c);
+  for (const h of [26, 53]) s += poly([pj(X0 + 2, z0 - .1, h), pj(X1 - 2, z0 - .1, h), pj(X1 - 2, z0 - .1, h + .8), pj(X0 + 2, z0 - .1, h + .8)], shade(c, -.25));
+  let x = X0 + 4; const cols = ['#2f6fa8', '#d9534f', '#f0ad4e', '#5b8c6e', '#7a5a8a', '#efe3d6']; let i = 0; while (x < X0 + (X1 - X0) * .6) { const bw = 5 + (i % 3); s += box(x, x + bw, z0 + 8, z1 - 8, 80, 108 + (i % 2) * 4, cols[i % 6]); x += bw + .6; i++ }
+  return s + orchid0((X0 + X1) / 2 + (X1 - X0) * .3, z0 + 22, D, 7, 80) }
+function office3(o = {}) {
+  const D = [], R = rnd(o.seed || 5), ZW = O3.ZW, FLy = pj(0, ZW, 0)[1], CH = 300; let s = '';
+  const wallC = o.wall ? o.wall[0][1] : '#eef1f7', wall2 = o.wall ? o.wall[1][1] : '#dfe4ee', fl = o.floor || [['0', '#9aa1b5'], ['1', '#6c7389']], frame = o.frame || '#3a3f4c', ceil = o.ceil || '#f1f1ee';
+  // 천장(높이 300cm): 60cm 텍스 격자 + 평판 조명 + 시스템 에어컨, 카메라 쪽으로 갈수록 어두워져 시선이 아래로
+  const [ck, cd] = lg([['0', shade(ceil, -.22)], ['.55', shade(ceil, -.08)], ['1', ceil]]); D.push(cd);
+  const yC = pj(0, ZW, CH)[1]; s += r(0, 0, W, yC + 1, `url(#${ck})`);
+  const zs = []; for (let z = ZW; z > 70; z -= 60) zs.push(z);
+  for (let k = -14; k <= 14; k++) { const [x1, y1] = pj(k * 60, ZW, CH), [x2, y2] = pj(k * 60, 70, CH); s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${shade(ceil, -.16)}" stroke-width="1"/>` }
+  for (const z of zs) { const y = pj(0, z, CH)[1]; s += r(0, y.toFixed(1), W, 1, shade(ceil, -.16)) }
+  // 시스템 에어컨(84cm 정사각, 네 방향 토출구)
+  for (const [X, z] of [[-420, 560], [420, 560], [-420, 260], [420, 260], [0, 410]]) { const P = [pj(X - 42, z + 42, CH), pj(X + 42, z + 42, CH), pj(X + 42, z - 42, CH), pj(X - 42, z - 42, CH)]; s += poly(P, shade(ceil, .3), `stroke="${shade(ceil, -.32)}" stroke-width="1.3"`);
+    for (const [a0, a1, b0, b1] of [[-34, 34, 30, 36], [-34, 34, -36, -30]]) s += poly([pj(X + a0, z + b0, CH), pj(X + a1, z + b0, CH), pj(X + a1, z + b1, CH), pj(X + a0, z + b1, CH)], shade(ceil, -.38));
+    for (const sg of [-1, 1]) s += poly([pj(X + sg * 30, z - 28, CH), pj(X + sg * 36, z - 28, CH), pj(X + sg * 36, z + 28, CH), pj(X + sg * 30, z + 28, CH)], shade(ceil, -.38)); }
+  // 길게 이어진 매입 조명: 소실점으로 모이는 빛줄기 (시선을 창 쪽으로)
+  for (const X of [-660, -240, 240, 660]) { const P = [pj(X - 9, ZW - 40, CH), pj(X + 9, ZW - 40, CH), pj(X + 9, 90, CH), pj(X - 9, 90, CH)]; s += poly(P, '#ffffff', `stroke="${shade(ceil, -.28)}" stroke-width="1.2"`);
+    const G = [pj(X - 30, ZW - 40, CH), pj(X + 30, ZW - 40, CH), pj(X + 30, 90, CH), pj(X - 30, 90, CH)]; s += poly(G, '#ffffff', 'opacity=".22"') }
+  s += r(0, yC - 2, W, 5, shade(wallC, -.14)); // 몰딩
+  // 뒷벽 + 굽도리
+  const [wk, wd] = lg([['0', wallC], ['1', wall2]]); D.push(wd); s += r(0, yC + 2, W, FLy - yC - 2, `url(#${wk})`);
+  // 출입문 (100×210cm) + 비상구 표시(그림만)
+  const dX = xW(145); s += wr(dX - 56, dX + 56, 0, 218, shade(frame, .1), OL(1.6)) + wr(dX - 50, dX + 50, 0, 210, o.door || '#b98a5e', OL(1.6)) + wr(dX + 22, dX + 32, 60, 180, '#cfe6f5', OL(1.2)) + wr(dX - 42, dX - 30, 96, 103, '#d9dce4', OL(1.2));
+  s += wr(dX - 20, dX + 20, 232, 250, '#2f9a64', OL(1.2)) + wr(dX - 13, dX - 4, 235, 247, '#ffffff');
+  // 씻플랜 일정판(120×90cm, 다섯 색 자석) + 수납장 + 정수기
+  const bX = xW(330); s += wr(bX - 64, bX + 64, 104, 200, '#c9ced8', OL(1.6)) + wr(bX - 60, bX + 60, 108, 196, '#ffffff');
+  for (let i = 1; i < 7; i++) s += wr(bX - 60 + i * 17.1, bX - 59.4 + i * 17.1, 108, 189, '#d6dae3');
+  s += wr(bX - 60, bX + 60, 189, 196, o.acc || '#ffb627'); const mag = ['#3a7bd5', '#e0485a', '#ff9a3d', '#9a6b4a', '#9a6bd5'];
+  for (let i = 0; i < 16; i++) { const cx = bX - 52 + (i % 7) * 17.1 + 4, h = 176 - Math.floor(i / 7) * 22 - (i % 3) * 5; s += wr(cx - 5, cx + 5, h - 4, h + 4, mag[i % 5], OL(1)) }
+  s += cabinet(bX - 62, bX + 62, D, o.cab || '#e9e4da');
+  const pX = xW(412); s += fshadow(pX, ZW - 22, 22, 18, .16) + box(pX - 15, pX + 15, ZW - 38, ZW - 6, 0, 105, '#f4f5f8') + box(pX - 15, pX + 15, ZW - 38.2, ZW - 36, 62, 92, '#dfe3ea') + box(pX - 6, pX + 6, ZW - 40, ZW - 38, 70, 74, '#5a6b8a') + cyl(pX, ZW - 22, 12, 105, 150, '#bfe3f5', D, { rim: '#e6f6ff' });
+  // 통창 (바닥~천장, 5칸) — 사진 지평선을 눈높이(238cm)에 맞춰 바깥 풍경도 같은 원근
+  const gX0 = xW(440), gX1 = xW(1040), [gx0, gy0] = pj(gX0, ZW, 290), [gx1, gy1] = pj(gX1, ZW, 4), gw = gx1 - gx0, cp = id('c');
+  D.push(`<clipPath id="${cp}">${r(gx0, gy0, gw, gy1 - gy0, '#000')}</clipPath>`);
+  const vk = o.view || 'city-day';
+  if (PH[vk]) { const hz = { 'city-day': .4, 'sea-day': .41, 'harbor-sunset': .52, 'mount-day': .5 }[vk] ?? .45; const ih = Math.max(gw * 9 / 16, (O3.VY - gy0) / hz, (gy1 - O3.VY) / (1 - hz)) * 1.03, iw = ih * 16 / 9, iy = O3.VY - hz * ih;
+    s += `<g clip-path="url(#${cp})"><image href="${PH[vk]}" x="${(gx0 + gw / 2 - iw / 2).toFixed(1)}" y="${iy.toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" preserveAspectRatio="none"/></g>` }
+  else { const v = view(vk, gx0, gy0, gw, gy1 - gy0, R); D.push(v.d); s += `<g clip-path="url(#${cp})">${v.s}</g>` }
+  const [gk, gd] = lg([['0', '#ffffff', .2], ['.5', '#ffffff', .04], ['1', '#dff1ff', .14]]); D.push(gd); s += r(gx0, gy0, gw, gy1 - gy0, `url(#${gk})`);
+  for (let i = 0; i < 3; i++) { const sx = gx0 + gw * (.1 + i * .33); s += pa(`M${sx} ${gy0} L${sx + 34} ${gy0} L${sx - 26} ${gy1} L${sx - 60} ${gy1} Z`, '#ffffff', 'opacity=".1"') }
+  for (let k = 0; k <= 5; k++) { const X = gX0 + (gX1 - gX0) * k / 5; s += wr(X - 2.5, X + 2.5, 0, 292, frame, OL(1.2)) }
+  s += wr(gX0 - 3, gX1 + 3, 288, 296, frame, OL(1.2)) + wr(gX0 - 3, gX1 + 3, 0, 6, frame, OL(1.2)) + wr(gX0, gX1, 96, 99, frame, 'opacity=".5"');
+  // 회의실: 유리벽 너머 깊이 3m 방 (열린 곳만 보이도록 잘라냄) + 실적 화면 + 테이블·의자, 유리 위 상인방에 지점 간판
+  const mX0 = xW(1062), mX1 = xW(1372), ZB = ZW + 300, mi = o.mroom || shade(wallC, -.05), mc = id('c'), [mx0, my0] = pj(mX0, ZW, 242), [mx1, my1] = pj(mX1, ZW, 0);
+  D.push(`<clipPath id="${mc}">${r(mx0, my0, mx1 - mx0, my1 - my0, '#000')}</clipPath>`);
+  let m = poly([pj(mX0 - 200, ZW, 0), pj(mX1, ZW, 0), pj(mX1, ZB, 0), pj(mX0 - 200, ZB, 0)], shade(fl[0][1], .12)) + poly([pj(mX1, ZW, 0), pj(mX1, ZB, 0), pj(mX1, ZB, CH), pj(mX1, ZW, CH)], shade(mi, -.12)) + wr(mX0 - 200, mX1, 0, CH, mi, '', ZB);
+  const tvX = mX0 + (mX1 - mX0) * .62; m += wr(tvX - 70, tvX + 70, 105, 185, '#25222e', OL(1.4), ZB) + wr(tvX - 66, tvX + 66, 109, 181, '#ffffff', '', ZB);
+  for (let i = 0; i < 6; i++) { const bh = 12 + R() * 45; m += wr(tvX - 56 + i * 19.5, tvX - 43 + i * 19.5, 114, 114 + bh, ['#2fd6a0', '#2f6fa8', '#ffb627'][i % 3], '', ZB) }
+  m += `<polyline points="${[0, 1, 2, 3, 4].map(i => pj(tvX - 54 + i * 27, ZB, 150 + i * 5 + R() * 10).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#ff2e88" stroke-width="2"/>`;
+  const tz0 = ZW + 90, tz1 = ZW + 200; m += box(tvX - 100, tvX + 100, tz0, tz1, 70, 74, o.mtable || '#f3eee6', { w: 1.3 }) + box(tvX - 5, tvX + 5, tz0 + 50, tz0 + 60, 0, 70, '#9aa0ad', { w: 1.2 });
+  for (const dx of [-65, 0, 65]) m += box(tvX + dx - 21, tvX + dx + 21, tz0 - 26, tz0 - 20, 48, 96, o.chair || '#3d4a66', { w: 1.2 });
+  s += `<g clip-path="url(#${mc})">${m}</g>` + poly([pj(mX0, ZW, 0), pj(mX1, ZW, 0), pj(mX1, ZW, 242), pj(mX0, ZW, 242)], o.glass || '#cfe8f7', 'opacity=".32"') + wr(mX0, mX1, 92, 128, '#ffffff', 'opacity=".5"');
+  s += wr(mX0 - 4, mX1 + 4, 242, CH, shade(wallC, -.06), OL(1.4)); // 상인방
+  const sgn = o.sign || (rr(1150, 360, 340, 80, 10, '#2c3a66') + pa('M1320 368 Q1324 396 1352 400 Q1324 404 1320 432 Q1316 404 1288 400 Q1316 396 1320 368 Z', '#ffd25e') + r(1190, 398, 80, 4, '#8fa3d9') + r(1370, 398, 80, 4, '#8fa3d9'));
+  { const sX = (mX0 + mX1) / 2, [sx0, sy0] = pj(sX - 80, ZW, 290), [sx1] = pj(sX + 80, ZW, 290), k = (sx1 - sx0) / 340; s += `<g transform="translate(${(sx0 - 1150 * k).toFixed(1)} ${(sy0 - 360 * k).toFixed(1)}) scale(${k.toFixed(3)})">${sgn}</g>` }
+  for (const X of [mX0, (mX0 * 2 + mX1) / 3, (mX0 + mX1 * 2) / 3, mX1]) s += wr(X - 2.2, X + 2.2, 0, 242, frame, OL(1.2));
+  s += wr(mX0 + 6, mX0 + 9, 80, 120, '#d9dce4', OL(1));
+  // 꾸미기: 전신 거울 + 사물함
+  const rX = xW(1428); s += wr(rX - 30, rX + 30, 20, 190, o.acc2 || '#c9a227', OL(1.6)) + wr(rX - 25, rX + 25, 25, 185, '#cfe4f2') + poly([pj(rX - 18, ZW, 40), pj(rX - 4, ZW, 40), pj(rX + 18, ZW, 170), pj(rX + 4, ZW, 170)], '#ffffff', 'opacity=".45"');
+  const lc = o.locker || '#b9c3d6', lX0 = xW(1478), lX1 = xW(1600); s += box(lX0, lX1, ZW - 50, ZW - 2, 0, 190, lc);
+  for (let X = lX0 + 40; X < lX1 - 5; X += 40) s += poly([pj(X, ZW - 50.2, 4), pj(X + .8, ZW - 50.2, 4), pj(X + .8, ZW - 50.2, 186), pj(X, ZW - 50.2, 186)], shade(lc, -.3));
+  for (const h of [63, 126]) s += poly([pj(lX0, ZW - 50.2, h), pj(lX1, ZW - 50.2, h), pj(lX1, ZW - 50.2, h + .8), pj(lX0, ZW - 50.2, h + .8)], shade(lc, -.3));
+  // 바닥: 120cm 카펫 타일(결 방향이 엇갈려 두 톤) + 원근 줄눈 + 창에서 들어온 빛
+  const [fk, fd] = lg(fl); D.push(fd); s += r(0, FLy, W, H - FLy, `url(#${fk})`);
+  for (let z = ZW; z > 330; z -= 120) for (let k = -12; k < 12; k++) if ((k + Math.round(z / 120)) % 2) s += poly([pj(k * 120, z, 0), pj(k * 120 + 120, z, 0), pj(k * 120 + 120, z - 120, 0), pj(k * 120, z - 120, 0)], '#ffffff', 'opacity=".045"');
+  for (let k = -24; k <= 24; k++) { const [x1, y1] = pj(k * 60, ZW, 0), [x2, y2] = pj(k * 60, 200, 0); s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ffffff" stroke-opacity=".08" stroke-width="1.1"/>` }
+  for (let z = ZW - 60; z > 220; z -= 60) { const y = pj(0, z, 0)[1]; s += r(0, y.toFixed(1), W, 1.1, '#ffffff', 'opacity=".08"') }
+  const [lk, ld] = lg([['0', o.light || '#fffbe8', .34], ['1', o.light || '#fffbe8', 0]]); D.push(ld); s += poly([pj(gX0, ZW, 0), pj(gX1, ZW, 0), pj(gX1 + 90, ZW - 330, 0), pj(gX0 + 90, ZW - 330, 0)], `url(#${lk})`);
+  s += r(0, FLy - 7, W, 7, shade(wallC, -.22)) + r(0, FLy, W, 4, '#2a2340', 'opacity=".12"');
+  // 창 앞 낮은 선반(38cm) → 책상·의자 (오른쪽 책상이 '내 책상')
+  s += box(gX0 + 6, gX1 - 6, ZW - 26, ZW - 3, 0, 38, o.cab || '#e9e4da');
+  const dk = { top: o.desk, leg: o.leg, mug: o.acc };
+  s += desk3(xW(600), D, { ...dk, seed: 11 }) + desk3(xW(830), D, { ...dk, seed: 12, mug: '#7fd0ff' });
+  s += chair3(xW(600), ZW - 120, o.chair) + chair3(xW(830), ZW - 120, o.chair);
+  // 화분: 창과 회의실 사이 고무나무, 문 옆·거울 옆 산세베리아, 앞쪽 양 끝 몬스테라 (모두 캐릭터가 서는 줄보다 뒤)
+  s += ficus(xW(1050), ZW - 40, 150, D, o.pot || '#f1ece3', 2) + snake(xW(222), ZW - 30, 92, D, '#3a3646', 4) + snake(xW(1388), ZW - 34, 82, D, o.pot || '#f1ece3', 6);
+  s += monstera(-700, 690, 120, D, o.pot || '#f1ece3', 8) + monstera(700, 690, 115, D, o.pot || '#f1ece3', 9);
+  return assemble([{ s, d: D.join('') }, ...(o.extra || []), vign()]);
+}
+
 const SC = {
   cafe() {
     const b = room({ seed: 3, wall: [['0', '#5a3b2c'], ['1', '#8a5e44']], wainscot: '#4a2f22', trim: '#c79a6b', floor: [['0', '#a06d4a'], ['1', '#6b4530']], fline: '#3a2216', flo: .18,
@@ -140,28 +326,17 @@ const SC = {
     const [lk, ld] = rg([['0', '#ffd98a', .5], ['1', '#ffd98a', 0]]); s += r(500, 330, 8, 270, '#3a2f2a') + pa('M470 340 L540 340 L524 290 L486 290 Z', '#f4ede2') + el(505, 360, 200, 180, `url(#${lk})`);
     return assemble([b, { d: ld, s }, vign()]);
   },
-  office(o = {}) { // 비전본부 (인천 구월동 고층)
-    const b = room({ seed: o.seed || 5, wall: o.wall || [['0', '#eef1f7'], ['1', '#d9dfeb']], ceil: [['0', '#c9ced8'], ['1', '#e3e7ef']], floor: o.floor || [['0', '#8d93a6'], ['1', '#5a6072']], tiles: 1, fline: '#ffffff', flo: .12,
-      win: [{ v: o.view || 'city-day', x: 40, y: 100, w: 1000, h: 380, cols: 5, frame: o.frame || '#3a3f4c', mid: .0001 }] });
-    const R = b.R; let s = '';
-    s += r(1080, 70, 480, 530, o.glass || '#cfe3f2', 'opacity=".55"') + r(1080, 70, 8, 530, '#3a3f4c') + r(1552, 70, 8, 530, '#3a3f4c') + r(1080, 330, 480, 6, '#3a3f4c', 'opacity=".5"'); // 회의실 유리벽
-    s += rr(1160, 470, 330, 18, 6, '#f4f1ea', 'opacity=".9"') + chair(1210, 470, '#4a5068') + chair(1440, 470, '#4a5068');
-    s += board(1150, 140, 340, 170, R);
-    s += (o.sign || '') + desk(110, 610, 300) + desk(1190, 610, 300) + chair(260, 740, '#2a2633') + chair(1340, 740, '#2a2633');
-    s += plant(1050, 600, 1.1, '#3a3f4c') + plant(60, 880, 1.6, '#e9dccb') + plant(1550, 880, 1.6, '#e9dccb');
-    for (let i = 0; i < 5; i++) s += r(140 + i * 300, 40, 180, 10, '#ffffff', 'opacity=".9"');
-    return assemble([b, s, rays(120, 420, '#ffffff', .14), ...(o.extra || []), vign()]);
-  },
+  office(o = {}) { return office3(o) }, // 비전본부 (인천 구월동 고층)
   ocean() { // 부산 오션 지점: 바다가 보이는 라운지
     return SC.office({ seed: 21, view: 'sea-day', wall: [['0', '#f2f7fb'], ['1', '#dbe8f2']], floor: [['0', '#c9d6e3'], ['1', '#8fa3ba']], frame: '#2f6fa8', glass: '#d6f0ff',
       sign: rr(1150, 360, 340, 80, 10, '#2f6fa8') + `<path d="M1180 410 q20 -24 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#bfe6ff" stroke-width="6" fill="none"/>` });
   },
   woori() { // 부산 우리 지점: 항구 언덕 노을, 따뜻한 나무
     return SC.office({ seed: 31, view: 'harbor-sunset', wall: [['0', '#f3e3cf'], ['1', '#e3c9a8']], floor: [['0', '#b88a66'], ['1', '#7a5236']], frame: '#6b432c', glass: '#ffe6c9',
-      sign: rr(1150, 360, 340, 80, 10, '#c0533a') + [0, 1, 2].map(i => el(1230 + i * 90, 400, 26, 26, '#ffd9a0')).join(''), extra: [rays(150, 360, '#ffb86b', .2)] });
+      sign: rr(1150, 360, 340, 80, 10, '#c0533a') + [0, 1, 2].map(i => el(1230 + i * 90, 400, 26, 26, '#ffd9a0')).join(''), light: '#ffcf96', desk: '#f6e7d2', ceil: '#f6ece0', door: '#8a5a3c' });
   },
   suit() { // 광주 수트 지점: 네이비·골드 / 무등산 같은 먼 산
-    return SC.office({ seed: 41, view: 'mount-day', wall: [['0', '#2b3352'], ['1', '#1d2440']], floor: [['0', '#4a4256'], ['1', '#2a2633']], frame: '#c9a227', glass: '#8fa3c9',
+    return SC.office({ seed: 41, view: 'mount-day', wall: [['0', '#2b3352'], ['1', '#1d2440']], floor: [['0', '#4a4256'], ['1', '#2a2633']], frame: '#c9a227', glass: '#8fa3c9', ceil: '#323a5a', cab: '#3a4366', locker: '#4a5578', door: '#5a4a3a', mroom: '#273050',
       sign: rr(1150, 360, 340, 80, 10, '#c9a227') + pa('M1290 375 l30 0 l-15 50z', '#1d2440') + r(1300, 375, 10, 12, '#ffffff') });
   },
   construction() {
