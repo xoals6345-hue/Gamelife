@@ -296,6 +296,64 @@ body.shake #view{animation:shk .4s}@keyframes shk{20%{transform:translate(-8px,3
 .logp{position:absolute;inset:8% 6% auto;max-height:76%;overflow:auto;z-index:30;padding:16px 18px}.logp h4{margin:0 0 10px;font-size:15px}.logp p{margin:0 0 8px;font-size:14px;line-height:1.55}.logp p b{display:inline-block;min-width:84px;color:#8a5a3c}.logp .x{position:sticky;top:0;float:right;background:#5a3b2c;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-weight:900}
 .hpop{position:absolute;transform:translate(-50%,-100%);font-size:22px;font-weight:900;color:#ff5a8a;text-shadow:0 2px 0 #fff,0 0 8px #fff;pointer-events:none;animation:hp 1.3s ease-out forwards;z-index:9}@keyframes hp{0%{opacity:0;margin-top:10px}20%{opacity:1}100%{opacity:0;margin-top:-50px}}
 .hubtop .tod{font-weight:900}
+/* 외근 지도: 사무실 위에 펼쳐지는 액자형 지도 + 장소 팻말 */
+.omap{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:rgba(20,14,10,.34);opacity:0;transition:opacity .22s}
+.omap.on{opacity:1}.omap .omf{transform:scale(.94) translateY(10px);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}.omap.on .omf{transform:none}
+.omf{position:relative;width:min(96vw,calc((100vh - 118px) * 1.613 + 28px));padding:14px 14px 10px;margin-top:22px;background:linear-gradient(#f3e2c2,#e6cfa4);border-color:#5a3b2c}
+.omt{position:absolute;left:50%;top:-20px;transform:translateX(-50%);background:#4a2f22;color:#ffe9c2;font-weight:900;font-size:17px;letter-spacing:6px;padding:6px 34px 6px 40px;border-radius:12px;border:3px solid #c99a5b;box-shadow:0 4px 0 #2e1c14;z-index:3}
+.omc{position:absolute;left:18px;top:-15px;background:#fff6e2;color:#5a3b2c;font-weight:900;font-size:13px;padding:3px 12px;border-radius:8px;border:2px solid #8a5a3c;z-index:3}
+.omv{position:relative;width:100%;overflow-x:auto;overflow-y:hidden;border-radius:8px;border:3px solid #5a3b2c;box-shadow:inset 0 0 0 2px #c99a5b;scrollbar-width:thin}
+.omi{position:relative;width:100%;min-width:820px;aspect-ratio:1000/620;background-size:100% 100%;container-type:inline-size}
+.omb{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:13px;font-weight:800;color:#5a3b2c}.omb .omh{opacity:.75}
+.omx{position:absolute;left:max(12px,calc(50% - min(48vw,calc((100vh - 118px) * .806 + 14px)) - 86px));bottom:18px;z-index:13;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff6e2;color:#4a2f22;border:3px solid #5a3b2c;border-radius:14px;padding:8px 12px 6px;font-weight:900;font-size:13px;box-shadow:0 4px 0 #5a3b2c;cursor:pointer}
+.omx b{font-size:24px;font-weight:400}.omx:hover{transform:translateY(-2px)}
+.sgn{position:absolute;transform:translate(-50%,1.2cqw);min-width:13.5cqw;max-width:17cqw;background:#fffaf0;border:2px solid #4a2f22;border-radius:9px;box-shadow:0 3px 0 #4a2f22,0 6px 12px rgba(40,25,15,.25);font-size:clamp(10px,1.25cqw,15px);color:#3a2418;text-align:center;z-index:1;transition:transform .15s}
+.sgn.up{transform:translate(-50%,calc(-100% - 7.5cqw))}
+.sgn.home{transform:translate(-50%,1.8cqw)}
+.sgn .sh{background:var(--c);color:#fff;font-weight:900;padding:.25em .6em .3em;border-radius:6px 6px 0 0;border-bottom:2px solid #4a2f22;white-space:nowrap;cursor:pointer;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.sgn .sh b{font-weight:400;margin-right:.3em}
+.sgn .st{display:flex;justify-content:center;gap:.3em;padding:.3em .3em 0;flex-wrap:wrap}.sgn .st i{font-style:normal;font-size:.78em;font-weight:900;padding:.05em .45em;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,#fff);color:color-mix(in srgb,var(--c) 70%,#3a2418);border:1px solid color-mix(in srgb,var(--c) 45%,#fff)}
+.sgn .sa{display:flex;justify-content:center;gap:.35em;padding:.35em .35em .4em}
+.sgn .sa button{display:flex;flex-direction:column;align-items:center;gap:.1em;background:none;border:0;padding:0 .15em;cursor:pointer;color:#3a2418;font:inherit}
+.sgn .sa button b{display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;background:#fff3dc;border:2px solid #4a2f22;font-size:1.05em;font-weight:400;box-shadow:0 2px 0 #4a2f22;transition:transform .12s}
+.sgn .sa button span{font-size:.78em;font-weight:900;white-space:nowrap}
+.sgn .sa button:hover b,.sgn .sa button:focus-visible b{transform:translateY(-2px) scale(1.08);background:#ffe3a8}
+.sgn .sa button[data-k=mis] b{background:#ffe27a;animation:mk 1s ease-in-out infinite alternate}
+.sgn .se{display:flex;flex-direction:column;gap:.2em;padding:0 .4em .4em}.sgn .se button{display:flex;align-items:center;gap:.4em;border:0;border-radius:6px;background:color-mix(in srgb,var(--ec) 16%,#fff);border-left:4px solid var(--ec);padding:.15em .4em;font:inherit;font-size:.8em;font-weight:800;color:#3a2418;cursor:pointer;text-align:left}
+.sgn .se em{font-style:normal;color:var(--ec);font-weight:900}
+.sgn.star{box-shadow:0 3px 0 #4a2f22,0 0 0 3px #ffd25e,0 6px 16px rgba(255,190,60,.55)}
+.sgn:hover{z-index:4}.sgn.pick .sa{animation:dp .35s}.sgn.go{z-index:5;box-shadow:0 3px 0 #4a2f22,0 0 0 4px #fff,0 0 22px 6px var(--c)}
+@media (max-width:620px){.omf{padding:10px 8px 8px}.omt{font-size:15px;padding:5px 24px 5px 30px}.omc{font-size:11px;left:10px}.omb{font-size:11px}.omb .omh{display:none}.omx{left:10px;bottom:10px;padding:6px 9px 5px;font-size:11px}.omx b{font-size:20px}}
+/* 대화창(VN): 크림색 긴 상자 + 오른쪽 장식띠 + 어두운 이름판, 말하는 사람 상반신이 왼쪽 아래에서 상자를 덮는다 */
+.dlg{--pw:calc(min(46vh,430px) * .625);background:linear-gradient(#fffaf0,#f4e6cb);color:#3a2418;border:3px solid #5a3b2c;border-radius:12px;box-shadow:inset 0 0 0 2px #e8c99a,0 8px 22px rgba(0,0,0,.35);backdrop-filter:none;padding:24px 62px 16px 24px;min-height:120px;width:min(860px,calc(100% - 24px))}
+.dlg::before{content:"";position:absolute;right:8px;top:8px;bottom:8px;width:34px;border-left:2px solid #c99a5b;border-radius:0 6px 6px 0;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(176,122,78,.22) 6px 8px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(176,122,78,.22) 6px 8px),linear-gradient(90deg,#f3e0bd,#e8cfa2);pointer-events:none}
+.dlg .who{top:-19px;left:20px;background:#4a2f22;color:#ffe9c2;border:2px solid #c99a5b;border-radius:8px;padding:4px 16px 4px 12px;font-size:15px;box-shadow:0 3px 0 #2e1c14;display:flex;align-items:center;gap:7px;white-space:nowrap;z-index:2}
+.dlg .who i{width:9px;height:9px;border-radius:50%;background:var(--wc,var(--ac));box-shadow:0 0 0 2px rgba(255,255,255,.25)}.dlg .who small{font-size:11px;font-weight:800;opacity:.7}.dlg .who em{font-style:normal;font-size:11px;letter-spacing:1px}
+.dlg .txt{font-size:17px;font-weight:600;color:#3a2418}.dlg .txt.nar{color:#7a5a46}.dlg .nx{right:54px;color:#b07a4e}
+.dlg .kw{color:#2f6fd0;text-decoration:none;font-weight:900}.dlg .kw.tap{color:#d2561e;background:rgba(255,138,61,.16)}.dlg .kw.got{color:#1f8f62;background:rgba(47,214,160,.16)}
+.dlg.needkw::after{color:#d2561e}.dlg .vnc{right:52px}.dlg .vnc button{background:rgba(90,59,44,.1);color:#5a3b2c;border-color:rgba(90,59,44,.3)}
+.dlg.vn{left:calc(50% + var(--pw) * .3);width:min(820px,calc(100% - var(--pw) * .6 - 24px));padding-left:calc(var(--pw) * .68 + 10px)}
+.dlg.vn .who{left:calc(var(--pw) * .64)}
+.dlg.vn .pt{position:absolute;left:calc(var(--pw) * -.62);bottom:calc(-17px - env(safe-area-inset-bottom) - var(--pw) * .5);top:auto;width:calc(var(--pw) * 1.25);height:calc(var(--pw) * 2);object-fit:contain;object-position:bottom;-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35));pointer-events:none;animation:ptin2 .25s ease-out;z-index:1}
+.dlg.vn.same .pt{animation:none}@keyframes ptin2{from{opacity:0;transform:translateY(16px)}}
+#ui:has(.dlg) .hub.dock,#ui:has(.dlg) .hub.bar{opacity:0;pointer-events:none}
+@media (max-width:620px){.dlg{padding:22px 48px 14px 16px}.dlg::before{width:24px}.dlg .nx{right:40px}.dlg .vnc{right:38px}
+  .dlg.vn{--pw:calc(min(34vh,300px) * .625);left:50%;width:calc(100% - 16px);padding-left:16px}.dlg.vn .pt{left:4px;bottom:calc(100% - 22px);height:calc(var(--pw) * 1.42);object-fit:cover;object-position:top}.dlg.vn .who{left:calc(var(--pw) * 1.05)}.dlg .who small{display:none}}
+/* 가까이 가면 뜨는 선택지(알약 버튼): 위 작은 꼬리표 = 얻는 것 */
+.pills{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding-top:8px;transform:translate(0,-50%);opacity:0;pointer-events:none;transition:opacity .15s}
+.pills.on{opacity:1;pointer-events:auto}.pills.on button{animation:pillin .22s cubic-bezier(.3,1.5,.5,1) backwards}.pills.on button:nth-child(2){animation-delay:.04s}.pills.on button:nth-child(3){animation-delay:.08s}.pills.on button:nth-child(4){animation-delay:.12s}
+@keyframes pillin{from{opacity:0;transform:translateX(-12px) scale(.8)}}
+.pills.l{transform:translate(-100%,-50%);align-items:flex-end}.pills.l.on button{animation-name:pillinl}@keyframes pillinl{from{opacity:0;transform:translateX(12px) scale(.8)}}
+.pills.o{transform:translate(-50%,0);align-items:center}.pills.u{transform:translate(-50%,-100%);align-items:center}
+.pills button{position:relative;display:flex;align-items:center;gap:6px;background:linear-gradient(#fffaf0,#f3e3c4);border:2.5px solid #5a3b2c;border-radius:99px;padding:6px 18px 6px 7px;font:900 14px/1.1 inherit;color:#3a2418;box-shadow:0 3px 0 #5a3b2c,0 5px 10px rgba(0,0,0,.2);white-space:nowrap;cursor:pointer}
+.pills button.pri{background:linear-gradient(#c9f5cf,#8fdc9c);border-color:#2f5a3a;box-shadow:0 3px 0 #2f5a3a,0 5px 10px rgba(0,0,0,.2);color:#163a22}
+.pills button b{font-weight:400;font-size:16px}.pills button i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#5a3b2c;color:#ffe9c2;font-size:11px}.pills button.pri i{background:#2f5a3a}
+.pills button small{position:absolute;left:50%;top:-13px;transform:translateX(-50%);background:#4a2f22;color:#ffe9c2;font-size:10px;font-weight:800;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.pills button:hover:not([disabled]){transform:translateY(-2px)}.pills button[disabled]{filter:grayscale(.8);opacity:.6;cursor:default}
+.spr.h3 i.fl{width:calc(var(--hw) * var(--k,1));height:calc(var(--hh) * var(--k,1))}
+@media (pointer:coarse){.pills button i{display:none}}
+.walk .fg{position:absolute;bottom:-14px;width:clamp(150px,15vw,230px);z-index:3;pointer-events:none;filter:brightness(.82) saturate(1.05) blur(.6px) drop-shadow(0 6px 10px rgba(0,0,0,.25))}.walk .fg svg{display:block;width:100%}
+.walk .fg.l{left:-3.5vw}.walk .fg.r{right:-3.5vw}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./addons/","@pixiv/three-vrm":"./three-vrm.module.min.js"}}</script>
 <script>window.__U = location.hostname === "localhost" ? {} : { "models/avatar-a.vrm": "/_blob/d6cc6296dfdce16dff1bee92f02e2501", "models/avatar-b.vrm": "/_blob/b5bc24c666419d6c01f252d27ebf8cf0", "models/avatar-c.vrm": "/_blob/6110c4f79f1e43cd0ac22b2b9e13cb56", "models/avatar-d.vrm": "/_blob/593fd63417095c34171054c0c544d193" };</script>
@@ -312,6 +370,7 @@ import { Avatar, MOODS, moodOf, BODY_KEYS, bodyBase } from './avatar.js';
 import { ACC, SLOTS, PALETTE } from './dress.js';
 import { WEAR } from './wardrobe.js';
 import { BG, bgURL, photosReady } from './bg.js';
+import { mapSVG } from './omap.js';
 
 const U = window.__U || {}, url = p => U[p] || p;
 const $ = s => document.querySelector(s), ui = $('#ui');
@@ -816,6 +875,7 @@ function hudHTML() { const need = S.lv * 100; return `<div class="hud"><div clas
 /* ---------------- 대화 ---------------- */
 let skipAll = false;
 function who(spk) {
+  if (spk && typeof spk === 'object') return spk;
   if (spk === 'me') return { n: S.name || '나', a: me, c: 'var(--ac)' };
   if (spk === 'npc') return { n: '한결 팀장', a: cast.lead, c: '#ffd25e' };
   if (spk === 'br') return { n: BR[S.br || 'vision'].boss, a: cast.lead, c: BR[S.br || 'vision'].c };
@@ -851,16 +911,20 @@ function logPanel() { ui.querySelector('.logp')?.remove(); const d = document.cr
 async function say(lines, opt = {}) {
   for (const L of lines) {
     if (skipAll && !opt.noSkip) break;
-    const [spk, text, fx = {}] = L; const w = who(spk);
+    const [spk, t0, fx = {}] = L; const w = who(spk);
+    // 이름판에 이미 이름이 있으면 대사 앞의 "(이름) "은 뺀다
+    const text = w.n && t0.startsWith(`(${w.n}) `) ? t0.slice(w.n.length + 3) : t0;
     const nar = /^\(.*\)$/.test(text);
     if (w.a && !SEATED && !nar && !fx.e) { w.a.emote(fx.m || moodOf(text)); MOODED.add(w.a) }
     if (fx.e && w.a) w.a.setExpr(fx.e); if (fx.a && w.a) w.a.play(fx.a);
     if (BUB) { await sayBub(spk, w, text, nar); if (fx.e && w.a && !fx.keep) w.a.setExpr('neutral'); continue }
-    if (SEATED) { if (w.a && shown.has(w.a)) seatCut(w.a, fx) } else if (!opt.fixed && w.a && !(WALK && WALK.L.isConnected)) focus(w.a, fx.far);
-    ui.querySelector('.dlg')?.remove();
-    const d = document.createElement('div'); d.className = 'dlg'; d.style.setProperty('--wc', w.c || 'var(--ac)');
-    const pu = ui.querySelector('.walk') && w.a ? portrait(w.a) : null;
-    d.innerHTML = (pu ? `<img class="pt" src="${pu}">` : '') + (w.n ? `<div class="who">${esc(w.n)}</div>` : '') + `<div class="txt${nar ? ' nar' : ''}"></div><div class="nx">▼</div><div class="vnc"><button data-v="log">LOG</button><button data-v="auto" class="${AUTO_ON ? 'on' : ''}">AUTO</button></div>`;
+    // 대화 구도: 말하는 사람의 상반신 초상화가 왼쪽 아래에서 대사 상자 왼쪽 끝을 덮고, 이름판은 상자 위 왼쪽. 장면은 어둡게 하지 않는다
+    // 사무실(2.5D)에서는 항상, 3D 장면에서는 말하는 사람이 화면에 없을 때만 초상화 (3D 모델이 보이면 카메라가 그 사람을 잡는다 → 같은 사람이 두 번 보이지 않게)
+    const inWalk = !!(WALK && WALK.L.isConnected), pu = !SEATED && w.a && !nar && (inWalk || !w.a.scene.visible) ? portrait(w.a) : null;
+    if (SEATED) { if (w.a && shown.has(w.a)) seatCut(w.a, fx) } else if (!opt.fixed && w.a && !inWalk) focus(w.a, fx.far);
+    const d0 = ui.querySelector('.dlg'), same = d0 && d0._spk === spk; d0?.remove();
+    const d = document.createElement('div'); d.className = 'dlg' + (pu ? ' vn' : '') + (same ? ' same' : ''); d._spk = spk; d.style.setProperty('--wc', w.c || 'var(--ac)');
+    d.innerHTML = (pu ? `<img class="pt" src="${pu}" alt="">` : '') + (w.n ? `<div class="who"><i></i>${esc(w.n)}${w.sub ? `<small>${esc(w.sub)}</small>` : ''}${w.hz ? `<em>${w.hz}</em>` : ''}</div>` : '') + `<div class="txt${nar ? ' nar' : ''}"></div><div class="nx">▼</div><div class="vnc"><button data-v="log">LOG</button><button data-v="auto" class="${AUTO_ON ? 'on' : ''}">AUTO</button></div>`;
     LOGS.push([w.n, text.replace(/[【】]/g, '')]); if (LOGS.length > 200) LOGS.shift();
     d.querySelector('[data-v=log]').onclick = ev => { ev.stopPropagation(); logPanel() };
     d.querySelector('[data-v=auto]').onclick = ev => { ev.stopPropagation(); AUTO_ON = !AUTO_ON; ev.target.classList.toggle('on', AUTO_ON); if (AUTO_ON) setTimeout(() => { if (d.isConnected && d._adv) d._adv() }, 900) };
@@ -1149,9 +1213,10 @@ function snapshot(a = me, clear = false, full = false) {
   const sd0 = a.isSD, sit0 = a.sitting, act0 = a.act; a.sd(false); a.sitting = false; a.act = null;
   const r0 = a.scene.rotation.y, p0 = a.scene.position.clone(); a.scene.position.set(0, 0, 0); a.scene.rotation.y = full ? .18 : .25; if (a.mood) a.setMix(MOODS[a.mood].ex); else a.setExpr('happy'); a.pose(a.moodT || 0); a.update(0.016, cam);
   const h = a.headY, c0 = cam.position.clone(), l0 = camL.clone(); cam.clearViewOffset(); if (full) { const tn = Math.tan(cam.fov / 2 * Math.PI / 180), d = (h + .3) / 2 / tn * 1.06; cam.position.set(.1, (h + .1) / 2, d); cam.lookAt(0, (h + .1) / 2, 0) } else { cam.position.set(.15, h - .25, 2.0); cam.lookAt(0, h - .35, 0) } cam.updateProjectionMatrix();
-  R.render(scene, cam);
-  const W = R.domElement.width, H = R.domElement.height, rt = full ? 2 : 1.6, cw = Math.min(W, H / rt), ch = cw * rt, out = document.createElement('canvas'); out.width = 500; out.height = 500 * rt;
-  out.getContext('2d').drawImage(R.domElement, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, 500, 500 * rt);
+  // 화면 비율과 상관없이 같은 구도: 초상화 크기(세로형)로 잠깐 그린다 (세로 화면 폰에서 머리가 잘리던 문제)
+  const rt = full ? 2 : 1.6, pr0 = R.getPixelRatio(), out = document.createElement('canvas'); out.width = 500; out.height = 500 * rt;
+  R.setPixelRatio(1); R.setSize(500, 500 * rt, false); cam.aspect = 1 / rt; cam.clearViewOffset(); cam.updateProjectionMatrix(); R.render(scene, cam);
+  out.getContext('2d').drawImage(R.domElement, 0, 0, 500, 500 * rt, 0, 0, 500, 500 * rt); R.setPixelRatio(pr0);
   const url = clear ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', .85); if (clear) scene.fog = fog0; if (blb) blb.visible = true;
   if (sd0) a.sd(true); a.sitting = sit0; a.act = act0; cam.position.copy(c0); camL.copy(l0); a.scene.position.copy(p0); a.scene.rotation.y = r0; a.scene.visible = av0; a.lookAt = lk0; if (a.mood) a.setMix(MOODS[a.mood].ex); else a.setExpr('neutral'); others.forEach(x => x.scene.visible = true); ENV.studio.userData.ring.visible = true; for (const e in ENV) ENV[e].visible = envV[e]; scene.background = bg0; resize();
   return url;
@@ -1334,6 +1399,7 @@ function chibi(o) {
 }
 const MATE_C = ['#2f8f6a', '#ff8a3d', '#5a7bd8', '#c04a7a', '#8a5a3c', '#18a0dc'];
 let WALK = null;
+// 사무실 2.5D: 바닥 띠 안에서 좌우 + 앞뒤(깊이)로 걷는다. 화면 y가 아래일수록 가까이 → 3D 카메라 원근으로 크기가 자연히 바뀐다
 function buildWalk() {
   const B = BR[S.br || 'vision'], cur = curEp(), story = cur && cur.C.rank <= S.rank, pc = promoCheck(), exam = (S.rank >= 1 && !S.cls) || (pc && !pc.miss.length);
   const L = document.createElement('div'); L.className = 'walk'; ui.prepend(L);
@@ -1341,83 +1407,120 @@ function buildWalk() {
   // 배경(bg.js 사무실)은 눈높이 238cm·지평선 y430의 원근으로 그려져 있다 → 키 165cm 캐릭터가 화면 높이 hh로 보이는 깊이에 발을 둔다
   const sw = Math.max(66, Math.min(130, Ht * .17, Wd * .19)), hh = Math.max(sw * 1.7, Math.min(Ht * (port ? .24 : .19), Wd * .5)), base = Math.min(Ht - (900 - (430 + 238 * (hh / sc) / 165)) * sc, Ht - bar - 8), wall = Math.max(140, Math.min(floorTop - 6, base - Math.max(sw * 1.53 + 36, hh + 24))), nar = Wd < 700;
   L.style.setProperty('--sw', sw + 'px');
-  const lead = S.br === 'vision' ? '한결 팀장' : B.boss, mates = (S.team || []).slice(-2);
+  const lead = S.br === 'vision' ? '한결 팀장' : B.boss, mates = (S.team || []).slice(-2), yB = Math.max(Ht * .56, base - Ht * (port ? .06 : .085));
   const E = [
-    { k: 'lead', n: lead, a: cast.lead, x: nar ? .13 : .34, mk: story ? '❗' : exam ? '🎓' : '', role: S.br === 'vision' ? '팀장 · 멘토' : '지점장' },
-    { k: 'riv', n: '동기 서진', a: cast.riv, x: nar ? .88 : .68, mk: '', role: '라이벌 동기' },
-    ...mates.map((m, i) => ({ k: 'mate' + i, n: m.n, mate: m, a: cast.pool[(i + 1) % cast.pool.length], x: nar ? .64 - i * .13 : .8 + i * .1, role: '우리 팀원' })).filter((e, i, A) => A.findIndex(x => x.a === e.a) === i),
+    { k: 'lead', n: lead, a: cast.lead, x: nar ? .13 : .34, y: .55, mk: story ? '❗' : exam ? '🎓' : '', role: S.br === 'vision' ? '팀장 · 멘토' : '지점장' },
+    { k: 'riv', n: '동기 서진', a: cast.riv, x: nar ? .88 : .68, y: .2, mk: '', role: '라이벌 동기' },
+    ...mates.map((m, i) => ({ k: 'mate' + i, n: m.n, mate: m, a: cast.pool[(i + 1) % cast.pool.length], x: nar ? .64 - i * .13 : .8 + i * .1, y: .75 - i * .4, role: '우리 팀원' })).filter((e, i, A) => A.findIndex(x => x.a === e.a) === i),
   ];
+  const todo = S.cal && S.cal[S.day] ? S.cal[S.day].filter(e => !e.done).length : 0;
   const O = [
-    { n: '🚪 출입문', x: .05, fn: doorMenu, mk: S.miss[S.br] ? '' : '⭐' }, { n: '📅 씻플랜', x: .19, fn: calPanel, mk: S.cal && S.cal[S.day] && S.cal[S.day].some(e => !e.done) ? '❗' : '' },
-    { n: '💻 내 책상', x: .52, fn: deskMenu, mk: S.recDay !== S.day ? '📝' : '' }, { n: '🪞 꾸미기', x: .93, fn: () => fade(() => custom(true)) },
+    { k: 'door', n: '🚪 출입문', x: .05, mk: S.miss[S.br] ? '' : '⭐', ops: () => [['🚶', '외근 나가기', S.miss[S.br] ? '지도 열기' : '⭐ 지역 미션', outMap], ['🗺️', '지점 이동', BR[S.br].n, hubMap], ['🌙', '퇴근하기', '정산 · 회복', endDay]] },
+    { k: 'cal', n: '📅 씻플랜', x: .19, mk: todo ? '❗' : '', ops: () => [['📅', '씻플랜', todo ? `오늘 일정 ${todo}개` : '오늘 일정 끝', calPanel]] },
+    { k: 'desk', n: '💻 내 책상', x: .52, mk: S.recDay !== S.day ? '📝' : '', ops: () => [['📝', '오늘의 기록', S.recDay === S.day ? '완료 ✔' : '하루 한 번', hubRecord], ['🪪', '내 카드', '', () => fade(() => showCard('hub'))]] },
+    { k: 'mirror', n: '🪞 꾸미기', x: .93, ops: () => [['🪞', '꾸미기·상점', `🪙 ${S.coin}`, () => fade(() => custom(true))]] },
   ];
-  for (const o of O) { const d = document.createElement('div'); d.className = 'sign'; const [ic, ...lb] = o.n.split(' '); d.innerHTML = `<b>${ic}</b><span>${lb.join(' ')}</span>` + (o.mk ? `<i class="mk">${o.mk}</i>` : ''); const sx = nar ? [.11, .37, .63, .89][O.indexOf(o)] : o.x; o.px = Math.max(48, Math.min(Wd - 48, sx * Wd)); o.el = d; d.style.left = o.px + 'px'; d.style.top = wall + 'px'; d.onclick = ev => { ev.stopPropagation(); walkTo(o.x * Wd + (o.x < .5 ? 50 : -50), () => o.fn()) }; L.appendChild(d) }
+  // 앞쪽(카메라 쪽) 화분: 캐릭터가 그 뒤로 지나가며 공간에 깊이가 생긴다 (좁은 화면에선 숨김)
+  if (!nar) for (const side of ['l', 'r']) { const f = document.createElement('div'); f.className = 'fg ' + side; f.innerHTML = fgPlant(side === 'r'); L.appendChild(f) }
   // 2.5D: 진짜 3D 모델을 SD(미니) 비율로 바꿔 배경 바닥 위를 걷게 한다
   const ALL = [me, ...E.map(e => e.a)]; show(ALL); ALL.forEach(a => a.sd(true)); me.scene.position.set(0, 0, 0); me.update(0, cam);
   const hgt = me.headPos(V(0, 0, 0)).y + .2, tn = Math.tan(cam.fov / 2 * Math.PI / 180), dist = hgt * Ht / (2 * tn * hh), camY = (base / Ht - .5) * 2 * dist * tn;
-  shot([0, camY, dist], [0, camY, 0], true); const toW = px => (px / Wd * 2 - 1) * dist * tn * (Wd / Ht);
+  shot([0, camY, dist], [0, camY, 0], true);
+  // 화면(px, 발 y) ↔ 바닥 위 3D 좌표(x, z). 카메라가 수평을 보므로 발 y가 지평선(화면 가운데)에서 멀수록 가깝다
+  const zAt = y => dist - camY * Ht / (2 * tn * Math.max(1, y - Ht / 2)), kAt = y => (y - Ht / 2) / (base - Ht / 2);
+  const toW = (px, y) => { const z = zAt(y); return [(px / Wd * 2 - 1) * (dist - z) * tn * (Wd / Ht), z] };
+  const toS = (wx, wz) => [(wx / ((dist - wz) * tn * (Wd / Ht)) + 1) * Wd / 2, Ht / 2 + camY * Ht / (2 * tn * (dist - wz))];
+  const yOf = f => yB + (base - yB) * f; // 0 = 가장 뒤 · 1 = 가장 앞
+  for (const o of O) { const d = document.createElement('div'); d.className = 'sign'; const [ic, ...lb] = o.n.split(' '); d.innerHTML = `<b>${ic}</b><span>${lb.join(' ')}</span>` + (o.mk ? `<i class="mk">${o.mk}</i>` : ''); const sx = nar ? [.11, .37, .63, .89][O.indexOf(o)] : o.x; o.px = Math.max(48, Math.min(Wd - 48, sx * Wd)); o.el = d; d.style.left = o.px + 'px'; d.style.top = wall + 'px'; d.onclick = ev => { ev.stopPropagation(); walkTo(o.px + (o.px < Wd / 2 ? 46 : -46), null, WALK.p.y) }; L.appendChild(d) }
   L.style.setProperty('--hw', sw * .62 + 'px'); L.style.setProperty('--hh', hh + 'px');
-  const mk = (e) => { const d = document.createElement('div'); d.className = 'spr h3' + (e.me ? ' me' : ''); d.innerHTML = `<span class="nm">${esc(e.n)}</span>${e.mk ? `<span class="mk">${e.mk}</span>` : ''}<i class="fl"></i>`; d.style.left = e.x * Wd + 'px'; d.style.top = base + 'px'; L.appendChild(d); return d };
-  for (const e of E) { e.el = mk(e); e.px = e.x * Wd; e.el.dataset.k = e.k; e.el.onclick = ev => { ev.stopPropagation(); walkTo(e.px + (WALK.p.x < e.px ? -sw * .75 : sw * .75), () => talk(e)) } }
-  const px0 = nar ? .38 : .45, P = { n: S.name, x: px0, me: 1, a: me }; P.el = mk(P); P.x = px0 * Wd;
-  const FACE = Math.sin(1.25), pxM = hh / hgt; // 걸을 때 몸 방향(1.25rad)의 옆 성분 · 화면 1m당 픽셀
-  const put = (a, px, mv, face) => { a.scene.position.set(toW(px), 0, 0); const t = mv ? Math.sign(mv) * 1.25 : face; a.scene.rotation.y += (t - a.scene.rotation.y) * .2; if (mv && a.act !== 'walk') a.play('walk'); if (!mv && a.act === 'walk') a.act = null };
-  const tip = document.createElement('div'); tip.className = 'wtip'; tip.textContent = matchMedia('(pointer:coarse)').matches ? '👆 바닥을 누르면 걸어가요 · 가까이 가면 대화 버튼이 떠요' : '👆 바닥 클릭 또는 ←→ 로 이동 · 가까이 가서 Space'; L.appendChild(tip); setTimeout(() => tip.remove(), 4200);
-  WALK = { L, p: P, E, tx: P.x, cb: null, base };
-  L.onclick = ev => { if (ev.target === L) walkTo(ev.clientX) };
-  // 가까이 갔을 때만 이름표·표지판 글자·상호작용 안내가 켜진다 (멀리선 아이콘만)
-  const ipr = document.createElement('button'); ipr.className = 'ipr'; L.appendChild(ipr); let near = null; const keys = new Set(), coarse = matchMedia('(pointer:coarse)').matches;
-  const act = () => { if (!near) return; if (near.fn) near.fn(); else { const e = near; e.a && (e.a.scene.rotation.y = P.x < e.px ? -.7 : .7); talk(e) } };
-  ipr.onclick = ev => { ev.stopPropagation(); act() };
-  const busy = () => ui.querySelector('.talk,.dlg,.panel,.mwin,.res,.logp');
+  const mk = (e) => { const d = document.createElement('div'); d.className = 'spr h3' + (e.me ? ' me' : ''); d.innerHTML = `<span class="nm">${esc(e.n)}</span>${e.mk ? `<span class="mk">${e.mk}</span>` : ''}<i class="fl"></i>`; L.appendChild(d); return d };
+  const place2 = e => { e.el.style.left = e.px + 'px'; e.el.style.top = e.py + 'px'; e.el.style.setProperty('--k', kAt(e.py).toFixed(3)) };
+  for (const e of E) { e.el = mk(e); e.px = e.x * Wd; e.py = yOf(e.y); place2(e); e.el.dataset.k = e.k; e.el.onclick = ev => { ev.stopPropagation(); walkTo(e.px + (WALK.p.px < e.px ? -sw * .8 : sw * .8), null, e.py) } }
+  const px0 = nar ? .38 : .45, P = { n: S.name, me: 1, a: me }; P.el = mk(P); P.px = px0 * Wd; P.py = base; place2(P); [P.wx, P.wz] = toW(P.px, P.py);
+  const FACE = Math.sin(1.25), pxM = hh / hgt; // 걸을 때 몸 방향(1.25rad)의 옆 성분 · 화면 1m당 픽셀(맨 앞줄 기준)
+  const turn = (a, t, k = .2) => { let d = t - a.scene.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); a.scene.rotation.y += d * k };
+  // 움직이는 방향을 향하되 옆으로 갈 땐 얼굴이 보이게 3/4만 돈다 (오른쪽 = +1.25rad)
+  const yawOf = (dx, dz) => Math.atan2(dx, dz + Math.abs(dx) * .32);
+  const put = (a, px, py, mv, face) => { const [wx, wz] = toW(px, py); a.scene.position.set(wx, 0, wz); if (mv) turn(a, mv); else if (face != null) turn(a, face); if (mv && a.act !== 'walk') a.play('walk'); if (!mv && a.act === 'walk') a.act = null };
+  const tip = document.createElement('div'); tip.className = 'wtip'; tip.textContent = matchMedia('(pointer:coarse)').matches ? '👆 바닥을 누르면 걸어가요 · 가까이 가면 선택지가 떠요' : '👆 바닥 클릭 또는 ←→↑↓ 로 이동 · 가까이 가면 선택지 (숫자키)'; L.appendChild(tip); setTimeout(() => tip.remove(), 4200);
+  WALK = { L, p: P, E, O, tx: P.px, ty: P.py, cb: null, base, yB, Wd };
+  L.onclick = ev => { if (ev.target === L) walkTo(ev.clientX, null, ev.clientY) };
+  // 가까이 가면: 이름표·표지판 글자가 켜지고, 옆에 선택지(알약 버튼)가 떠오른다 → 누르면 바로 그 대화·활동
+  const pl = document.createElement('div'); pl.className = 'pills'; L.appendChild(pl); let near = null; const keys = new Set();
+  const fire = j => { if (!near) return; const op = near.ops ? near.ops()[j] : npcOps(near)[j]; if (!op || op[4]) return; pillsOff(); op[3]() };
+  const drawPills = () => { const ops = near.ops ? near.ops() : npcOps(near); pl.innerHTML = ops.map(([ic, t, sm, , off], j) => `<button data-j="${j}" class="${j === 0 ? 'pri' : ''}" ${off ? 'disabled' : ''}>${sm ? `<small>${esc(sm)}</small>` : ''}<i>${j + 1}</i><b>${ic}</b><span>${esc(t)}</span></button>`).join(''); pl.querySelectorAll('button').forEach(b => b.onclick = ev => { ev.stopPropagation(); fire(+b.dataset.j) }) };
+  WALK.redraw = () => { if (near) drawPills() };
+  const busy = () => ui.querySelector('.talk,.dlg,.panel,.mwin,.res,.logp,.omap');
   const kd = ev => { if (!L.isConnected) { removeEventListener('keydown', kd); removeEventListener('keyup', ku); return } if (busy()) return; const k = ev.key.toLowerCase();
-    if (k === 'arrowleft' || k === 'a' || k === 'arrowright' || k === 'd') { keys.add(k === 'arrowleft' || k === 'a' ? -1 : 1); ev.preventDefault() } else if ((k === ' ' || k === 'e' || k === 'enter') && near) { ev.preventDefault(); act() } };
-  const ku = ev => { const k = ev.key.toLowerCase(); if (k === 'arrowleft' || k === 'a') keys.delete(-1); if (k === 'arrowright' || k === 'd') keys.delete(1) };
+    const DX = { arrowleft: -1, a: -1, arrowright: 1, d: 1 }, DY = { arrowup: -1, w: -1, arrowdown: 1, s: 1 };
+    if (k in DX) { keys.add('x' + DX[k]); ev.preventDefault() } else if (k in DY) { keys.add('y' + DY[k]); ev.preventDefault() }
+    else if (near && +k >= 1 && +k <= 9) { ev.preventDefault(); fire(+k - 1) } else if ((k === ' ' || k === 'e' || k === 'enter') && near) { ev.preventDefault(); fire(0) } };
+  const ku = ev => { const k = ev.key.toLowerCase(), M = { arrowleft: 'x-1', a: 'x-1', arrowright: 'x1', d: 'x1', arrowup: 'y-1', w: 'y-1', arrowdown: 'y1', s: 'y1' }; if (M[k]) keys.delete(M[k]) };
   addEventListener('keydown', kd); addEventListener('keyup', ku);
-  const sense = () => { let nn = null, bd = 1e9; for (const e of E) { const d = Math.abs(e.px - P.x); if (d < sw * 1.25 && d < bd) { bd = d; nn = e } } if (!nn) for (const o of O) { const d = Math.abs(o.px - P.x); if (d < Math.max(70, sw * .8) && d < bd) { bd = d; nn = o } }
-    if (busy()) nn = null; if (nn !== near) { near && near.el.classList.remove('near'); near = nn; if (near) { near.el.classList.add('near'); ipr.innerHTML = (coarse ? '👆 ' : '<kbd>Space</kbd> ') + (near.fn ? '열기' : '대화하기') } ipr.classList.toggle('on', !!near) }
-    if (near) { const r = near.el.getBoundingClientRect(), lr = L.getBoundingClientRect(); ipr.style.left = (r.left + r.width / 2 - lr.left) + 'px'; ipr.style.top = (r.top - lr.top - (near.fn ? 34 : 8)) + 'px' } };
+  const sense = () => { let nn = null, bd = 1e9; for (const e of E) { const d = Math.hypot(e.px - P.px, (e.py - P.py) * 1.6); if (d < sw * 1.3 * kAt(e.py) + 10 && d < bd) { bd = d; nn = e } } if (!nn) for (const o of O) { const d = Math.abs(o.px - P.px); if (d < Math.max(70, sw * .8) && d < bd) { bd = d; nn = o } }
+    if (busy() || P.el.classList.contains('mv')) nn = null; if (nn !== near) { near && near.el.classList.remove('near'); near = nn; if (near) { near.el.classList.add('near'); drawPills() } pl.classList.toggle('on', !!near) }
+    // 선택지는 내 캐릭터 반대편에 (나를 가리지 않게)
+    // 옆에 자리가 없으면(화면 끝) 머리 위로
+    if (near) { const r = near.el.getBoundingClientRect(), lr = L.getBoundingClientRect(), cx = r.left + r.width / 2, right = P.px <= near.px, up = !near.ops && (right ? cx + 200 > Wd : cx - 200 < 0);
+      const x = near.ops ? cx : up ? (cx + P.px) / 2 : (right ? r.right + 4 : r.left - 4), y = near.ops ? r.bottom + 26 : up ? r.top + 6 : r.top + r.height * .42;
+      pl.classList.toggle('l', !near.ops && !up && !right); pl.classList.toggle('o', !!near.ops); pl.classList.toggle('u', up); pl.style.left = (x - lr.left) + 'px'; pl.style.top = (y - lr.top) + 'px' } };
   let t0 = performance.now(); const loop = now => { if (!L.isConnected || !me.isSD) { if (WALK && WALK.L === L) WALK = null; return } if (TRIP) { t0 = now; requestAnimationFrame(loop); return } // 이동 연출 중에는 사무실 걷기가 내 캐릭터를 건드리지 않게
     const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
-    if (keys.size) { const dir = [...keys].reduce((s, v) => s + v, 0); if (dir) { WALK.cb = null; WALK.tx = Math.max(30, Math.min(Wd - 30, P.x + dir * 60)) } } sense();
-    // 화면 속도 = 걸음 속도(m/s) × 화면 1m당 픽셀 → 발이 바닥에서 미끄러지지 않는다
-    me.gait = 1.5; const d = WALK.tx - P.x, sp = me.walkSpeed(1.5) * FACE * pxM * dt; if (Math.abs(d) > 2) { P.x += Math.sign(d) * Math.min(Math.abs(d), sp); P.el.classList.add('mv'); P.el.classList.toggle('flip', d < 0) } else if (P.el.classList.contains('mv')) { P.el.classList.remove('mv'); const cb = WALK.cb; WALK.cb = null; cb && cb() }
-    P.el.style.left = P.x + 'px'; const nb = E.find(e => Math.abs(e.px - P.x) < sw * 1.6); put(me, P.x, Math.abs(d) > 2 ? d : 0, nb ? (nb.px > P.x ? .8 : -.8) : 0);
-    for (const e of E) { const ed = e.t ? e.t - e.px : 0; put(e.a, e.px, e.mate && Math.abs(ed) >= 2 ? ed : 0, Math.abs(P.x - e.px) < sw * 1.6 ? (P.x < e.px ? -.7 : .7) : .25 * (e.px < Wd / 2 ? 1 : -1)); if (!e.mate) continue; if (!e.t || Math.abs(e.t - e.px) < 2) { if (Math.random() < dt * .4) e.t = Math.max((nar ? .5 : .72) * Wd, Math.min((nar ? .7 : .95) * Wd, e.px + (Math.random() - .5) * 160)); e.el.classList.remove('mv') } else { const dd = e.t - e.px; e.a.gait = 1; e.px += Math.sign(dd) * Math.min(Math.abs(dd), e.a.walkSpeed(1) * FACE * pxM * dt); e.el.classList.add('mv'); e.el.classList.toggle('flip', dd < 0) } e.el.style.left = e.px + 'px' }
+    if (keys.size) { let dx = 0, dy = 0; for (const v of keys) v[0] === 'x' ? dx += +v.slice(1) : dy += +v.slice(1); if (dx || dy) { WALK.cb = null; WALK.tx = Math.max(30, Math.min(Wd - 30, P.px + dx * 60)); WALK.ty = Math.max(yB, Math.min(base, P.py + dy * 34)) } }
+    // 바닥 위(3D)에서 목표까지 걷는다: 속도 = 걸음 속도(m/s) → 발이 미끄러지지 않고, 멀리(뒤로) 갈수록 화면에선 느리고 작게
+    me.gait = 1.5; const [tx, tz] = toW(WALK.tx, WALK.ty), dxw = tx - P.wx, dzw = tz - P.wz, dw = Math.hypot(dxw, dzw), step = me.walkSpeed(1.5) * FACE * dt;
+    if (dw > .004) { const k = Math.min(1, step / dw); P.wx += dxw * k; P.wz += dzw * k; [P.px, P.py] = toS(P.wx, P.wz); P.el.classList.add('mv') } else if (P.el.classList.contains('mv')) { P.el.classList.remove('mv'); const cb = WALK.cb; WALK.cb = null; cb && cb() }
+    sense(); place2(P); const nb = near && !near.ops ? near : null; put(me, P.px, P.py, dw > .004 ? yawOf(dxw, dzw) : 0, nb ? (nb.px > P.px ? .8 : -.8) : 0);
+    for (const e of E) { const ed = e.t ? e.t - e.px : 0, close = Math.hypot(P.px - e.px, P.py - e.py) < sw * 1.6; put(e.a, e.px, e.py, e.mate && Math.abs(ed) >= 2 ? Math.sign(ed) * 1.25 : 0, close ? (P.px < e.px ? -.7 : .7) : .25 * (e.px < Wd / 2 ? 1 : -1)); if (!e.mate) continue;
+      if (close || !e.t || Math.abs(e.t - e.px) < 2) { if (!close && Math.random() < dt * .4) e.t = Math.max((nar ? .5 : .72) * Wd, Math.min((nar ? .7 : .95) * Wd, e.px + (Math.random() - .5) * 160)); else if (close) e.t = 0; e.el.classList.remove('mv') }
+      else { const dd = e.t - e.px; e.a.gait = 1; e.px += Math.sign(dd) * Math.min(Math.abs(dd), e.a.walkSpeed(1) * FACE * pxM * kAt(e.py) * dt); e.el.classList.add('mv') } place2(e) }
     requestAnimationFrame(loop) }; requestAnimationFrame(loop);
 }
-function walkTo(x, cb) { if (!WALK) return cb && cb(); talkEnd(); ui.querySelector('.panel')?.remove(); WALK.tx = Math.max(30, Math.min(innerWidth - 30, x)); WALK.cb = cb || null; if (Math.abs(WALK.tx - WALK.p.x) <= 2) { WALK.cb = null; cb && cb() } }
-// 대화창: 초상화 + 번호 선택지
-const TALKS = { // [대사, 감정] — 감정에 맞춰 표정·자세가 바뀐다
-  lead: [['오늘 첫 상담 전에 고객 마음 상태부터 읽어요. 고민엔 공감, 의심엔 분석!', 'explain'], ['거절은 "아직"이라는 뜻이에요. 다음 약속을 꼭 잡아요.', 'serious'], ['기록을 남기는 사람이 결국 이겨요. 오늘의 기록, 잊지 말아요.', 'confident'], ['소개는 고객 만족이 최고일 때 부탁하는 거예요.', 'smile'], ['어제 계약 축하해요! 역시 내가 사람 보는 눈이 있다니까요.', 'laugh'], ['요즘 얼굴이 좀 지쳐 보여요… 무리하지 말아요.', 'worry']],
-  riv: [['어, 왔어? 이번 달은 내가 이긴다.', 'confident'], ['어제 클로징 하나 날렸어… 너는 그런 날 어떻게 버텨?', 'sad'], ['너 요즘 좀 늘었더라. …인정.', 'shy'], ['길드전 점수 봤어? 방심하지 마.', 'angry'], ['뭐? 벌써 그 고객 계약했다고?', 'surprised']],
-  mate: [['선배님! 오늘도 동행 부탁드려요!', 'smile'], ['어제 배운 화법 써 봤는데 진짜 통했어요! 하하', 'laugh'], ['저도 빨리 TL 달고 싶어요 💪', 'confident'], ['커피 사 왔어요. 아메리카노 맞죠? 헤헤', 'shy'], ['고객님이 갑자기 연락이 끊겼어요… 제가 뭘 잘못했을까요?', 'sad'], ['헉, 오늘 시험 날이었어요?!', 'surprised']],
+// 앞쪽 화분 (사무실 배경과 같은 그림체: 진한 외곽선 + 2단 셀 명암, 가까워서 살짝 어둡고 흐림)
+function fgPlant(flip) {
+  const LN = '#2f2836', lf = (x, y, a, L, w, c1, c2) => { const tx = x + Math.cos(a) * L, ty = y + Math.sin(a) * L, nx = -Math.sin(a) * w, ny = Math.cos(a) * w, mx = (x + tx) / 2, my = (y + ty) / 2;
+    return `<path d="M${x} ${y} Q${mx + nx} ${my + ny} ${tx} ${ty} Q${mx - nx} ${my - ny} ${x} ${y}Z" fill="${c1}" stroke="${LN}" stroke-width="3" stroke-linejoin="round"/><path d="M${x} ${y} Q${mx - nx * .55} ${my - ny * .55} ${tx} ${ty} Q${mx - nx} ${my - ny} ${x} ${y}Z" fill="${c2}"/><path d="M${x} ${y} Q${mx + nx * .1} ${my + ny * .1} ${tx} ${ty}" fill="none" stroke="${LN}" stroke-width="2" opacity=".6"/>` };
+  const L = [[-2.35, 150, 44], [-1.95, 175, 46], [-1.55, 165, 44], [-1.2, 175, 46], [-.8, 150, 42], [-2.75, 120, 36], [-.45, 120, 36], [-1.75, 120, 38], [-1.35, 118, 38]];
+  let o = ''; L.forEach(([a, l, w], i) => o += lf(150, 236, a, l, w, i > 4 ? '#3f8a5c' : '#55a873', i > 4 ? '#2c6a48' : '#3f8a5c'));
+  o += `<path d="M96 236 L204 236 L190 330 L110 330Z" fill="#e9dccb" stroke="${LN}" stroke-width="3.5" stroke-linejoin="round"/><path d="M160 236 L204 236 L190 330 L156 330Z" fill="#c9b8a8"/><rect x="90" y="226" width="120" height="16" rx="5" fill="#f2e7d8" stroke="${LN}" stroke-width="3.5"/>`;
+  return `<svg viewBox="0 0 300 330" style="${flip ? 'transform:scaleX(-1)' : ''}">${o}</svg>`;
+}
+function pillsOff() { const p = WALK && WALK.L.querySelector('.pills'); if (p) p.classList.remove('on') }
+function walkTo(x, cb, y) { if (!WALK) return cb && cb(); talkEnd(); ui.querySelector('.panel')?.remove(); WALK.tx = Math.max(30, Math.min(innerWidth - 30, x)); if (y != null) WALK.ty = Math.max(WALK.yB, Math.min(WALK.base, y)); WALK.cb = cb || null; if (Math.hypot(WALK.tx - WALK.p.px, WALK.ty - WALK.p.py) <= 2) { WALK.cb = null; cb && cb() } }
+// 사람 옆 선택지: [아이콘, 이름, 꼬리표(얻는 것), 할 일, 꺼짐]
+function npcOps(e) {
+  const k = e.k.replace(/\d/, ''), today = S.talkD && S.talkD[e.k] === S.day, cur = curEp(), af = (S.aff || {})[e.k] || 0;
+  const chat = ['💬', '대화', today ? '오늘 이야기 나눔' : `친밀도 ${'💛'.repeat(af)}+1`, () => convo(e, 'chat')];
+  if (k === 'lead') return [chat, ['📖', '스토리', cur ? cur.E.n : '모두 클리어 ✔', () => hubStory(), !cur], ['🎓', '시험·승격', '', () => hubExam()], ['👥', '나와 팀', '', () => hubTeam()]];
+  if (k === 'riv') return [chat, ['☕', '같이 커피', today ? '오늘은 마셨어요' : '⚡+1 · 하루 한 번', () => convo(e, 'coffee'), today], ['⚔️', '길드전 현황', '', () => hubWar()]];
+  return [chat, ['📣', '격려하기', today ? '오늘은 했어요' : '길드 +30 · 하루 한 번', () => convo(e, 'cheer'), today]];
+}
+const TALKS = { // [대사, 감정] — 감정에 맞춰 표정·자세·초상화가 바뀐다
+  lead: [['오늘 첫 상담 전에 고객 마음 상태부터 읽어요. 고민엔 【공감】, 의심엔 【분석】!', 'explain'], ['거절은 "아직"이라는 뜻이에요. 【다음 약속】을 꼭 잡아요.', 'serious'], ['기록을 남기는 사람이 결국 이겨요. 【오늘의 기록】, 잊지 말아요.', 'confident'], ['소개는 고객 만족이 최고일 때 부탁하는 거예요.', 'smile'], ['어제 계약 축하해요! 역시 내가 사람 보는 눈이 있다니까요.', 'laugh'], ['요즘 얼굴이 좀 지쳐 보여요… 무리하지 말아요.', 'worry']],
+  riv: [['어, 왔어? 이번 달은 내가 이긴다.', 'confident'], ['어제 클로징 하나 날렸어… 너는 그런 날 어떻게 버텨?', 'sad'], ['너 요즘 좀 늘었더라. …인정.', 'shy'], ['【길드전】 점수 봤어? 방심하지 마.', 'angry'], ['뭐? 벌써 그 고객 계약했다고?', 'surprised']],
+  mate: [['선배님! 오늘도 동행 부탁드려요!', 'smile'], ['어제 배운 화법 써 봤는데 진짜 통했어요! 하하', 'laugh'], ['저도 빨리 【TL】 달고 싶어요 💪', 'confident'], ['커피 사 왔어요. 아메리카노 맞죠? 헤헤', 'shy'], ['고객님이 갑자기 연락이 끊겼어요… 제가 뭘 잘못했을까요?', 'sad'], ['헉, 오늘 시험 날이었어요?!', 'surprised']],
 };
 const ASK = { chat: ['요즘 궁금한 게 있는데, 이야기 좀 해도 될까요?', 'explain'], coffee: ['커피 한잔 할래? 내가 살게.', 'smile'], cheer: ['오늘도 화이팅! 너라면 할 수 있어.', 'confident'] };
 function hpop(e, t = '💛 +1') { if (!e || !e.el) return; const r = e.el.getBoundingClientRect(), d = document.createElement('div'); d.className = 'hpop'; d.textContent = t; d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + 10) + 'px'; ui.appendChild(d); setTimeout(() => d.remove(), 1400) }
 function talkEnd() { const p = ui.querySelector('.talk'); if (p) { clearInterval(p._t); p.remove() } me.emote(null); if (WALK) for (const e of WALK.E) e.a && e.a.emote(null) }
-// 대화창: 왼쪽 나 · 오른쪽 상대(전신 초상) + 아래 큰 대사 상자 + 옆 선택 상자. 말하는 쪽이 밝게, 감정에 따라 표정·자세가 바뀐다
-function talk(e) {
-  talkEnd(); S.aff = S.aff || {}; const k = e.k.replace(/\d/, ''), af = S.aff[e.k] || 0, today = S.talkD && S.talkD[e.k] === S.day;
-  const c = e.a ? (e.k === 'lead' ? (S.br === 'vision' ? '#ffd25e' : BR[S.br].c) : '#b48cff') : '#7fd0ff';
-  const ops = { lead: [['💬 대화', '조언 듣기', chat], ['📖 스토리', curEp() ? curEp().E.n : '모두 클리어', () => hubStory()], ['🎓 시험·승격', '', () => hubExam()], ['👥 나와 팀', '', () => hubTeam()]],
-    riv: [['💬 대화', '', chat], ['⚔️ 길드전 현황', '', () => hubWar()], ['☕ 같이 커피', today ? '오늘은 이미 마셨어요' : '⚡+1 · 하루 한 번', coffee, today]],
-    mate: [['💬 대화', '', chat], ['📣 격려하기', today ? '오늘은 이미 했어요' : '길드 점수 +30 · 하루 한 번', cheer, today]] }[k];
-  const p = document.createElement('div'); p.className = 'talk'; p.style.setProperty('--wc', c);
-  p.innerHTML = `<img class="pt me" alt=""><img class="pt you" alt=""><div class="box frm"><div class="nmt"></div><div class="hz">${[0, 1, 2, 3, 4].map(i => i < af ? '💛' : '🤍').join('')}</div><div class="tx"></div><div class="md"></div></div>`;
-  const mw = menuWin([...ops.map(([t, sm, , off]) => ({ t, sm, off })), { t: '바이', bye: 1 }], (i, b) => { if (i === ops.length) { talkEnd(); return } const stay = ops[i][2](); if (stay !== true) talkEnd(); else if (/커피|격려/.test(ops[i][0])) b.disabled = true }, { title: '무엇을 할까?', cls: 'side' });
-  p.appendChild(mw); p.onclick = ev => ev.stopPropagation(); ui.appendChild(p);
-  const tx = p.querySelector('.tx'), nmt = p.querySelector('.nmt'), md = p.querySelector('.md'), pm = p.querySelector('.pt.me'), py = p.querySelector('.pt.you');
-  const type = t => new Promise(r => { let i = 0; clearInterval(p._t); p._t = setInterval(() => { tx.textContent = t.slice(0, ++i); if (i >= t.length) { clearInterval(p._t); r() } }, 24) });
-  // 한 줄 말하기: 누가(me|you) · 무슨 말 · 감정 → 초상·표정·자세·이름표가 함께 바뀐다
-  const line = async (w, t, m) => { if (!p.isConnected) return; const a = w === 'me' ? me : e.a; m = m || moodOf(t); if (a) { a.emote(m); const u = portrait(a, true); (w === 'me' ? pm : py).src = u }
-    p.dataset.s = w; nmt.innerHTML = w === 'me' ? `${esc(S.name)}<small>나</small>` : `${esc(e.n)}<small>${esc(e.role)}</small>`; md.textContent = MOODS[m] ? MOODS[m].n : ''; await type(t) };
-  me.emote('smile'); pm.src = portrait(me, true); if (!e.a) py.remove();
-  line('you', k === 'lead' ? `${S.name} 님, 무슨 일이에요?` : k === 'riv' ? '뭐야, 할 말 있어?' : '선배님! 부르셨어요?', k === 'riv' ? 'serious' : 'smile');
-  const ask = async (q, ans) => { await line('me', ...ASK[q]); await new Promise(r => setTimeout(r, 500)); await line('you', ...ans) };
-  function chat() { ask('chat', pick(TALKS[k])); if (!today) { S.talkD = S.talkD || {}; S.talkD[e.k] = S.day; S.aff[e.k] = Math.min(5, af + 1); p.querySelector('.hz').innerHTML = [0, 1, 2, 3, 4].map(i => i < S.aff[e.k] ? '💛' : '🤍').join(''); gain('친밀도 +1 💛'); hpop(e); save(true) } return true }
-  function coffee() { S.talkD = S.talkD || {}; S.talkD[e.k] = S.day; S.energy = Math.min(5, S.energy + 1); S.aff[e.k] = Math.min(5, af + 1); ask('coffee', ['…고맙다. 다음엔 내가 살게. (⚡+1)', 'shy']); gain('⚡+1 · 친밀도 +1'); hpop(e, '☕ 💛 +1'); save(true); return true }
-  function cheer() { S.talkD = S.talkD || {}; S.talkD[e.k] = S.day; S.gp[S.fac] += 30; S.aff[e.k] = Math.min(5, af + 1); ask('cheer', ['선배님 덕분에 힘나요! 오늘 꼭 계약할게요! (길드 +30)', 'laugh']); gain('⚔️ 길드 +30'); hpop(e, '📣 💛 +1'); save(true); return true }
+// 가까이 간 사람과 이야기: 선택지를 고르면 → 아래 대화창(왼쪽 아래 말하는 사람 초상화 + 이름판 + 긴 대사 상자)으로 주고받는다
+function talk(e) { if (!WALK) return; walkTo(e.px + (WALK.p.px < e.px ? -60 : 60), null, e.py) }
+let CONVO = 0;
+async function convo(e, kind) {
+  if (CONVO) return; CONVO = 1; talkEnd(); S.aff = S.aff || {}; S.talkD = S.talkD || {};
+  const k = e.k.replace(/\d/, ''), today = S.talkD[e.k] === S.day, af = S.aff[e.k] || 0;
+  const col = e.k === 'lead' ? (S.br === 'vision' ? '#ffd25e' : BR[S.br].c) : k === 'riv' ? '#b48cff' : '#7fd0ff';
+  const hz = n => [0, 1, 2, 3, 4].map(i => i < n ? '💛' : '🤍').join('');
+  const W = { n: e.n, sub: e.role, a: e.a, c: col, hz: hz(af) };
+  if (e.a && WALK) { e.a.scene.rotation.y = WALK.p.px < e.px ? -.7 : .7; me.scene.rotation.y = WALK.p.px < e.px ? .8 : -.8 }
+  const hi = { lead: [`${S.name} 님, 무슨 일이에요?`, 'smile'], riv: ['뭐야, 할 말 있어?', 'serious'], mate: ['선배님! 부르셨어요?', 'smile'] }[k];
+  let L, after = null;
+  if (kind === 'chat') { const [t, m] = pick(TALKS[k]); L = [[W, hi[0], { m: hi[1] }], ['me', ASK.chat[0], { m: ASK.chat[1] }], [W, t, { m }]];
+    if (!today) after = () => { S.talkD[e.k] = S.day; S.aff[e.k] = Math.min(5, af + 1); gain('친밀도 +1 💛'); hpop(e) } }
+  else if (kind === 'coffee') { L = [['me', ...ASK.coffee.slice(0, 1), { m: ASK.coffee[1] }], [W, '…고맙다. 다음엔 내가 살게.', { m: 'shy' }]]; after = () => { S.talkD[e.k] = S.day; S.energy = Math.min(5, S.energy + 1); S.aff[e.k] = Math.min(5, af + 1); gain('⚡+1 · 친밀도 +1'); hpop(e, '☕ 💛 +1') } }
+  else { L = [['me', ASK.cheer[0], { m: ASK.cheer[1] }], [W, '선배님 덕분에 힘나요! 오늘 꼭 계약할게요!', { m: 'laugh' }]]; after = () => { S.talkD[e.k] = S.day; S.gp[S.fac] += 30; S.aff[e.k] = Math.min(5, af + 1); gain('⚔️ 길드 +30'); hpop(e, '📣 💛 +1') } }
+  try { await say(L, { noSkip: true, fixed: true }) } finally { CONVO = 0 }
+  if (after) { after(); save(true) } if (WALK && WALK.redraw) WALK.redraw();
 }
 
 // 번호 메뉴 창: [{t, sm, off}] → 고르면 cb(i). 숫자키·↑↓·Enter 지원
@@ -1437,8 +1540,8 @@ function menuAt(title, c, ops) {
   p.appendChild(menuWin([...ops.map(([t, sm]) => ({ t, sm })), { t: '닫기', bye: 1 }], i => { p.remove(); if (i < ops.length) ops[i][2]() }));
   p.onclick = ev => ev.stopPropagation(); ui.appendChild(p);
 }
-function doorMenu() { menuAt('🚪 출입문', '#ffb627', [['🚶 외근 나가기', S.miss[S.br] ? '시장·병원·광장…' : '⭐ 지역 미션!', hubField], ['🗺️ 지점 이동', `지금 📍 ${BR[S.br].n}`, hubMap], ['🌙 퇴근하기', '하루 정산 · 회복', endDay]]) }
-function deskMenu() { menuAt('💻 내 책상', '#7fd0ff', [['📝 오늘의 기록', S.recDay === S.day ? '완료 ✔' : '하루 한 번', hubRecord], ['📅 씻플랜', '오늘 일정', calPanel], ['🪪 내 카드', '', () => fade(() => showCard('hub'))]]) }
+function doorMenu() { if (WALK) { const o = WALK.O.find(o => o.k === 'door'); walkTo(o.px + 46, null, WALK.p.py) } else outMap() }
+function deskMenu() { if (WALK) { const o = WALK.O.find(o => o.k === 'desk'); walkTo(o.px - 46, null, WALK.p.py) } else hubRecord() }
 async function reward(r, o) {
   seatOff(); BUB = false; ui.querySelectorAll('.bub').forEach(b => b.remove());
   const tier = o.boss ? 3 : o.elite ? 2 : (o.story || o.close || o.recruit) ? 1 : 0, exp = r.ok ? [60, 90, 120, 160][tier] + r.stars * 10 : 15,
@@ -1778,26 +1881,60 @@ async function brWelcome() {
   await say([['br', `${S.name} 님! ${B.full}에 온 걸 환영해요. 저는 ${B.boss}예요.`, { a: 'wave' }], ...B.hi.map(t => ['br', t]), ['br', `여기 있는 동안은 ${B.perk}! 그리고 🚶 외근에서 ⭐ ${B.mis.n} 미션도 꼭 도전해 봐요.`, { a: 'point' }]], { noSkip: true });
   if (hb) hb.style.visibility = '';
 }
-// 외근: 지역 미션 + 장소별 미니 활동
-function hubField() {
-  const B = BR[S.br], p = document.createElement('div'); p.className = 'panel';
-  const L = [
-    ['mis', B.mis.n, (S.miss[S.br] ? '🏅 다시 도전 · ' : '⭐ 지역 미션 · ') + B.mis.d.split('.')[0], 'loc'],
-    ['market', '🏮 시장 돌방', '상인 분들께 인사 돌기 · 즉석 상담'],
-    ['hospital', '🏥 병원 청구 지원', '청구 서류 챙기기 미니게임'],
-    ['street', '🌆 광장 설문 돌방', '말 걸 사람 고르기 → 내일 1차 상담'],
-    ['cafe', '☕ 카페 보장분석 작업', '분석표 정리 퀴즈 · 경험치'],
-    ['site', '🏗️ 현장 근로자 상담', '쉬는 시간 짧은 상담'],
-  ];
-  p.innerHTML = `<h3>🚶 외근 나가기 · ${B.city}</h3><p>장소마다 하는 일이 달라요. 한 번에 ⚡1을 써요. (남은 ⚡${S.energy})</p><div class="spots">${L.map(([k, n, d, c]) => `<button data-k="${k}" class="${c || ''}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><button class="btn ghost" id="cl">닫기</button>`;
-  ui.appendChild(p); p.querySelector('#cl').onclick = () => p.remove();
-  p.querySelectorAll('.spots button').forEach(b => b.onclick = async () => {
-    if (S.energy < 1) { toast('에너지가 없어요. 🌙 하루 마치기로 회복하세요.'); return }
-    S.energy--; p.remove(); const k = b.dataset.k;
-    if (k === 'mis') await fieldMission(); else if (k === 'hospital') await fieldHospital(); else if (k === 'street') await fieldStreet(); else if (k === 'cafe') await fieldCafe(); else await fieldConsult(k);
-    save(true); go('office', hub);
-  });
+// 외근: 회사 밖으로 나가면 동네 지도에서 갈 곳을 고른다 (장소 팻말 = 이름 + 얻는 것 + 할 수 있는 활동 + 오늘 그곳에서 만날 고객)
+const PLACE_XY = {
+  west: { office: [.5, .48], street: [.45, .16], market: [.2, .3], hospital: [.78, .2], cafe: [.24, .86], site: [.74, .86], station: [.92, .5] },
+  south: { office: [.42, .46], street: [.4, .14], market: [.14, .32], hospital: [.7, .18], cafe: [.16, .86], site: [.6, .64], station: [.92, .2], beach: [.82, .74] },
+  river: { office: [.5, .36], street: [.24, .16], market: [.1, .44], hospital: [.76, .18], cafe: [.26, .92], site: [.78, .92], station: [.92, .46], tailor: [.52, .92] },
+};
+const WATER = { vision: 'west', ocean: 'south', woori: 'south', suit: 'river' };
+function placesOf() {
+  const B = BR[S.br], P = {
+    office: { n: B.n, ic: '🏢', c: B.c, tags: ['돌아가기'], acts: [['home', '🏢', '사무실로']] },
+    street: { n: '도심 광장', ic: '⛲', c: '#5a7bd8', tags: ['+1차 상담'], acts: [['street', '📋', '설문 돌방']] },
+    market: { n: '전통시장', ic: '🏮', c: '#e0562c', tags: ['+EXP', '+🪙'], acts: [['market', '🗣️', '돌방 상담']] },
+    hospital: { n: '병원', ic: '🏥', c: '#d9364a', tags: ['+EXP', '+소개'], acts: [['hospital', '📄', '청구 지원']] },
+    cafe: { n: '카페', ic: '☕', c: '#8a5a3c', tags: ['+지식', '+EXP'], acts: [['cafe', '📊', '분석 작업']] },
+    site: { n: '공사 현장', ic: '🏗️', c: '#e07a1f', tags: ['+EXP', '+🪙'], acts: [['site', '🦺', '현장 상담']] },
+    station: { n: B.city + '역', ic: '🚄', c: '#3f5fb8', tags: ['다른 지점'], acts: [['br', '🗺️', '지점 이동']] },
+    beach: { n: '해변', ic: '🏖️', c: '#18a0dc', tags: [], acts: [] }, tailor: { n: '양복점 거리', ic: '👔', c: '#2f5d4f', tags: [], acts: [] },
+  }, XY = PLACE_XY[WATER[S.br] || 'west'], m = P[B.mis.loc];
+  if (m) { m.acts.unshift(['mis', '⭐', S.miss[S.br] ? '미션 다시' : '지역 미션']); m.tags.push(S.miss[S.br] ? '🏅 클리어' : '⭐ 배지'); m.star = !S.miss[S.br] }
+  for (const k in P) if (!XY[k]) delete P[k]; else P[k].xy = XY[k];
+  // 오늘 일정 중 그 장소에서 만나는 고객
+  for (const [i, e] of (S.cal[S.day] || []).entries()) { if (e.done) continue; const loc = e.k === 'office' ? 'office' : e.k === 'old' ? 'cafe' : e.cus && e.cus.loc; if (P[loc]) (P[loc].ev = P[loc].ev || []).push(i) }
+  return P;
 }
+function outMap() {
+  ensureCal(); talkEnd(); ui.querySelector('.panel')?.remove(); ui.querySelector('.omap')?.remove();
+  const B = BR[S.br], P = placesOf(), MW = 1000, MH = 620, k2 = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, [v.xy[0] * MW, v.xy[1] * MH]]));
+  const art = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mapSVG({ W: MW, H: MH, P: k2, water: WATER[S.br] || 'west', seed: 11 + BR_K.indexOf(S.br), accent: B.c })) + '")';
+  const d = document.createElement('div'); d.className = 'omap';
+  const sign = (k, v) => `<div class="sgn${v.star ? ' star' : ''}${k === 'office' ? ' home' : ''}${v.xy[1] > .6 && k !== 'site' || v.xy[1] > .7 ? ' up' : ''}" data-p="${k}" style="left:${v.xy[0] * 100}%;top:${v.xy[1] * 100}%;--c:${v.c}">
+    <div class="sh"><b>${v.ic}</b>${esc(v.n)}</div>${v.tags.length ? `<div class="st">${v.tags.map(t => `<i>${esc(t)}</i>`).join('')}</div>` : ''}
+    <div class="sa">${v.acts.map(([a, ic, lb]) => `<button data-k="${a}" title="${esc(lb)}"><b>${ic}</b><span>${esc(lb)}</span></button>`).join('')}</div>
+    ${v.ev ? `<div class="se">${v.ev.map(i => { const e = S.cal[S.day][i]; return `<button data-e="${i}" style="--ec:${EV[e.k].c}"><em>${e.t}</em>${esc(e.cus ? e.cus.nm : EV[e.k].n)}</button>` }).join('')}</div>` : ''}</div>`;
+  d.innerHTML = `<div class="omf frm"><div class="omt">지도</div><div class="omc">📍 ${esc(B.city)} · ${esc(B.n)}</div>
+    <div class="omv"><div class="omi">${Object.entries(P).map(([k, v]) => sign(k, v)).join('')}</div></div>
+    <div class="omb"><span>⚡ <b>${S.energy}</b> · 활동 한 번에 ⚡1</span><span class="omh">팻말의 아이콘을 눌러 출발해요</span></div></div>
+    <button class="omx" aria-label="사무실로 돌아가기"><b>🚪</b>사무실로</button>`;
+  ui.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
+  const omv = d.querySelector('.omv'), om = d.querySelector('.omi'); om.style.backgroundImage = art; if (omv.scrollWidth > omv.clientWidth) omv.scrollLeft = (om.offsetWidth * P.office.xy[0]) - omv.clientWidth / 2;
+  const close = () => new Promise(r => { d.classList.remove('on'); setTimeout(() => { d.remove(); r() }, 220) });
+  d.querySelector('.omx').onclick = () => close();
+  const run = async (a, b) => {
+    if (a === 'home') return close(); if (a === 'br') { await close(); return hubMap() }
+    if (S.energy < 1) { toast('에너지가 없어요. 🌙 하루 마치기로 회복하세요.'); return }
+    d.querySelectorAll('.sgn').forEach(x => x.classList.toggle('go', x.contains(b))); d.style.pointerEvents = 'none'; await wait(360);
+    S.energy--; await close(); talkEnd();
+    if (a === 'mis') await fieldMission(); else if (a === 'hospital') await fieldHospital(); else if (a === 'street') await fieldStreet(); else if (a === 'cafe') await fieldCafe(); else await fieldConsult(a);
+    save(true); go('office', hub);
+  };
+  d.querySelectorAll('.sa button').forEach(b => b.onclick = ev => { ev.stopPropagation(); run(b.dataset.k, b) });
+  d.querySelectorAll('.sgn .sh').forEach(h => h.onclick = () => { const bs = h.parentElement.querySelectorAll('.sa button'); if (bs.length === 1) bs[0].click(); else { h.parentElement.classList.remove('pick'); void h.offsetWidth; h.parentElement.classList.add('pick') } });
+  d.querySelectorAll('.se button').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const e = S.cal[S.day][+b.dataset.e]; await close(); playEv(e) });
+}
+const hubField = outMap;
 async function fieldConsult(loc) {
   const T = CUS_TYPES.find(t => t.loc === loc) || pick(CUS_TYPES), a = pick(cast.pool), nm = pick(NAMES[a.c.g]); ui.innerHTML = '';
   dressCustomer(a, loc === 'site' ? { wear: { top: ['vest', '#ff7a2e', '#ffd25e'], bottom: [a.c.g === 'f' ? 'jeans' : 'jeans', '#4a5068'], shoes: ['boots'] }, acc: {}, look: {} } : {});

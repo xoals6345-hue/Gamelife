@@ -54,10 +54,14 @@ const ACTIONS = {
     // 엉덩이 높이 = 땅에 닿은 발이 허락하는 만큼(거꾸로 선 진자처럼 호를 그림): 두 발이 벌어질 때 낮고, 한 발로 지나갈 때 높다. 한가운데선 무릎을 살짝 굽혀 덜 출렁이게
     const FL = walkFoot(pl, A, G, 'l', P.hipY), FR = walkFoot(pr, A, G, 'r', P.hipY), Lk = L * .997;
     let hip = -L * .008; for (const F of [FL, FR]) if (F.w) hip = Math.min(hip, Math.sqrt(Math.max(0, Lk * Lk - F.z * F.z)) + F.lift - L);
+    // SD(미니) 몸: 통통 튀는 걸음 — 위아래 출렁임을 무릎으로 1.9배 키우고(발은 땅에 붙은 채), 팔을 크게 앞뒤로, 몸은 살짝 앞으로
+    if (P.sdb) hip = -L * .008 + (hip + L * .008) * 1.9;
     P.hip = hip; legIK(FL, G, hip, P, 'l'); legIK(FR, G, hip, P, 'r'); const low = Math.max(0, Math.min(1, -hip / (L * .06))); P.hipZ = -.045 * Math.cos(2 * Math.PI * (pl - .8)); P.bow = .05;
     P.lU = -1.34; P.rU = 1.34; P.lX = .4 * fw + .04; P.rX = -.4 * fw + .04;
     P.lL = -(.3 + .3 * Math.max(0, -fw)); P.rL = .3 + .3 * Math.max(0, fw); P.curl = .4;
-    P.hd = -P.hipY * .3; P.hx += .012 * low; return false },
+    P.hd = -P.hipY * .3; P.hx += .012 * low;
+    if (P.sdb) { P.lU = -1.18; P.rU = 1.18; P.lX = .72 * fw - .02; P.rX = -.72 * fw - .02; P.lL = -(.55 + .45 * Math.max(0, -fw)); P.rL = .55 + .45 * Math.max(0, fw); P.bow = .09; P.hx += .03 * low - .02; P.hipZ *= 1.5; P.tilt = .035 * Math.sin(2 * Math.PI * pl) }
+    return false },
   bow: (k, P) => { P.bow = Math.sin(Math.min(1, k / 1.6) * Math.PI) * .5; P.lX = P.rX = -.25 * P.bow / .5; P.lL = -.6; P.rL = .6; return k > 1.7 },
   think: (k, P) => { P.rU = 1.2; P.rX = -.6; P.rY = .65; P.rL = 1.9; P.rHandZ = -.2; P.curl = .6; P.tilt = .1; P.hd = .12; P.hx += .05; return k > 2.4 },
   nod: (k, P) => { P.hx += Math.sin(Math.min(k, 1.2) / 1.2 * Math.PI * 3) * .13; return k > 1.2 },
@@ -241,7 +245,7 @@ export class Avatar {
     const set = (n, x = 0, y = 0, z = 0) => { const b = B(n); if (!b) return; _e.set(x * S, y, z * S); _q.setFromEuler(_e); if (k >= 1) b.quaternion.copy(_q); else b.quaternion.slerp(_q, k) };
     const t = this.t, br = Math.sin(t * 1.6) * .5 + .5, sway = Math.sin(t * .55);
     const ai = this.armIn || 0, P = { lU: -1.3, rU: 1.3, lX: .04, rX: -.04, lY: 0, rY: 0, lL: -.22, rL: .22, lZ: -ai, rZ: ai, sp: .015 * br, hd: Math.sin(t * .7) * .05, hx: Math.sin(t * .9) * .025 + .03,
-      hip: 0, lLeg: 0, rLeg: 0, lKnee: 0, rKnee: 0, lFoot: null, rFoot: null, bow: 0, hipY: 0, hipZ: sway * .02, gait: this.gait || 1, leg: this.leg, curl: .3, rHandZ: 0, tilt: 0, point: 0 };
+      hip: 0, lLeg: 0, rLeg: 0, lKnee: 0, rKnee: 0, lFoot: null, rFoot: null, bow: 0, hipY: 0, hipZ: sway * .02, gait: this.gait || 1, sdb: this.isSD ? 1 : 0, leg: this.leg, curl: .3, rHandZ: 0, tilt: 0, point: 0 };
     if (this.mood && MOODS[this.mood] && this.act !== 'walk' && !this.sitting) { P.lZ = P.rZ = 0; MOODS[this.mood].p(P, t) }
     if (this.act) {
       this.actT += dt * (this.act === 'walk' ? this.gait || 1 : 1); P.lZ = P.rZ = 0;
