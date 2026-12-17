@@ -312,9 +312,12 @@ export class Wardrobe {
     // 법선도 이웃끼리 평균 (몸의 작은 굴곡이 옷 표면·외곽선에 비치지 않게)
     for (let j = 0; j < W; j++) { const l = Math.hypot(Nw[j * 3], Nw[j * 3 + 1], Nw[j * 3 + 2]) || 1; Nw[j * 3] /= l; Nw[j * 3 + 1] /= l; Nw[j * 3 + 2] /= l }
     for (let r = 0; r < (def.fab ? 4 : 0); r++) { const N2 = Nw.slice(); for (let j = 0; j < W; j++) { const nn = NB[j]; for (const k of nn) { N2[j * 3] += Nw[k * 3]; N2[j * 3 + 1] += Nw[k * 3 + 1]; N2[j * 3 + 2] += Nw[k * 3 + 2] } } Nw.set(N2); for (let j = 0; j < W; j++) { const l = Math.hypot(Nw[j * 3], Nw[j * 3 + 1], Nw[j * 3 + 2]) || 1; Nw[j * 3] /= l; Nw[j * 3 + 1] /= l; Nw[j * 3 + 2] /= l } }
-    const out = new Float32Array(n * 3), on = new Float32Array(n * 3), orig = new Float32Array(n * 3), off = def.off;
-    for (let i = 0; i < n; i++) { const j = id[i]; if (j < 0) continue; A.fromArray(Nw, j * 3).normalize(); out[i * 3] = P[j * 3] + A.x * off; out[i * 3 + 1] = P[j * 3 + 1] + A.y * off; out[i * 3 + 2] = P[j * 3 + 2] + A.z * off; on[i * 3] = A.x; on[i * 3 + 1] = A.y; on[i * 3 + 2] = A.z; orig[i * 3] = O[j * 3]; orig[i * 3 + 1] = O[j * 3 + 1]; orig[i * 3 + 2] = O[j * 3 + 2] }
-    return { p: out, n: on, o: orig, used };
+    const out = new Float32Array(n * 3), on = new Float32Array(n * 3), orig = new Float32Array(n * 3), rest = new Float32Array(n * 3), off = def.off;
+    for (let i = 0; i < n; i++) { const j = id[i]; if (j < 0) continue; A.fromArray(Nw, j * 3).normalize(); out[i * 3] = P[j * 3] + A.x * off; out[i * 3 + 1] = P[j * 3 + 1] + A.y * off; out[i * 3 + 2] = P[j * 3 + 2] + A.z * off; on[i * 3] = A.x; on[i * 3 + 1] = A.y; on[i * 3 + 2] = A.z; orig[i * 3] = O[j * 3]; orig[i * 3 + 1] = O[j * 3 + 1]; orig[i * 3 + 2] = O[j * 3 + 2]; rest[i * 3] = P[j * 3]; rest[i * 3 + 1] = P[j * 3 + 1]; rest[i * 3 + 2] = P[j * 3 + 2] }
+    // 테두리 정점과 그 바로 안쪽 한 줄: 테두리 스무딩이 모서리를 깎아 셸이 살짝 물러나므로, 여기 피부는 숨기지 않는다
+    const near = new Uint8Array(W); for (let j = 0; j < W; j++) if (lock[j]) { near[j] = 1; for (const k of NB[j]) near[k] = 1 }
+    const edge = new Uint8Array(n); for (let i = 0; i < n; i++) if (id[i] >= 0) edge[i] = near[id[i]];
+    return { p: out, n: on, o: orig, s: rest, edge, used };
   }
   // 입은 옷이 덮는 몸 피부 삼각형을 숨긴다 (옷 밑에서 몸이 비치거나 튀어나오지 않게)
   updateBody() {
@@ -375,14 +378,16 @@ export class Wardrobe {
       const ng = new THREE.BufferGeometry();
       const np = pos.clone(), nn = nor.clone(), Q = v3(), N3 = new THREE.Matrix3().setFromMatrix4(inv);
       for (let i = 0; i < np.count; i++) { if (!F.used[i]) continue; Q.set(F.p[i * 3], F.p[i * 3 + 1], F.p[i * 3 + 2]).applyMatrix4(inv); np.setXYZ(i, Q.x, Q.y, Q.z); Q.set(F.n[i * 3], F.n[i * 3 + 1], F.n[i * 3 + 2]).applyMatrix3(N3).normalize(); nn.setXYZ(i, Q.x, Q.y, Q.z) }
-      ng.setAttribute('position', np); ng.setAttribute('normal', nn); ng.setAttribute('skinIndex', si2); ng.setAttribute('skinWeight', sw2); ng.setAttribute('wpos', new THREE.BufferAttribute(wp, 3)); ng.setIndex(idx);
+      ng.setAttribute('position', np); ng.setAttribute('normal', nn); ng.setAttribute('skinIndex', si2); ng.setAttribute('skinWeight', sw2);
+      // 잘라내기(V넥·밑단·목둘레) 기준 위치 = 다듬은 옷 표면: 원래 몸 위치로 자르면 다듬기·커튼으로 옮겨진 만큼 V 테두리가 삼각형 크기로 물결쳤다
+      ng.setAttribute('wpos', new THREE.BufferAttribute(F.s, 3)); ng.setIndex(idx);
       if (def.fab) { const X = this.extras(def, F, idx, pos.count, cl, mesh, si2, sw2); ng.setAttribute('cf', new THREE.BufferAttribute(X.cf, 3)); ng.setAttribute('fo', new THREE.BufferAttribute(X.fo, 2)); ng.setAttribute('ed', new THREE.BufferAttribute(X.ed, 1)); for (const L of X.loops) loopsAll.push({ ...L, mesh, F, si: si2, sw: sw2, inv }) }
       ng.computeBoundingSphere();
       // 이 옷이 덮는 몸 피부 (가장자리 1.5cm는 남겨 구멍이 안 보이게)
       const cov = new Uint8Array(pos.count), c0 = cl || [-1e3, 1e3, 1e3], m = .015;
       // V넥 안쪽(셰이더가 비우는 곳)의 피부는 숨기지 않는다
       const inV = (x, y, z) => mo.vc && z > mo.vc.z && y > mo.vc.x && (y - mo.vc.x) * mo.vc.y - Math.abs(x) > -.015;
-      for (let i = 0; i < pos.count; i++) if (ok[i] && F.used[i] && !inV(F.o[i * 3], F.o[i * 3 + 1], F.o[i * 3 + 2])) { const y = F.o[i * 3 + 1], x = Math.abs(F.o[i * 3]); if (y > c0[0] + m && y < this.topY(cl, F.o[i * 3], F.o[i * 3 + 2]) - m && x < c0[2] - m) cov[i] = 1 }
+      for (let i = 0; i < pos.count; i++) if (ok[i] && F.used[i] && !F.edge[i] && !inV(F.o[i * 3], F.o[i * 3 + 1], F.o[i * 3 + 2])) { const y = F.o[i * 3 + 1], x = Math.abs(F.o[i * 3]); if (y > c0[0] + m && y < this.topY(cl, F.o[i * 3], F.o[i * 3 + 2]) - m && x < c0[2] - m) cov[i] = 1 }
       grp.userData.cover.set(mesh, cov);
       for (const m of [mat, out]) { const sm = new THREE.SkinnedMesh(ng, m); sm.bind(mesh.skeleton, mesh.bindMatrix); sm.frustumCulled = false; sm.renderOrder = 2; mesh.parent.add(sm); grp.userData.parts = (grp.userData.parts || []).concat(sm) }
     }
