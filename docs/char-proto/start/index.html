@@ -913,10 +913,12 @@ async function say(lines, opt = {}) {
     if (skipAll && !opt.noSkip) break;
     const [spk, t0, fx = {}] = L; const w = who(spk);
     // 이름판에 이미 이름이 있으면 대사 앞의 "(이름) "은 뺀다
-    const text = w.n && t0.startsWith(`(${w.n}) `) ? t0.slice(w.n.length + 3) : t0;
+    const pre = w.n && [`(${w.n}) `, `(이어폰 너머 ${w.n}) `].find(x => t0.startsWith(x)), text = pre ? t0.slice(pre.length) : t0;
     const nar = /^\(.*\)$/.test(text);
     if (w.a && !SEATED && !nar && !fx.e) { w.a.emote(fx.m || moodOf(text)); MOODED.add(w.a) }
     if (fx.e && w.a) w.a.setExpr(fx.e); if (fx.a && w.a) w.a.play(fx.a);
+    // 말하는 사람은 대사가 떠 있는 동안 짧은 손짓을 이어 간다 (말하는 사람이 바뀌면 앞사람은 마무리)
+    talkOn(nar ? null : w.a);
     if (BUB) { await sayBub(spk, w, text, nar); if (fx.e && w.a && !fx.keep) w.a.setExpr('neutral'); continue }
     // 대화 구도: 말하는 사람의 상반신 초상화가 왼쪽 아래에서 대사 상자 왼쪽 끝을 덮고, 이름판은 상자 위 왼쪽. 장면은 어둡게 하지 않는다
     // 사무실(2.5D)에서는 항상, 3D 장면에서는 말하는 사람이 화면에 없을 때만 초상화 (3D 모델이 보이면 카메라가 그 사람을 잡는다 → 같은 사람이 두 번 보이지 않게)
@@ -940,9 +942,11 @@ async function say(lines, opt = {}) {
     });
     if (fx.e && w.a && !fx.keep) w.a.setExpr('neutral');
   }
-  ui.querySelector('.dlg')?.remove(); for (const a of MOODED) a.emote(null); MOODED.clear();
+  ui.querySelector('.dlg')?.remove(); talkOn(null); for (const a of MOODED) a.emote(null); MOODED.clear();
 }
 const MOODED = new Set();
+let TALKER = null;
+function talkOn(a) { if (TALKER && TALKER !== a) TALKER.talk(false); TALKER = a || null; if (TALKER) TALKER.talk(true) }
 function skipBtn(on) {
   ui.querySelector('.skip')?.remove(); if (!on) return;
   const b = document.createElement('button'); b.className = 'skip'; b.textContent = '대화 건너뛰기 ⏭';
@@ -1937,14 +1941,14 @@ function outMap() {
 const hubField = outMap;
 async function fieldConsult(loc) {
   const T = CUS_TYPES.find(t => t.loc === loc) || pick(CUS_TYPES), a = pick(cast.pool), nm = pick(NAMES[a.c.g]); ui.innerHTML = '';
-  dressCustomer(a, loc === 'site' ? { wear: { top: ['vest', '#ff7a2e', '#ffd25e'], bottom: [a.c.g === 'f' ? 'jeans' : 'jeans', '#4a5068'], shoes: ['boots'] }, acc: {}, look: {} } : {});
+  dressCustomer(a, loc === 'site' ? { wear: { top: ['shirt', '#ff8a3d', '#ffd25e', 0], bottom: [a.c.g === 'f' ? 'jeans' : 'jeans', '#4a5068'], shoes: ['boots'] }, acc: {}, look: {} } : {});
   const o = { cus: a, name: `${T.job} ${nm}`, turns: makeTurns(T.moods), target: T.tgt, env: loc, place: `${LOCN(loc)} · 외근 · ${BR[S.br].city}`,
     intro: [['cus', loc === 'market' ? '어서 와요~ 뭐 사러 왔어요? 아, 보험? 바쁜데… 잠깐만이에요!' : '쉬는 시간이 15분이라… 짧게 부탁해요.', { e: 'relaxed', a: 'nod' }]] };
   const r = await deduce(o); await reward(r, o);
 }
 async function fieldMission() {
   const B = BR[S.br], M = B.mis, a = cast.pool.find(x => x.c.g === M.g) || pick(cast.pool); ui.innerHTML = '';
-  const W = { site: { top: ['vest', '#ff7a2e', '#ffd25e'], bottom: ['slacks', '#4a5068'], shoes: ['boots'] }, beach: { top: ['tee', '#18d2dc'], bottom: [M.g === 'f' ? 'shorts' : 'shorts', '#ffffff'], shoes: ['sneak', '#ffffff'] },
+  const W = { site: { top: ['shirt', '#ff8a3d', '#ffd25e', 0], bottom: ['slacks', '#4a5068'], shoes: ['boots'] }, beach: { top: ['tee', '#18d2dc'], bottom: [M.g === 'f' ? 'shorts' : 'shorts', '#ffffff'], shoes: ['sneak', '#ffffff'] },
     market: { top: ['knit', '#8a5a3c', '#6b432c'], bottom: ['slacks', '#3a3f4c'], shoes: ['boots'] }, tailor: { top: ['three', '#2b2f3a', '#3a4050'], bottom: ['slacks', '#2b2f3a'], shoes: ['loafer'] } }[M.loc];
   dressCustomer(a, { wear: W, acc: M.loc === 'tailor' ? { face: ['round', '#c9a227'] } : {}, look: {} });
   const first = !S.miss[S.br], turns = M.elite ? [objTurn(pick(Object.keys(OBJ))), ...makeTurns(M.moods.slice(1))] : makeTurns(M.moods);

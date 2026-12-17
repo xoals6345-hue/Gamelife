@@ -71,6 +71,23 @@ const ACTIONS = {
 };
 
 
+/* 대화 손짓: 말하는 동안 짧은 동작 여러 개를 무작위로 이어 붙인다(같은 동작 연속 X).
+   각 동작은 서 있는 자세·무드 위에 부드럽게 얹혔다가(들어올 때 .32초, 나갈 때 .38초) 빠진다. 앉아 있어도 팔·머리만 움직인다. */
+export const GEST = {
+  beatR: { d: 1.6, f: (k, P) => { const b = Math.sin(k * 8.5); P.rU = 1.12; P.rX = -.62; P.rY = .25; P.rL = 1.05 + .16 * b; P.rHandZ = .32; P.curl = .2; P.hx += .022 * b; P.tilt += .03 } },
+  beatL: { d: 1.5, f: (k, P) => { const b = Math.sin(k * 8); P.lU = -1.2; P.lX = -.55; P.lY = -.3; P.lL = -(1.3 + .15 * b); P.lHandZ = -.3; P.curl = .2; P.hx += .02 * b; P.tilt -= .03 } },
+  openBoth: { d: 1.8, f: (k, P) => { P.lU = -1.08; P.rU = 1.08; P.lX = P.rX = -.55; P.lY = -.55; P.rY = .55; P.lL = -.85; P.rL = .85; P.lHandZ = .2; P.rHandZ = -.2; P.curl = .12; P.tilt += .05; P.hx -= .03 } },
+  chest: { d: 1.7, f: (k, P) => { P.rU = 1.36; P.rX = -.5; P.rY = .95; P.rL = 1.7; P.rHandZ = -.1; P.curl = .3; P.hx += .05; P.bow += .03 } },
+  sweepR: { d: 1.9, f: (k, P) => { const s = sst(k / 1.2); P.rU = 1.05 - .1 * s; P.rX = -.75 + .25 * s; P.rY = .1 - .45 * s; P.rL = 1.2 - .5 * s; P.rHandZ = .3; P.curl = .15; P.hd -= .08 * s } },
+  count: { d: 1.7, f: (k, P) => { P.rU = 1.32; P.rX = -1.05; P.rY = .3; P.rL = .95; P.point = 1; P.tilt -= .03; P.hx += .03 * Math.sin(k * 6) } },
+  chin: { d: 2.0, f: (k, P) => { P.rU = 1.2; P.rX = -.6; P.rY = .65; P.rL = 1.9; P.rHandZ = -.2; P.curl = .6; P.hd += .1; P.tilt += .06 } },
+  shrug: { d: 1.5, f: (k, P) => { const s = Math.sin(Math.min(1, k / 1.1) * Math.PI); P.lU = -1.15; P.rU = 1.15; P.lX = P.rX = -.45; P.lY = -.4; P.rY = .4; P.lL = -1.25; P.rL = 1.25; P.curl = .1; P.shU = .12 * s; P.tilt += .08 * s } },
+  fist: { d: 1.5, f: (k, P) => { P.rU = 1.22; P.rX = -.8; P.rY = .25; P.rL = 1.25 + .12 * Math.sin(k * 9); P.rHandZ = 0; P.curl = 1.1; P.hx -= .02 } },
+  hands: { d: 2.0, f: (k, P) => { P.lU = -1.2; P.rU = 1.2; P.lX = P.rX = -.45; P.lY = -.42; P.rY = .42; P.lL = -1.15; P.rL = 1.15; P.curl = .5; P.tilt += .05 } },
+};
+const GPOOL = { def: ['beatR', 'openBoth', 'beatL', 'sweepR', 'chest'], smile: ['beatR', 'openBoth', 'beatL', 'sweepR', 'chest'], laugh: ['openBoth', 'chest', 'beatR'], explain: ['beatR', 'sweepR', 'count', 'beatL', 'openBoth'],
+  serious: ['count', 'beatR', 'fist'], sad: ['chest', 'hands'], angry: ['fist', 'beatR', 'openBoth'], surprised: ['openBoth', 'chest'], shy: ['hands', 'chest'], worry: ['chin', 'chest', 'shrug'], confident: ['fist', 'chest', 'beatR', 'count'] };
+
 /* 대화 감정(무드) 10종: 표정 섞기 + 계속 유지되는 자세. 짧은 동작(ACTIONS)이 오면 그 위에 덮인다.
    대사 흐름에 맞춰 emote(이름)으로 바꾼다. */
 export const MOODS = {
@@ -220,6 +237,16 @@ export class Avatar {
   setMix(ex = {}) { const em = this.vrm.expressionManager; if (!em) return; for (const k of ['happy', 'relaxed', 'surprised', 'sad', 'angry']) em.setValue(k, ex[k] || 0); this.expr = Object.keys(ex).sort((a, b) => ex[b] - ex[a])[0] || 'neutral' }
   emote(m) { this.mood = MOODS[m] ? m : null; this.moodT = 0; this.setMix(this.mood ? MOODS[m].ex : {}) }
   setExpr(e) { this.expr = e; const em = this.vrm.expressionManager; if (!em) return; for (const k of ['happy', 'relaxed', 'surprised', 'sad', 'angry']) em.setValue(k, k === e ? 1 : 0) }
+  // 말하는 중(on)이면 손짓을 이어서, 끄면 지금 동작만 짧게 마무리
+  talk(on) { this.talking = !!on; if (!on && this.gCur && this.gDur - this.gT > .45) this.gDur = this.gT + .45 }
+  gesture(dt, P) {
+    if (!this.gCur) { if (!this.talking) return; this.gWait = (this.gWait ?? .1) - dt; if (this.gWait > 0) return;
+      const pool = GPOOL[this.mood] || GPOOL.def; let g = pool[Math.floor(Math.random() * pool.length)]; if (pool.length > 1 && g === this.gLast) g = pool[(pool.indexOf(g) + 1) % pool.length];
+      this.gCur = g; this.gLast = g; this.gT = 0; this.gDur = GEST[g].d * (.85 + Math.random() * .3) }
+    this.gT += dt; const k = this.gT, D = this.gDur, e = sst(k / .32) * sst((D - k) / .38), G = { ...P };
+    GEST[this.gCur].f(k, G); for (const key in G) if (typeof G[key] === 'number' && G[key] !== P[key]) P[key] += (G[key] - P[key]) * e;
+    if (k >= D) { this.gCur = null; this.gWait = .15 + Math.random() * .45 }
+  }
   play(a, then) { this.act = ACTIONS[a] ? a : null; this.actT = 0; this.then = then; if (a === 'win') { this.expr0 = this.expr; this.setExpr('happy') } if (!this.act && then) then() }
   // 순간 이동 뒤에는 머리카락 물리를 리셋해서 머리가 휘날리지 않게
   moved() { this.vrm.scene.updateMatrixWorld(true); this.vrm.springBoneManager?.reset?.() }
@@ -244,8 +271,13 @@ export class Avatar {
     const k = snap || !dt ? 1 : 1 - Math.exp(-dt * (this.act === 'walk' ? 14 + 46 * Math.min(1, this.actT / .35) : 14)); // 걷는 중엔 목표 자세를 거의 그대로 따라가야 발이 땅에서 안 뜬다
     const set = (n, x = 0, y = 0, z = 0) => { const b = B(n); if (!b) return; _e.set(x * S, y, z * S); _q.setFromEuler(_e); if (k >= 1) b.quaternion.copy(_q); else b.quaternion.slerp(_q, k) };
     const t = this.t, br = Math.sin(t * 1.6) * .5 + .5, sway = Math.sin(t * .55);
-    const ai = this.armIn || 0, P = { lU: -1.3, rU: 1.3, lX: .04, rX: -.04, lY: 0, rY: 0, lL: -.22, rL: .22, lZ: -ai, rZ: ai, sp: .015 * br, hd: Math.sin(t * .7) * .05, hx: Math.sin(t * .9) * .025 + .03,
-      hip: 0, lLeg: 0, rLeg: 0, lKnee: 0, rKnee: 0, lFoot: null, rFoot: null, bow: 0, hipY: 0, hipZ: sway * .02, gait: this.gait || 1, sdb: this.isSD ? 1 : 0, leg: this.leg, curl: .3, rHandZ: 0, tilt: 0, point: 0 };
+    // 서 있기(참고: 게임 대기 동작 원칙): 한쪽 다리에 체중(짝다리) → 7.5초마다 천천히 반대쪽으로, 숨 1~2cm, 머리는 살짝 떠다님, 팔은 몸에 붙이고 팔꿈치·손목·손가락을 살짝 굽힌다
+    const ph = this.ph ??= Math.random() * 20, wsn = Math.sin((t + ph) * 2 * Math.PI / 7.5), w = Math.tanh(2.6 * wsn) / Math.tanh(2.6);
+    const wk = !this.sitting && this.act !== 'walk' && !this._rest ? (this.isSD ? .6 : 1) : 0, aU = this.isSD ? 1.36 : 1.42;
+    const ai = this.armIn || 0, P = { lU: -aU, rU: aU, lX: -.05, rX: -.05, lY: -.04, rY: .04, lL: -.32 - .04 * Math.max(0, w), rL: .32 + .04 * Math.max(0, -w), lZ: -ai, rZ: ai, sp: .015 * br, hd: Math.sin(t * .7) * .05, hx: Math.sin(t * .9) * .025 + .03,
+      hip: 0, lLeg: 0, rLeg: 0, lKnee: 0, rKnee: 0, lFoot: null, rFoot: null, bow: 0, hipY: 0, hipZ: sway * .02, gait: this.gait || 1, sdb: this.isSD ? 1 : 0, leg: this.leg, curl: .38, lHandZ: -.36, rHandZ: .36, tilt: 0, point: 0,
+      roll: .055 * w * wk, hipX: .028 * w * wk, shU: 0, br: br * wk };
+    if (wk) { const fl = Math.max(0, -w) * wk, fr = Math.max(0, w) * wk; P.lLeg -= .12 * fl; P.lKnee += .24 * fl; P.rLeg -= .12 * fr; P.rKnee += .24 * fr; P.hip -= .004 * Math.abs(w) * wk }
     if (this.mood && MOODS[this.mood] && this.act !== 'walk' && !this.sitting) { P.lZ = P.rZ = 0; MOODS[this.mood].p(P, t) }
     if (this.act) {
       this.actT += dt * (this.act === 'walk' ? this.gait || 1 : 1); P.lZ = P.rZ = 0;
@@ -255,17 +287,22 @@ export class Avatar {
       if (this.act === 'bow') P.bow *= .35;
       if (!this.act || /nod|shake|bow/.test(this.act)) { P.lX = P.rX = -.08; P.lU = -1.38; P.rU = 1.38; P.lL = -.8; P.rL = .8; P.curl = .35 }
       if (this.ride) { P.lX = P.rX = -1.0; P.lU = -1.15; P.rU = 1.15; P.lL = -.3; P.rL = .3; P.curl = .85 } }
-    set('hips', 0, P.hipY, P.hipZ * .5);
+    // 실험실(poselab)에서 자세 값을 덮어써 볼 때만 쓴다
+    if (this.dbgP) Object.assign(P, this.dbgP);
+    if ((this.talking || this.gCur) && !this.ride && !(this.act && !/nod|shake|happy/.test(this.act))) this.gesture(dt, P);
+    const LL = this.leg ? this.leg.a + this.leg.b : .8;
+    set('hips', 0, P.hipY, P.hipZ * .5 + P.roll);
+    set('leftShoulder', 0, 0, .018 * P.br + P.shU); set('rightShoulder', 0, 0, -.018 * P.br - P.shU);
     set('leftUpperArm', P.lX, P.lY, P.lU); set('rightUpperArm', P.rX, P.rY, P.rU);
-    set('leftLowerArm', 0, P.lL, P.lZ); set('rightLowerArm', 0, P.rL, P.rZ); set('rightHand', 0, 0, P.rHandZ); set('leftHand', 0, 0, 0);
-    set('spine', P.bow * .5 + P.sp * .05, -P.hipY * .9, -P.hipZ * .6); set('chest', P.bow * .5 - P.sp * .05, -P.hipY * .6, 0); set('upperChest', -P.sp * .04, 0, 0);
-    set('neck', P.hx, 0, 0); set('head', P.hx * .5, P.hd, P.hd * .3 + P.tilt);
-    set('leftUpperLeg', P.lLeg, 0, -P.hipZ * .3); set('rightUpperLeg', P.rLeg, 0, -P.hipZ * .3); set('leftLowerLeg', P.lKnee, 0, 0); set('rightLowerLeg', P.rKnee, 0, 0);
+    set('leftLowerArm', 0, P.lL, P.lZ); set('rightLowerArm', 0, P.rL, P.rZ); set('rightHand', 0, 0, P.rHandZ); set('leftHand', 0, 0, P.lHandZ);
+    set('spine', P.bow * .5 + P.sp * .05, -P.hipY * .9, -P.hipZ * .6 - P.roll * .55); set('chest', P.bow * .5 - P.sp * .05, -P.hipY * .6, -P.roll * .35); set('upperChest', -P.sp * .04, 0, 0);
+    set('neck', P.hx, 0, 0); set('head', P.hx * .5, P.hd, P.hd * .3 + P.tilt + P.roll * .15);
+    set('leftUpperLeg', P.lLeg, 0, -P.hipZ * .3 - P.roll - P.hipX / LL); set('rightUpperLeg', P.rLeg, 0, -P.hipZ * .3 - P.roll - P.hipX / LL); set('leftLowerLeg', P.lKnee, 0, 0); set('rightLowerLeg', P.rKnee, 0, 0);
     set('leftFoot', this.sitting ? 0 : P.lFoot ?? -P.lKnee * .3, 0, 0); set('rightFoot', this.sitting ? 0 : P.rFoot ?? -P.rKnee * .3, 0, 0);
     for (const side of ['left', 'right']) { const sg = side === 'left' ? 1 : -1;
       for (const f of FING) { const c = side === 'right' && P.point && f === 'Index' ? 0 : side === 'right' && P.point ? 1.1 : P.curl;
         for (const [s, m] of [['Proximal', 1], ['Intermediate', 1.1], ['Distal', .8]]) { const n = side + f + s; if (f === 'Thumb') set(n, 0, sg * c * .4 * m, 0); else set(n, 0, 0, sg * c * m * (f === 'Index' ? .8 : 1)) } } }
-    const h = B('hips'); if (h) { const y0 = (h.userData.y0 ??= h.position.y); h.position.y += (y0 + P.hip - h.position.y) * k }
+    const h = B('hips'); if (h) { const y0 = (h.userData.y0 ??= h.position.y), x0 = (h.userData.x0 ??= h.position.x); h.position.y += (y0 + P.hip - h.position.y) * k; h.position.x += (x0 + P.hipX * S - h.position.x) * k }
   }
   update(dt, cam) {
     this.t += dt; this.pose(dt);
