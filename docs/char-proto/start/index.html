@@ -354,6 +354,10 @@ body.shake #view{animation:shk .4s}@keyframes shk{20%{transform:translate(-8px,3
 @media (pointer:coarse){.pills button i{display:none}}
 .walk .fg{position:absolute;bottom:-14px;width:clamp(150px,15vw,230px);z-index:3;pointer-events:none;filter:brightness(.82) saturate(1.05) blur(.6px) drop-shadow(0 6px 10px rgba(0,0,0,.25))}.walk .fg svg{display:block;width:100%}
 .walk .fg.l{left:-3.5vw}.walk .fg.r{right:-3.5vw}
+.gnmcmp table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}.gnmcmp caption{text-align:left;font-weight:700;padding-bottom:4px;opacity:.8}
+.gnmcmp td{padding:3px 4px;border-top:1px solid rgba(0,0,0,.08)}.gnmcmp td:nth-child(2){width:46px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.gnmcmp td:last-child{width:45%}.gnmcmp i{display:block;height:7px;border-radius:4px;background:linear-gradient(90deg,transparent calc(50% - .5px),#0003 calc(50% - .5px) calc(50% + .5px),transparent 0);position:relative}
+.gnmcmp i::after{content:'';position:absolute;top:0;bottom:0;left:var(--l);width:var(--w);background:var(--t0,#ff8a3d);border-radius:4px}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./addons/","@pixiv/three-vrm":"./three-vrm.module.min.js"}}</script>
 <script>window.__U = location.hostname === "localhost" ? {} : { "models/avatar-a.vrm": "/_blob/d6cc6296dfdce16dff1bee92f02e2501", "models/avatar-b.vrm": "/_blob/b5bc24c666419d6c01f252d27ebf8cf0", "models/avatar-c.vrm": "/_blob/6110c4f79f1e43cd0ac22b2b9e13cb56", "models/avatar-d.vrm": "/_blob/593fd63417095c34171054c0c544d193" };</script>
@@ -366,7 +370,9 @@ body.shake #view{animation:shk .4s}@keyframes shk{20%{transform:translate(-8px,3
 <div id="trip"></div>
 <script type="module">
 import * as THREE from 'three';
-import { Avatar, MOODS, moodOf, BODY_KEYS, bodyBase } from './avatar.js';
+import { Avatar, MOODS, moodOf, BODY_KEYS, bodyBase, setMotion } from './avatar.js';
+import { Motion } from './motion.js';
+import { GnmBody } from './gnm.js';
 import { ACC, SLOTS, PALETTE } from './dress.js';
 import { WEAR } from './wardrobe.js';
 import { BG, bgURL, photosReady } from './bg.js';
@@ -556,6 +562,30 @@ function fetchFile(f) {
   })();
 }
 const fetchModel = c => fetchFile(c.file);
+// 사람 모션캡처 동작(CC0 · 300KB): 받는 동안에도 게임은 돌아가고, 다 받으면 그때부터 걷기·서기·대화가 실제 사람 동작으로 바뀐다
+let MOTION = null; Motion.load(url('motion.json')).then(m => { MOTION = m; setMotion(m) }).catch(e => console.warn('모션캡처 동작을 불러오지 못했어요', e));
+/* GNM 실측 마네킹(꾸미기 › 체형): 실제 사람 3D 스캔 통계로 만든 같은 키·성별의 평균 몸을 캐릭터 옆에 세우고, 캐릭터와 같은 모션캡처 동작으로 움직인다.
+   처음 켤 때만 2.8MB를 받는다. 비율 비교는 둘 다 관절 사이 거리(자세와 무관)로 잰다. */
+let GNM = null, GNMon = false, GNMload = null;
+async function gnmGet() { if (GNM) return GNM; GNMload ??= GnmBody.load(url('gnm_body.glb')).then(g => { GNM = g; g.scene.visible = false; scene.add(g.scene); return g }); return GNMload }
+function gnmSync() {
+  if (!GNM) return; const on = GNMon && stage === 'custom' && STEPS[step] && STEPS[step][0] === 'body'; GNM.scene.visible = on; if (!on) return;
+  const bp = { ...bodyBase(me.c.g), ...(me.bodyP || {}) }; GNM.setBody(me.c.g, me.bodyVals(), bp.ht);
+  GNM.scene.position.set(.72, 0, 0); GNM.scene.rotation.y = me.scene.rotation.y;
+}
+function segLen(get, names) { let s = 0; for (let i = 1; i < names.length; i++) { const a = get(names[i - 1]), b = get(names[i]); if (a && b) s += a.getWorldPosition(new THREE.Vector3()).distanceTo(b.getWorldPosition(new THREE.Vector3())) } return s }
+function bodyRatios(get) {
+  const torso = segLen(get, ['hips', 'spine', 'chest', 'upperChest', 'neck']), w = n => get(n) && get(n).getWorldPosition(new THREE.Vector3());
+  return { leg: segLen(get, ['leftUpperLeg', 'leftLowerLeg', 'leftFoot']) / torso, arm: segLen(get, ['leftUpperArm', 'leftLowerArm', 'leftHand']) / torso,
+    sh: w('leftUpperArm').distanceTo(w('rightUpperArm')) / torso, hip: w('leftUpperLeg').distanceTo(w('rightUpperLeg')) / torso };
+}
+function gnmCompare() {
+  const el = ui.querySelector('.gnmcmp'); if (!el) return; if (!GNMon || !GNM) { el.innerHTML = ''; return }
+  GNM.scene.updateMatrixWorld(true); me.scene.updateMatrixWorld(true);
+  const c = bodyRatios(n => me.hb(n)), g = bodyRatios(n => GNM.hb[n]), M = GNM.measure();
+  const row = (k, n) => { const d = Math.round((c[k] / g[k] - 1) * 100); return `<tr><td>${n}</td><td>${d > 0 ? '+' : ''}${d}%</td><td><i style="--l:${50 + Math.min(0, Math.max(-40, d)) * 1.25}%;--w:${Math.min(40, Math.abs(d)) * 1.25}%"></i></td></tr>` };
+  el.innerHTML = `<table><caption>몸통 길이 대비, 실측 평균과 비교 (키 ${Math.round(M.H * 100)}cm)</caption>${row('leg', '다리 길이')}${row('arm', '팔 길이')}${row('sh', '어깨 너비')}${row('hip', '골반 너비')}</table>`;
+}
 function showProg() { const v = FILES.reduce((s, f) => s + (prog[f] || 0), 0) / FILES.length; $('#load b').style.width = (v * 100) + '%'; if (v >= 1) $('#load').style.opacity = 0 }
 async function getAvatar(c) {
   if (AV[c.id]) return AV[c.id];
@@ -572,6 +602,8 @@ function frame() {
   cam.position.lerp(camT.p, k); camL.lerp(camT.l, k); cam.lookAt(camL); roll += (rollT - roll) * k; if (Math.abs(roll) > .001) cam.rotateZ(roll);
   for (const a of shown) a.update(dt, cam);
   if (me && stage === 'custom') me.scene.rotation.y += (spin - me.scene.rotation.y) * Math.min(1, dt * 8);
+  if (GNM && GNM.scene.visible && stage !== 'custom') GNM.scene.visible = false;
+  if (GNM && GNM.scene.visible) { GNM.scene.rotation.y = me.scene.rotation.y; if (MOTION && me.moA) GNM.applyMotion(MOTION, me.moA) }
   if (ENV.studio.visible) for (const d of ENV.studio.userData.dots) { d.position.y += d.userData.s * dt; if (d.position.y > 4) d.position.y = 0 }
   if (ENV.train.visible) for (const l of ENV.train.userData.lights) { l.position.x -= dt * 9; if (l.position.x < -5) { l.position.x = 5; l.position.y = 1.1 + Math.random() * .9 } }
   if (bgNow) { const m = innerWidth * .045; bgEl.style.transform = `translateX(${Math.max(-m, Math.min(m, -cam.position.x * 22)).toFixed(1)}px)` }
@@ -833,7 +865,8 @@ function tripScene() {
   return TS;
 }
 function tripFrame(dt) {
-  const T = TRIP, S0 = TS; T.t += dt; const sp = T.speed;
+  // 걸어서 이동할 땐 매 프레임 발 고정 속도(walkSpeed)를 다시 읽어 배경을 흘린다 → 디딤발이 바닥 위에서 미끄러지지 않는다
+  const T = TRIP, S0 = TS; T.t += dt; const sp = T.veh ? T.speed : me.walkSpeed(1);
   S0.lane.offset.x += dt * sp / 3.75; S0.walkM.offset.x += dt * sp * .5;
   for (const L of S0.layers) for (const o of L.g.children) { o.position.x -= dt * sp * L.sp; if (o.position.x < -L.W0 / 2) o.position.x += L.W0 }
   if (T.veh) { T.veh.traverse(o => { if (o.userData.wheel) o.rotation.y -= dt * sp * 4 }); T.veh.position.y = Math.abs(Math.sin(T.t * 9)) * .025 }
@@ -1017,6 +1050,12 @@ function camFor(k) {
   const h = me.headY, off = 0, x = d => off * d * Math.tan(cam.fov * Math.PI / 360) * innerWidth / innerHeight, S2 = (p, t) => shot([x(p[2]) + p[0], p[1], p[2]], [x(p[2]) + t[0], t[1], t[2]]);
   if (['skin', 'hair', 'eye'].includes(k)) S2([0, h - .02, 1.25], [0, h - .1, 0]);
   else if (k === 'shoes') S2([0, .55, 2.1], [0, .35, 0]);
+  else if (k === 'body' && GNMon) {
+    // 캐릭터 + 실측 마네킹이 둘 다 들어오게: 세로 화면(아래 46%는 패널)에서는 폭(약 1.6m)과 보이는 높이로 거리를 정한다
+    const t = Math.tan(cam.fov * Math.PI / 360), asp = innerWidth / innerHeight, mob = innerWidth <= 820;
+    const d = mob ? Math.max(4.6, .8 / (t * asp), (h + .2) / (2 * t * .45)) : 4.6;
+    S2([.36, h * .58, d], [.36, h * (mob ? .56 : .52), 0]);
+  }
   else if (k === 'body') S2([0, h * .55, 3.9], [0, h * .5, 0]);
   else if (k === 'acc' || k === 'name') S2([0, 1.15, 2.9], [0, .95, 0]);
   else S2([0, 1.05, 3.1], [0, .85, 0]);
@@ -1050,7 +1089,7 @@ function drawStep() {
     h = `<div class="steps" style="padding:6px 0">${SLOTS.map(s => `<button data-slot="${s.k}" class="${s.k === accSlot ? 'on' : ''}">${s.n}${st.acc[s.k] ? ' •' : ''}</button>`).join('')}</div><div class="items"><button data-a="" class="${cur ? '' : 'on'}">✖ 없음</button>${Object.entries(ACC[accSlot]).map(([id, it]) => { const pr = PRICE[id], lock = pr && !S.owned.includes(id); return `<button data-a="${id}" class="${cur && cur[0] === id ? 'on' : ''}">${it.n}${lock ? `<small>🔒 ${pr}🪙</small>` : pr ? '<small>보유 중</small>' : ''}</button>` }).join('')}</div>${cur ? `<h4>색</h4>${pal(cur[1], 'data-ac')}` : ''}`;
   }
   if (k === 'body') { const bp = { ...bodyBase(me.c.g), ...(me.bodyP || {}) };
-    h = `<h4>${me.c.g === 'm' ? '남자 기본 체형 — 넓은 어깨 · 굵은 팔 · 두꺼운 몸통' : '여자 기본 체형 — 좁은 어깨 · 가는 팔 · 넓은 골반'}</h4><div class="sliders">${BODY_KEYS.map(([bk, n, lo, hi, stp]) => `<label><span>${n}</span><input type="range" data-b="${bk}" min="${lo}" max="${hi}" step="${stp}" value="${bp[bk]}"><output>${bk === 'age' ? bp[bk] + '세' : bk === 'ht' ? bp[bk] + 'cm' : Math.round(bp[bk] * 100) + '%'}</output></label>`).join('')}</div><div class="items" style="margin-top:10px"><button data-breset>기본 체형으로</button></div><p class="hint">나이·키를 바꾸면 비율이 함께 바뀌고, 아래 항목으로 세밀하게 조절해요. 옷도 몸을 따라 늘어나요.</p>`; }
+    h = `<h4>${me.c.g === 'm' ? '남자 기본 체형 — 넓은 어깨 · 굵은 팔 · 두꺼운 몸통' : '여자 기본 체형 — 좁은 어깨 · 가는 팔 · 넓은 골반'}</h4><div class="sliders">${BODY_KEYS.map(([bk, n, lo, hi, stp]) => `<label><span>${n}</span><input type="range" data-b="${bk}" min="${lo}" max="${hi}" step="${stp}" value="${bp[bk]}"><output>${bk === 'age' ? bp[bk] + '세' : bk === 'ht' ? bp[bk] + 'cm' : Math.round(bp[bk] * 100) + '%'}</output></label>`).join('')}</div><div class="items" style="margin-top:10px"><button data-breset>기본 체형으로</button><button data-gnm class="${GNMon ? 'on' : ''}">📏 실측 마네킹 ${GNMon ? '끄기' : '나란히 보기'}</button></div><p class="hint">나이·키를 바꾸면 비율이 함께 바뀌고(키가 크면 팔·어깨가 조금 더 길고 넓게 — GNM 실측 통계), 아래 항목으로 세밀하게 조절해요. 옷도 몸을 따라 늘어나요.</p><div class="gnmcmp"></div>${GNMon ? '<p class="hint">오른쪽 회색 몸은 GNM(구글, 실제 사람 3D 스캔 통계) 평균 몸이에요. 키·성별·슬라이더를 따라 바뀌고, 캐릭터와 같은 동작으로 움직여요.</p>' : ''}`; }
   if (k === 'name') h = `<h4>영업 길드에서 쓸 이름</h4><div class="name"><input id="nm" maxlength="8" value="${esc(S.name)}"></div><p class="hint">${FAC[S.fac].full}의 새 식구로 등록돼요. 다음을 누르면 인천행 새벽 기차가 출발해요.</p>`;
   P.innerHTML = h;
   const on = (sel, fn) => P.querySelectorAll(`[${sel}]`).forEach(b => b.onclick = () => { fn(b.getAttribute(sel) || null); drawStep() });
@@ -1065,8 +1104,10 @@ function drawStep() {
   P.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const v = b.dataset.a || null, pr = PRICE[v]; if (v && pr && !S.owned.includes(v)) { if (S.coin < pr) { toast(`코인이 ${pr - S.coin}개 모자라요. 상담으로 모아 보세요!`); return } if (!confirm(`${ACC[accSlot][v].n}을(를) ${pr}코인에 살까요?`)) return; S.coin -= pr; S.owned.push(v); toast('구매 완료! 🛍️'); if (S.done) save(true) } me.acc(accSlot, v); drawStep() });
   on('data-ac', v => me.dresser.color(accSlot, v));
   const nm = P.querySelector('#nm'); if (nm) nm.oninput = () => S.name = nm.value.trim() || me.c.n;
-  P.querySelectorAll('[data-b]').forEach(r => r.oninput = () => { const bp = { ...bodyBase(me.c.g), ...(me.bodyP || {}) }, bk = r.dataset.b, v = +r.value; bp[bk] = v; me.body(bp); camFor('body'); r.nextElementSibling.textContent = bk === 'age' ? v + '세' : bk === 'ht' ? v + 'cm' : Math.round(v * 100) + '%' });
+  P.querySelectorAll('[data-b]').forEach(r => r.oninput = () => { const bp = { ...bodyBase(me.c.g), ...(me.bodyP || {}) }, bk = r.dataset.b, v = +r.value; bp[bk] = v; me.body(bp); camFor('body'); gnmSync(); gnmCompare(); r.nextElementSibling.textContent = bk === 'age' ? v + '세' : bk === 'ht' ? v + 'cm' : Math.round(v * 100) + '%' });
   const br = P.querySelector('[data-breset]'); if (br) br.onclick = () => { me.body(null); drawStep() };
+  const gb = P.querySelector('[data-gnm]'); if (gb) gb.onclick = async () => { GNMon = !GNMon; if (GNMon) { gb.textContent = '📏 실측 마네킹 불러오는 중…'; try { await gnmGet() } catch (e) { GNMon = false; toast('실측 마네킹을 불러오지 못했어요') } } drawStep() };
+  gnmSync(); if (k === 'body') gnmCompare();
 }
 { // 드래그로 돌리기
   let px = null; const el = R.domElement;

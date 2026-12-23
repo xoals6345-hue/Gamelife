@@ -4,10 +4,23 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { Dresser, SLOTS } from './dress.js';
 import { Wardrobe, Painter, WEAR } from './wardrobe.js';
+import { shareTwist } from './motion.js';
 
 const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p));
 const FING = ['Thumb', 'Index', 'Middle', 'Ring', 'Little'];
-const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3();
+const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _mq = new THREE.Quaternion(), _X = new THREE.Vector3(1, 0, 0), _nz = new THREE.Quaternion();
+
+/* 사람 모션캡처 층(motion.js): 서기·대화·걷기·앉기의 바탕 움직임을 실제 사람 동작으로 깐다.
+   감정 자세(MOODS)·짧은 동작(ACTIONS)·대화 손짓(GEST)은 그 위에 부위별로 덮는다.
+   setMotion()을 부르지 않으면(파일이 없으면) 예전처럼 코드로 만든 동작만 쓴다. */
+let MO = null;
+export function setMotion(m) { MO = m }
+const MGRPS = ['legs', 'torso', 'head', 'armL', 'armR', 'fingL', 'fingR'];
+const mgrp = n => /Thumb|Index|Middle|Ring|Little/.test(n) ? (n[0] === 'l' ? 'fingL' : 'fingR') : /Leg|Foot|Toes/.test(n) ? 'legs' : /Shoulder|Arm|Hand/.test(n) ? (n[0] === 'l' ? 'armL' : 'armR') : /neck|head/i.test(n) ? 'head' : 'torso';
+// 말할 때 모션캡처 '대화' 동작을 그대로 쓰는 무드(나머지 무드는 감정 자세 + 짧은 손짓)
+const TALKMO = new Set([null, undefined, 'smile', 'explain']);
+// 짧은 동작이 덮는 부위(그 부위만 모션캡처를 끈다)
+const ACTMASK = { wave: ['armR', 'fingR'], think: ['armR', 'fingR', 'head'], point: ['armR', 'fingR'], bow: ['torso', 'head', 'armL', 'armR'], nod: ['head'], shake: ['head'], jump: MGRPS, win: MGRPS, happy: ['torso', 'head', 'armL', 'armR'] };
 
 async function parse(buf) {
   const gltf = await loader.parseAsync(buf.slice(0), '');
@@ -129,7 +142,10 @@ export function bodyScale(g, bp, ident) {
   const G = m ? { sh: 1.13, tr: 1.1, arm: 1.2, hip: .93, leg: 1.07 } : { sh: .95, tr: .95, arm: .9, hip: 1.1, leg: 1.02 };
   // 나이: 20대 초반은 머리가 조금 크고 팔다리 가늘게, 40대 이후는 몸통이 조금 두껍게
   const a = d.age, young = Math.max(0, (24 - a) / 6), mid = Math.max(0, Math.min(1, (a - 38) / 20));
-  return { h: d.ht / (m ? 172 : 160), head: 1 + young * .04, sh: G.sh * d.sh, tr: G.tr * d.tr * (1 + mid * .06), arm: G.arm * d.arm * (1 - young * .04), armL: d.armL, hip: G.hip * d.hip, leg: G.leg * d.leg * (1 - young * .03), legL: d.legL };
+  // 키에 따른 비율(GNM Body 실측 통계, 6,000명 표본의 '키 1% ↑ → 부위 x% ↑' 탄성): 팔 1.06 · 어깨 1.09 · 골반 너비 0.22 · 다리 1.01
+  // 몸 전체를 키 배율(h)로 키운 뒤, 탄성이 1과 다른 만큼만 부위별로 더하거나 뺀다 → 큰 사람은 팔·어깨가 조금 더 길고 넓게, 골반은 거의 그대로
+  const r = d.ht / bodyBase(g).ht, el = e => Math.pow(r, e - 1);
+  return { h: d.ht / (m ? 172 : 160), head: 1 + young * .04, sh: G.sh * d.sh * el(1.092), tr: G.tr * d.tr * (1 + mid * .06), arm: G.arm * d.arm * (1 - young * .04), armL: d.armL * el(1.062), hip: G.hip * d.hip * el(.22), leg: G.leg * d.leg * (1 - young * .03), legL: d.legL * el(1.009) };
 }
 
 export class Avatar {
@@ -228,7 +244,29 @@ export class Avatar {
   // 의자에 앉기 (상담용): 허벅지 수평, 무릎 90°, 팔은 테이블 위
   sit(on) { this.sitting = !!on; this.seatY = this.kneeY - .02 }
   // 걷기 속도(m/s): 다리 길이 × 보폭 각도 × 걸음 수. 배경·화면 이동을 이 값에 맞추면 발이 미끄러지지 않는다
-  walkSpeed(g = 1) { const A = WALK_A * (.75 + .25 * g); return 2 * (this.leg ? this.leg.w : .7) * Math.sin(A) * WALK_W * g / (2 * Math.PI * WALK_D) }
+  // 모션캡처 걷기: 원본 동작이 '다리 길이/초'로 잰 속도를 이 캐릭터 다리 길이에 곱한다
+  // 걷는 중이면 '지금 땅에 붙은 발이 몸 기준으로 뒤로 가는 실제 속도'(update에서 잰 값)를 돌려준다 → 그만큼 앞으로 가면 디딤발이 땅에 딱 붙는다
+  walkSpeed(g = 1) { const L = this.leg ? this.leg.w : .7, mv = !this.noMo && this.moWalkV();
+    if (mv && this.act === 'walk' && this.vNow > 0 && this.moW && this.moW.legs > .5) return this.vNow * g / (this.gait || 1);
+    if (mv) return mv * g; const A = WALK_A * (.75 + .25 * g); return 2 * L * Math.sin(A) * WALK_W * g / (2 * Math.PI * WALK_D) }
+  // 모션캡처 걷기에서 '디딤발이 땅에 멈춰 있는' 이동 속도(m/s): 이 캐릭터 다리 치수(허벅지 a·정강이 b·발 fz/fy)로 한 주기를 간단히 FK 해서,
+  // 매 순간 가장 낮은 점(발목 또는 발볼)이 몸 기준으로 뒤로 가는 빠르기의 중앙값을 잰다. 다리 비율이 캐릭터마다 달라 고정값이면 10%쯤 미끄러진다.
+  moWalkV() {
+    const G = this.leg; if (!G || !MO || !MO.has('walk')) return 0;
+    const key = [G.a, G.b, G.fz, G.fy, G.lat, G.w].join(); if (this._mwk === key) return this._mwv;
+    const c = MO.clips.walk, n = 80, dt = c.dur / n, s = {}, I = {}, LL = G.a + G.b, sc = G.w / LL, q = new THREE.Quaternion(), v = new THREE.Vector3(), P = [];
+    MO.bones.forEach((b, i) => I[b] = i);
+    for (let i = 0; i <= n; i++) { MO.sample('walk', i * dt, s); const ft = [];
+      for (const [side, sg] of [['left', 1], ['right', -1]]) {
+        q.copy(s.q[I.hips]); const hip = new THREE.Vector3(s.hip.x * LL, s.hip.y * LL, s.hip.z * LL).add(v.set(sg * G.lat, 0, 0).applyQuaternion(q));
+        q.multiply(s.q[I[side + 'UpperLeg']]); const kn = hip.add(v.set(0, -G.a, 0).applyQuaternion(q));
+        q.multiply(s.q[I[side + 'LowerLeg']]); const an = kn.clone().add(v.set(0, -G.b, 0).applyQuaternion(q));
+        q.multiply(s.q[I[side + 'Foot']]); const to = an.clone().add(v.set(0, -G.fy, G.fz).applyQuaternion(q));
+        an.y -= G.fy; ft.push(an, to) }
+      P.push(ft) }
+    const vs = []; for (let i = 1; i <= n; i++) { let j = 0; for (let m = 1; m < 4; m++) if (P[i][m].y < P[i][j].y) j = m; vs.push(-(P[i][j].z - P[i - 1][j].z) / dt) }
+    vs.sort((x, y) => x - y); this._mwk = key; return this._mwv = Math.max(.1, vs[vs.length >> 1] * sc);
+  }
   // 다리 치수(모델 단위): 허벅지 a, 정강이 b, 발목→발볼 앞 거리 fz, 발목 높이 fy, 실제 다리 길이 w
   legGeo() { const hb = this.hb, w = n => { const o = hb(n); return o && o.getWorldPosition(new THREE.Vector3()) }, u = w('leftUpperLeg'), l = w('leftLowerLeg'), f = w('leftFoot'), t = w('leftToes'), hp = w('hips'); if (!u || !l || !f) return;
     const sc = this.vrm.scene.getWorldScale(new THREE.Vector3()).y || 1, a = u.distanceTo(l) / sc, b = l.distanceTo(f) / sc;
@@ -265,11 +303,58 @@ export class Avatar {
   }
   state() { return { wear: this.ward.state(), acc: this.dresser.state(), look: { ...this.look }, body: this.bodyP ? { ...this.bodyP } : null } }
   setLook(k, v) { if (v) this.look[k] = v; else delete this.look[k]; if (k === 'skin') this.paint.skinTone(v); else this.paint.paint(k, v) }
+  /* 모션캡처 층 계획: 지금 상태에 맞는 동작(clip)을 고르고, 부위별 섞는 비율을 부드럽게 바꾼다. 동작이 바뀔 땐 .35초 동안 섞어 넘긴다. */
+  moPlan(dt, snap) {
+    this.ph ??= Math.random() * 20;
+    const tw = this.moTW ??= {}; for (const g of MGRPS) tw[g] = 0;
+    let key = null;
+    if (MO && !this._rest && !this.ride && !this.noMo) {
+      if (this.act === 'walk') key = 'walk';
+      else if (this.sitting) key = this.talking ? 'sitTalk' : 'sit';
+      else key = this.talking && TALKMO.has(this.mood) ? 'talk' : 'idle';
+      if (!MO.has(key)) key = null;
+    }
+    if (key) {
+      for (const g of MGRPS) tw[g] = 1;
+      // 앉기: 다리는 의자에 맞춘 코드 자세, 팔은 테이블 위 → 몸통·머리의 숨쉬기·흔들림만 빌린다
+      if (this.sitting) { tw.legs = tw.armL = tw.armR = tw.fingL = tw.fingR = 0; tw.torso = .75; tw.head = .55 }
+      // 감정 자세가 있으면 팔·손은 그 자세로, 머리는 조금만(감정 표현이 먼저)
+      else if (key !== 'walk' && key !== 'talk' && this.mood && MOODS[this.mood]) { tw.armL = tw.armR = tw.fingL = tw.fingR = 0; tw.head = .3 }
+      if (this.act && this.act !== 'walk') for (const g of ACTMASK[this.act] || []) tw[g] = 0;
+      if (key !== this.moKey) { if (this.moKey) { this.moPrev = this.moKey; this.moPT = this.moCT; this.moFade = 0 } this.moKey = key; this.moCT = key === 'walk' ? 0 : (this.ph ?? 0) * 3.1 }
+    }
+    const W = this.moW ??= {}, a = snap || !dt ? 1 : 1 - Math.exp(-dt * 7);
+    for (const g of MGRPS) W[g] = (W[g] ?? 0) + (tw[g] - (W[g] ?? 0)) * a;
+    if (!this.moKey || !MO) return null;
+    // 시계: 걷기는 걸음 시간(actT, 속도 배율 포함), 나머지는 캐릭터마다 조금씩 다른 빠르기(군중이 똑같이 움직이지 않게)
+    const rate = .92 + ((this.ph ?? 0) * 7.3 % 1) * .16;
+    this.moCT = this.moKey === 'walk' && this.act === 'walk' ? this.actT : this.moCT + dt * rate;
+    const A = MO.sample(this.moKey, this.moCT, this.moA ??= {});
+    if (this.moPrev && this.moFade < 1) {
+      this.moPT += dt * rate; this.moFade = snap ? 1 : Math.min(1, this.moFade + dt / .35);
+      const B2 = MO.sample(this.moPrev, this.moPT, this.moB ??= {}), f = sst(this.moFade);
+      for (let i = 0; i < A.q.length; i++) A.q[i].copy(B2.q[i].slerp(A.q[i], f));
+      A.hip.lerpVectors(B2.hip, A.hip, f);
+    } else this.moPrev = null;
+    // 서 있을 때 발 간격: 원본은 다리를 꽤 벌리고 선다 → 여자는 좁게, 남자는 조금만 좁힌다(허벅지를 안으로, 발바닥은 바닥에 평평하게)
+    if (this.moKey === 'idle' || this.moKey === 'talk') {
+      const d = this.c && this.c.g === 'f' ? .095 : .05, bi = MO.bones;
+      for (const [s, sg] of [['left', -1], ['right', 1]]) { const u = bi.indexOf(s + 'UpperLeg'), f2 = bi.indexOf(s + 'Foot');
+        _nz.setFromAxisAngle(_v.set(0, 0, 1), sg * d); A.q[u].premultiply(_nz); _nz.setFromAxisAngle(_v.set(0, 0, 1), -sg * d); A.q[f2].premultiply(_nz) }
+    }
+    // 미니(SD) 몸으로 걸을 때는 위아래 출렁임을 키워 통통 튀게
+    if (this.isSD && this.moKey === 'walk') A.hip.y = -.03 + (A.hip.y + .03) * 1.7;
+    return A;
+  }
   pose(dt, snap) {
     const S = this.v0 ? -1 : 1, H = this.vrm.humanoid, B = n => H.getNormalizedBoneNode(n);
     // 목표 자세로 부드럽게 다가간다 (동작 사이가 툭 끊기지 않게)
     const k = snap || !dt ? 1 : 1 - Math.exp(-dt * (this.act === 'walk' ? 14 + 46 * Math.min(1, this.actT / .35) : 14)); // 걷는 중엔 목표 자세를 거의 그대로 따라가야 발이 땅에서 안 뜬다
-    const set = (n, x = 0, y = 0, z = 0) => { const b = B(n); if (!b) return; _e.set(x * S, y, z * S); _q.setFromEuler(_e); if (k >= 1) b.quaternion.copy(_q); else b.quaternion.slerp(_q, k) };
+    // 모션캡처 층: 부위별 비율(W)만큼 코드 자세를 모션캡처 자세 쪽으로 섞는다. 다듬은 값(SQ)은 따로 두어 손목 꼬임 나누기가 다음 프레임에 쌓이지 않게
+    const A = this.moPlan(dt, snap), W = this.moW || {}, MI = this.moI ??= MO ? Object.fromEntries(MO.bones.map((n, i) => [n, i])) : {}, SQ = this.sq ??= {}, done = this.moDone ??= new Set(); done.clear();
+    const mix = (n, q) => { const w = A ? W[mgrp(n)] : 0, i = MI[n]; if (w > .001 && i !== undefined) { const m = A.q[i]; _mq.set(m.x * S, m.y, m.z * S, m.w); q.slerp(_mq, w) } return q };
+    const put = (n, b, q) => { const s = SQ[n] ??= b.quaternion.clone(); if (k >= 1) s.copy(q); else s.slerp(q, k); b.quaternion.copy(s); done.add(n) };
+    const set = (n, x = 0, y = 0, z = 0) => { const b = B(n); if (!b) return; _e.set(x * S, y, z * S); _q.setFromEuler(_e); put(n, b, mix(n, _q)) };
     const t = this.t, br = Math.sin(t * 1.6) * .5 + .5, sway = Math.sin(t * .55);
     // 서 있기(참고: 게임 대기 동작 원칙): 한쪽 다리에 체중(짝다리) → 7.5초마다 천천히 반대쪽으로, 숨 1~2cm, 머리는 살짝 떠다님, 팔은 몸에 붙이고 팔꿈치·손목·손가락을 살짝 굽힌다
     const ph = this.ph ??= Math.random() * 20, wsn = Math.sin((t + ph) * 2 * Math.PI / 7.5), w = Math.tanh(2.6 * wsn) / Math.tanh(2.6);
@@ -302,7 +387,14 @@ export class Avatar {
     for (const side of ['left', 'right']) { const sg = side === 'left' ? 1 : -1;
       for (const f of FING) { const c = side === 'right' && P.point && f === 'Index' ? 0 : side === 'right' && P.point ? 1.1 : P.curl;
         for (const [s, m] of [['Proximal', 1], ['Intermediate', 1.1], ['Distal', .8]]) { const n = side + f + s; if (f === 'Thumb') set(n, 0, sg * c * .4 * m, 0); else set(n, 0, 0, sg * c * m * (f === 'Index' ? .8 : 1)) } } }
-    const h = B('hips'); if (h) { const y0 = (h.userData.y0 ??= h.position.y), x0 = (h.userData.x0 ??= h.position.x); h.position.y += (y0 + P.hip - h.position.y) * k; h.position.x += (x0 + P.hipX * S - h.position.x) * k }
+    // 코드 자세가 건드리지 않는 뼈(발가락·엄지 뿌리 등)도 모션캡처 값으로
+    if (A) for (const n of MO.bones) if (!done.has(n)) { const b = B(n); if (b) put(n, b, mix(n, _q.identity())) }
+    // 엉덩이 위치: 모션캡처 값은 다리 길이 단위 → 이 캐릭터 다리 길이를 곱한다
+    const h = B('hips'); if (h) { const y0 = (h.userData.y0 ??= h.position.y), x0 = (h.userData.x0 ??= h.position.x), z0 = (h.userData.z0 ??= h.position.z), wl = A ? W.legs : 0;
+      const ty = y0 + P.hip + (wl ? (A.hip.y * LL - P.hip) * wl : 0), tx = x0 + P.hipX * S + (wl ? (A.hip.x * LL * S - P.hipX * S) * wl : 0), tz = z0 + (wl ? A.hip.z * LL * S * wl : 0);
+      h.position.y += (ty - h.position.y) * k; h.position.x += (tx - h.position.x) * k; h.position.z += (tz - h.position.z) * k }
+    // GNM 방식 꼬임 나누기: 손의 비틀림 절반을 아래팔이 받아 손목이 가늘게 비틀리지 않게
+    shareTwist(B('leftLowerArm'), B('leftHand'), _X, .5); shareTwist(B('rightLowerArm'), B('rightHand'), _X, .5);
   }
   update(dt, cam) {
     this.t += dt; this.pose(dt);
@@ -312,6 +404,18 @@ export class Avatar {
     this.blinkT -= dt; const bl = this.blinkT < 0 ? Math.sin(Math.min(1, -this.blinkT / .15) * Math.PI) : 0; if (this.blinkT < -.15) this.blinkT = 2 + Math.random() * 3.5;
     const em = this.vrm.expressionManager; if (em) { em.setValue('blink', this.expr === 'happy' ? 0 : bl); if (this.expr === 'neutral' && !this.mood) em.setValue('relaxed', .15) }
     this.vrm.update(Math.min(dt, 1 / 30)); this.dresser.tick(dt);
+    if (this.act === 'walk' && this.moW && this.moW.legs > .5 && dt > 0) this.footLock(dt); else { this.vNow = 0; this.fl = null }
+  }
+  /* 발 고정용 속도 재기: 발목·발볼 4점의 높이를 캐릭터 기준으로 보고, 각 점이 최근에 가장 낮았던 높이(=땅) 대비 지금 가장 낮은 점을 디딤점으로 본다.
+     디딤점이 몸 기준으로 뒤로 간 거리/시간 = 이번에 앞으로 가야 할 속도. 다음 프레임 이동에 쓴다(한 프레임 늦어도 눈에 안 띔). */
+  footLock(dt) {
+    const hb = this.hb, S = this.scene, F = this.fl ??= { g: [9, 9, 9, 9], z: [0, 0, 0, 0], j: -1 }, pts = ['leftFoot', 'leftToes', 'rightFoot', 'rightToes'];
+    S.updateMatrixWorld(true); let j = 0, best = 9; const y = [], z = [];
+    for (let i = 0; i < 4; i++) { const o = hb(pts[i]); if (!o) return; o.getWorldPosition(_v); S.worldToLocal(_v); y[i] = _v.y; z[i] = _v.z; F.g[i] = Math.min(F.g[i] + dt * .01, _v.y); const d = _v.y - F.g[i]; if (d < best) { best = d; j = i } }
+    const mv = this.moWalkV() * (this.gait || 1);
+    if (F.j === j) { const v = (F.z[j] - z[j]) / dt * (S.scale.z || 1); if (v > 0 && v < mv * 2.2) this.vNow = this.vNow ? this.vNow + (v - this.vNow) * .6 : v }
+    if (!this.vNow) this.vNow = mv;
+    F.j = j; for (let i = 0; i < 4; i++) F.z[i] = z[i];
   }
   dispose() { this.scene.removeFromParent(); VRMUtils.deepDispose(this.vrm.scene) }
 }
