@@ -396,8 +396,15 @@ export class Avatar {
     // GNM 방식 꼬임 나누기: 손의 비틀림 절반을 아래팔이 받아 손목이 가늘게 비틀리지 않게
     shareTwist(B('leftLowerArm'), B('leftHand'), _X, .5); shareTwist(B('rightLowerArm'), B('rightHand'), _X, .5);
   }
+  // 재킷·셔츠·조끼에 넥타이 소품을 걸면, 몸 앞에 뜨는 입체 넥타이 대신 옷 위에 그린 넥타이를 같은 색으로 보여 준다(둘 다 나오면 넥타이가 두 개가 된다)
+  syncTie() {
+    const t = this.ward.on.top, n = this.dresser.on.neck, on = !!n && n.id === 'tie', c = on ? n.color : null; if (t === this._tieT && n === this._tieN && c === this._tieC) return; this._tieT = t; this._tieN = n; this._tieC = c;
+    const M = t ? [...(t.obj.userData.mats || []).map(q => q.mat), t.obj.userData.under].filter(m => m && m.userData.tieY) : [];
+    for (const m of M) { const u = m.userData.u; u.tie.value = on ? m.userData.tieY : 0; if (on) u.cT.value.set(c); m.uniformsNeedUpdate = true }
+    if (on) n.obj.visible = !M.length;
+  }
   update(dt, cam) {
-    this.t += dt; this.pose(dt);
+    this.t += dt; this.syncTie(); this.pose(dt);
     this.glanceT -= dt; if (this.glanceT < 0) { this.glance = this.glance ? 0 : 1; this.glanceT = this.glance ? .7 + Math.random() * .6 : 2.5 + Math.random() * 3; this.off = new THREE.Vector3((Math.random() - .5) * .5, (Math.random() - .3) * .25, 0) }
     if (this.lookAt) this.lookT.position.copy(this.lookAt); else if (cam) this.lookT.position.copy(cam.position); if (this.glance && this.off) this.lookT.position.add(this.off);
     this.lookT.updateMatrixWorld();

@@ -47,6 +47,8 @@
 - `tools/`: `retarget_motion.py`(동작 변환), `gnm_export.py`(GNM → GLB), `gltf_mini.py`(glTF 읽기), `mark_wrist_knee_v2.py`(GNM 손목·무릎 표시 그림, 띠 가장자리를 부드럽게 섞는 개선판).
 - `licenses/`: GNM Apache-2.0 전문, Quaternius CC0 전문.
 - `wardrobe.js`, `dress.js`: `../vrm/`과 같은 옷장·소품 모듈. 정장·세미정장·쓰리피스는 재킷 한 겹에 셔츠·조끼 V 부분을 셰이더로 칠한다.
+- `fabric.js`: 원단 7종(저지·골지 니트·울 능직·데님·기모·포플린·치노)의 짜임 텍스처와 요철·광택 값, 접힌 주름 그림, 원래 입고 있는 VRoid 옷에 짜임을 입히는 셰이더. 텍스처는 모두 실행할 때 코드로 그린다(이미지 파일·외부 자료 없음).
+- `garment.js`: 상의 몸통·목둘레·소맷부리와 플레어 스커트를 새로 짜는 모듈. 몸 피부를 본뜬 껍데기 대신 '높이 × 둘레' 격자로 천을 만들어 늘어짐(`FIT`의 drop·rise·hang)과 뼈 가중치를 계산한다.
 - 실행에 필요한 three.js 0.160, @pixiv/three-vrm 3.6.1, `models/avatar-a~d.vrm`은 저장소에 넣지 않았다 (`../vrm/README.md` 참고).
   - avatar-a/b/c: VRoid 공식 AvatarSample A/B/C (npm `@v-idol/vidol-agent-sample-a/b/c`)
   - avatar-d: npm `@thewulf7/openclaw-avatarcam`의 `models/guy.vrm` (VRoid Hub 라이선스: 상업 이용·수정·재배포 허용, 표기 불필요)
