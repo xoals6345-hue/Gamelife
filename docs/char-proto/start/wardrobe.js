@@ -394,12 +394,35 @@ export class Wardrobe {
     const edge = new Uint8Array(n); for (let i = 0; i < n; i++) if (id[i] >= 0) edge[i] = near[id[i]];
     return { p: out, n: on, o: orig, s: rest, edge, used };
   }
+  /* 티셔츠처럼 막힌 원래 상의(tee) 속 피부: 팔을 들면 어깨·겨드랑이 살이 얇은 원래 옷을 뚫고 나온다 → 옷이 4.5cm 안에서 덮고 있고 옷 끝(소매·목·밑단)에서 6cm 넘게 떨어진 피부는 그리지 않는다.
+     피부 정점에서 법선 방향으로 빛을 쏘아 옷 삼각형에 닿는지 본다(3cm 격자로 후보만 검사) */
+  underTops() {
+    if (this._ut) return this._ut; const M = this._ut = new Map(), tops = this.orig.filter(o => /Tops/i.test([].concat(o.material).map(m => m.name).join())); if (!tops.length) return M;
+    const C = .03, key = (x, y, z) => (x + 64) * 65536 + (y + 64) * 256 + (z + 64), G = new Map(), T = [], rim = [], q = v => Math.round(v * 2e3);
+    for (const o of tops) { const g = o.geometry, p = g.attributes.position, ix = g.index, gr = g.groups[0] || { start: 0, count: ix.count }, E = new Map();
+      for (let t = gr.start; t < gr.start + gr.count; t += 3) { const v = [0, 1, 2].map(k => { const i = ix.getX(t + k); return [p.getX(i), p.getY(i), p.getZ(i)] }), lo = [0, 1, 2].map(k => Math.floor(Math.min(v[0][k], v[1][k], v[2][k]) / C)), hi = [0, 1, 2].map(k => Math.floor(Math.max(v[0][k], v[1][k], v[2][k]) / C)), id = T.push(v) - 1;
+        for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = key(x, y, z); G.has(k) ? G.get(k).push(id) : G.set(k, [id]) }
+        const w = v.map(a => a.map(q).join()); for (let k = 0; k < 3; k++) { const a = w[k], b = w[(k + 1) % 3], e = a < b ? a + '|' + b : b + '|' + a, r = E.get(e); r ? r.n++ : E.set(e, { n: 1, a: v[k], b: v[(k + 1) % 3] }) } }
+      for (const r of E.values()) if (r.n === 1) rim.push([(r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2, (r.a[2] + r.b[2]) / 2]) }
+    const hit = (o, d, v) => { const [a, b, c] = v, e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], h = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]], det = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2]; if (Math.abs(det) < 1e-12) return false;
+      const f = 1 / det, s = [o[0] - a[0], o[1] - a[1], o[2] - a[2]], u = f * (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]); if (u < -.02 || u > 1.02) return false; const r = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]], w = f * (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]); if (w < -.02 || u + w > 1.02) return false; const t = f * (e2[0] * r[0] + e2[1] * r[1] + e2[2] * r[2]); return t > -.004 && t < .07 };
+    for (const mesh of this.skins) { const p = mesh.geometry.attributes.position, nr = mesh.geometry.attributes.normal, c = new Uint8Array(p.count), si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
+      for (let i = 0; i < p.count; i++) {
+        // 어깨·위팔·가슴 위쪽 피부만(목·배는 목걸이나 열린 겉옷 사이로 보일 수 있어 건드리지 않는다)
+        if (!/Shoulder|UpperArm|Chest/i.test(mesh.skeleton.bones[dom(si, sw, i)].name) || Math.abs(p.getX(i)) < .07) continue; const o = [p.getX(i), p.getY(i), p.getZ(i)], d = [nr.getX(i), nr.getY(i), nr.getZ(i)], seen = new Set(); let ok = false;
+        for (let s = -.004; s < .071 && !ok; s += .012) { const L = G.get(key(Math.floor((o[0] + d[0] * s) / C), Math.floor((o[1] + d[1] * s) / C), Math.floor((o[2] + d[2] * s) / C))); if (L) for (const id of L) if (!seen.has(id)) { seen.add(id); if (hit(o, d, T[id])) { ok = true; break } } }
+        if (ok) for (const r of rim) if ((r[0] - o[0]) ** 2 + (r[1] - o[1]) ** 2 + (r[2] - o[2]) ** 2 < .0042) { ok = false; break }
+        c[i] = ok ? 1 : 0 }
+      M.set(mesh, c) }
+    return M;
+  }
   // 입은 옷이 덮는 몸 피부 삼각형을 숨긴다 (옷 밑에서 몸이 비치거나 튀어나오지 않게)
   updateBody() {
     for (const mesh of this.skins) {
       const g = mesh.geometry; if (!this._idx) this._idx = new Map();
       let o = this._idx.get(mesh); if (!o) { o = { a: g.index.array.slice(), groups: g.groups.map(x => ({ ...x })) }; this._idx.set(mesh, o) }
       const cov = []; for (const k in this.on) { const c = this.on[k] && this.on[k].obj.userData.cover && this.on[k].obj.userData.cover.get(mesh); if (c) cov.push(c) }
+      if (this.tee && this.orig.some(o => [].concat(o.material).some(m => /Tops/i.test(m.name) && !m.isOutline && m.visible))) { const c = this.underTops().get(mesh); if (c) cov.push(c) }
       const hid = i => { for (const c of cov) if (c[i]) return true; return false };
       const ms = [].concat(mesh.material), src = o.a, out = [], groups = [];
       const grs = o.groups.length ? o.groups : [{ start: 0, count: src.length, materialIndex: 0 }];
