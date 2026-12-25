@@ -6,6 +6,9 @@ const TAU = Math.PI * 2, sst = x => { x = Math.min(1, Math.max(0, x)); return x 
 // 옷 종류별 늘어짐: drop = 가슴·날개뼈 아래로 1m 내려갈 때 안으로 들어오는 양(작을수록 박스핏), flare = 밑단 퍼짐, rise = 엉덩이 위로 올라가며 들어가는 양, wave = 밑단 물결, hang = 어깨·가슴에서 밑단까지 곧게 떨어지는 정도(0 = 몸에 붙음, 1 = 완전히 곧게)
 const FIT = { 1: { drop: .24, rise: .36, flare: .004, wave: .002, hang: .55 }, 2: { drop: .14, rise: .22, flare: -.004, wave: .003, hang: .6 }, 3: { drop: .3, rise: .4, flare: -.002, wave: .0015, hang: .45 }, 4: { drop: .24, rise: .34, flare: .004, wave: .0025, hang: .55 }, 5: { drop: .2, rise: .32, flare: .008, wave: .0008, hang: .78 }, 6: { drop: .26, rise: .36, flare: .002, wave: .001, hang: .45 } };
 
+// 여자 몸 모델의 맵시: 가슴 아래에서 허리로 들어왔다가 골반에서 다시 나온다(너무 붙지 않게 여유는 남김). shade = 가슴 밑·허리 그늘 세기
+const FITF = { 1: { drop: .5, rise: .5, flare: .003, wave: .0015, hang: .08, shade: .8 }, 2: { drop: .3, rise: .34, flare: -.003, wave: .002, hang: .3, shade: .6 }, 3: { drop: .55, rise: .5, flare: -.001, wave: .001, hang: .06, shade: .85 }, 4: { drop: .44, rise: .44, flare: .003, wave: .002, hang: .14, shade: .75 }, 5: { drop: .46, rise: .5, flare: .006, wave: .0006, hang: .1, shade: .8 }, 6: { drop: .5, rise: .5, flare: .002, wave: .001, hang: .08, shade: .8 } };
+
 // 삼각형들을 격자에 칠한다: map(x,y,z) → [가로칸(한 바퀴 = NA), 세로칸, 값]. 겹치면 큰 값
 function raster(T, map, NA, NB) {
   const G = new Float32Array(NA * NB).fill(NaN), p = [0, 0, 0];
@@ -61,12 +64,14 @@ export function neckRing(W, z, r0) {
 // 셸에서 뺄 삼각형: 몸통 격자·목둘레 격자가 대신하는 곳
 export function torsoZone(W, def) {
   const yTop = W.shJ.y - (def.armX !== undefined ? .04 : .07), xs = W.X.shoulder * 1.0, N = W.nk;
-  return { yTop, xs, body: (x, y) => y < yTop - .014, neck: (x, y, z, m = 0) => { if (!N || Math.hypot(x, y - N.y, z - N.z) > .2) return false; return Math.atan2(Math.hypot(x, z - N.z), y - N.y) < W.neckT(x, z) + neckDT(W, x, z) * (NT - 2.8) + m } };
+  // 여자 몸 모델은 이음새가 가슴 한가운데를 지나 각이 졌다 → 앞쪽만 이음새를 쇄골 가까이로 올린다
+  const up = W.fem && def.armX === undefined ? .052 : 0, cz = W.spineZ, rise = (x, zz) => up ? up * sst(((zz - cz) / Math.max(1e-4, Math.hypot(x, zz - cz)) - .7) / .2) : 0, top = (x, zz) => yTop + rise(x, zz);
+  return { yTop, xs, rise, top, body: (x, y, zz) => y < top(x, zz) - .014, neck: (x, y, z, m = 0) => { if (!N || Math.hypot(x, y - N.y, z - N.z) > .2) return false; return Math.atan2(Math.hypot(x, z - N.z), y - N.y) < W.neckT(x, z) + neckDT(W, x, z) * (NT - 2.8) + m } };
 }
 
 /* T = 셸 삼각형(휴식 자세 월드 좌표 9개씩), orig = 원래 하의 삼각형(이보다 바깥으로 덮는다) */
 export function torsoGarment(W, def, T, orig, wpts, wnrm, wsk, cl) {
-  const z = torsoZone(W, def), cz = W.spineZ, fit = def.thin ? { ...FIT[1], flare: 0, wave: 0 } : FIT[def.kind] || FIT[4], mesh = W.skins[0], bones = mesh.skeleton.bones, hipI = bones.indexOf(W.vrm.humanoid.getRawBoneNode('hips'));
+  const z = torsoZone(W, def), cz = W.spineZ, FT = W.fem ? FITF : FIT, fit = def.thin ? { ...FT[1], flare: 0, wave: 0 } : FT[def.kind] || FT[4], mesh = W.skins[0], bones = mesh.skeleton.bones, hipI = bones.indexOf(W.vrm.humanoid.getRawBoneNode('hips'));
   const inv = new THREE.Matrix4().copy(mesh.matrixWorld).invert(), out = [];
   const finish = (P, NA, NB, flip, sk, extra) => { const N = NA * NB, pos = new Float32Array(N * 3), v = new THREE.Vector3(), idx = [];
     for (let i = 0; i < N; i++) { v.fromArray(P, i * 3).applyMatrix4(inv); v.toArray(pos, i * 3) }
@@ -76,13 +81,15 @@ export function torsoGarment(W, def, T, orig, wpts, wnrm, wsk, cl) {
     const nr = g.attributes.normal, M3 = new THREE.Matrix3().setFromMatrix4(inv), nw = new Float32Array(N * 3), inv3 = new THREE.Matrix3().setFromMatrix4(mesh.matrixWorld);
     for (let i = 0; i < N; i++) { const t = extra.join(Math.floor(i / NA)), j = sk.near[i]; if (t > 0 && j >= 0) { v.set(wnrm[j * 3], wnrm[j * 3 + 1], wnrm[j * 3 + 2]).applyMatrix3(M3).normalize(); nr.setXYZ(i, nr.getX(i) + (v.x - nr.getX(i)) * t, nr.getY(i) + (v.y - nr.getY(i)) * t, nr.getZ(i) + (v.z - nr.getZ(i)) * t) } v.fromBufferAttribute(nr, i).normalize(); nr.setXYZ(i, v.x, v.y, v.z); v.applyMatrix3(inv3).normalize().toArray(nw, i * 3) }
     g.setAttribute('wpos', new THREE.BufferAttribute(P, 3)); g.setAttribute('skinIndex', sk.si); g.setAttribute('skinWeight', sk.sw); g.setAttribute('cf', new THREE.BufferAttribute(W.cfW(def, P, N), 3));
-    g.setAttribute('fo', new THREE.BufferAttribute(extra.fo, 2)); g.setAttribute('ed', new THREE.BufferAttribute(extra.ed, 1));
+    g.setAttribute('fo', new THREE.BufferAttribute(extra.fo, 2)); g.setAttribute('ed', new THREE.BufferAttribute(extra.ed, 1)); if (extra.sh) g.setAttribute('sh', new THREE.BufferAttribute(extra.sh, 1));
     const nol = new Float32Array(N); for (let i = 0; i < N; i++) nol[i] = extra.join(Math.floor(i / NA)) > 0 ? 1 : 0; g.setAttribute('nol', new THREE.BufferAttribute(nol, 1));
     return { geo: g, nw } };
   const loops = [];
   // ---- 몸통
   { const NA = 80, dy = .0115, hem = cl[0], y0 = hem - dy * .6, yEnd = z.yTop + .04, NB = Math.ceil((yEnd - y0) / dy) + 1;
-    const map = (x, y, zz) => [((Math.atan2(x, zz - cz) / TAU * NA) % NA + NA) % NA, (y - y0) / dy, Math.hypot(x, zz - cz)];
+    // 세로 칸 높이는 방향마다 조금 다르다: 앞쪽은 이음새가 높아서 칸이 길다 (KY = 배율)
+    const KY = new Float32Array(NA), RT = new Float32Array(NA); for (let a = 0; a < NA; a++) { RT[a] = z.rise(Math.sin(a / NA * TAU), cz + Math.cos(a / NA * TAU)); KY[a] = 1 + RT[a] / (yEnd - y0) } const Y = (y, a) => y0 + y * dy * KY[a];
+    const map = (x, y, zz) => [((Math.atan2(x, zz - cz) / TAU * NA) % NA + NA) % NA, (y - y0) / dy / (1 + z.rise(x, zz) / (yEnd - y0)), Math.hypot(x, zz - cz)];
     const A = []; for (let t = 0; t < T.length; t += 9) if (Math.min(Math.abs(T[t]), Math.abs(T[t + 3]), Math.abs(T[t + 6])) < z.xs || (Math.max(T[t + 1], T[t + 4], T[t + 7]) < W.armB && Math.max(Math.abs(T[t]), Math.abs(T[t + 3]), Math.abs(T[t + 6])) < z.xs * 1.9)) for (let k = 0; k < 9; k++) A.push(T[t + k]);
     const R = raster(A, map, NA, NB), S = fill(R.slice(), NA, NB); if (!S) return null;
     const under = raster(orig, map, NA, NB), G = S.slice(), cosT = new Float32Array(NA); for (let a = 0; a < NA; a++) cosT[a] = Math.cos(a / NA * TAU);
@@ -95,19 +102,24 @@ export function torsoGarment(W, def, T, orig, wpts, wnrm, wsk, cl) {
     for (let y = 0; y < NB; y++) { for (let t = 0; t < NA; t++) { let m = 0; for (let a = 0; a < NA; a++) m = Math.max(m, G[y * NA + a] * cosT[(t - a + NA) % NA]); h[t] = m }
       for (let a = 0; a < NA; a++) { let m = 1e9; for (let d = -17; d <= 17; d++) m = Math.min(m, h[(a + d + NA) % NA] / cosT[(d + NA) % NA]); H[a] = m } for (let a = 0; a < NA; a++) G[y * NA + a] += (H[a] - G[y * NA + a]) * .9 }
     // 늘어짐: 가슴·날개뼈에서 아래로 drop만큼만 들어오고, 엉덩이에서 위로도 갑자기 꺼지지 않게
-    for (let y = NB - 2; y >= 0; y--) for (let a = 0; a < NA; a++) { const side = Math.abs(Math.sin(a / NA * TAU)); G[y * NA + a] = Math.max(G[y * NA + a], G[(y + 1) * NA + a] - dy * (fit.drop + .3 * side ** 4)) }
-    for (let y = 1; y < NB; y++) for (let a = 0; a < NA; a++) G[y * NA + a] = Math.max(G[y * NA + a], G[(y - 1) * NA + a] - dy * fit.rise);
+    for (let y = NB - 2; y >= 0; y--) for (let a = 0; a < NA; a++) { const side = Math.abs(Math.sin(a / NA * TAU)); G[y * NA + a] = Math.max(G[y * NA + a], G[(y + 1) * NA + a] - dy * KY[a] * (fit.drop + .3 * side ** 4)) }
+    for (let y = 1; y < NB; y++) for (let a = 0; a < NA; a++) G[y * NA + a] = Math.max(G[y * NA + a], G[(y - 1) * NA + a] - dy * KY[a] * fit.rise);
     // 떨어짐: 세로 줄마다 위쪽 볼록선(가슴·날개뼈 ↔ 엉덩이)을 구해 hang만큼 당긴다 — 허리가 잘록하게 꺼지고 밑단만 종처럼 퍼지는 것을 막는다
     if (fit.hang) { const nT = Math.min(NB - 1, Math.round((z.yTop - .05 - y0) / dy)); for (let a = 0; a < NA; a++) { const side = Math.abs(Math.sin(a / NA * TAU)), k = fit.hang * (def.thin ? .5 : 1) * (1 - .55 * side ** 6), st = [];
       for (let y = 0; y <= nT; y++) { const r = G[y * NA + a]; while (st.length > 1) { const [y1, r1] = st[st.length - 1], [y2, r2] = st[st.length - 2]; if ((r1 - r2) * (y - y2) <= (r - r2) * (y1 - y2)) st.pop(); else break } st.push([y, r]) }
       for (let q = 0; q + 1 < st.length; q++) for (let y = st[q][0]; y < st[q + 1][0]; y++) { const i = y * NA + a, r = st[q][1] + (st[q + 1][1] - st[q][1]) * (y - st[q][0]) / (st[q + 1][0] - st[q][0]); G[i] += Math.max(0, r - G[i]) * k } } }
     blur(G, NA, NB, 5, () => .7); if (def.thin) for (let i = 0; i < G.length; i++) G[i] -= .005;
-    for (let y = 0; y < NB; y++) { const yy = y0 + y * dy, w = Math.max(0, 1 - (yy - hem) / .09), t = sst((yy - (z.yTop - .075)) / .05);
-      for (let a = 0; a < NA; a++) { const an = a / NA * TAU, i = y * NA + a; let r = G[i] + fit.flare * w * w + fit.wave * w * (Math.sin(an * 5 + 1.3) + .7 * Math.sin(an * 9 + 4.1) + .5 * Math.sin(an * 14 + yy * 20)); if (!def.thin) r = Math.max(r, (S[i] + .0055) * sst((hem + .12 - yy) / .05)); r += (S[i] - .0012 - .0018 * sst((yy - z.yTop) / .012) - r) * t; G[i] = r } }
-    const N = NA * NB, P = new Float32Array(N * 3), fo = new Float32Array(N * 2), ed = new Float32Array(N);
-    for (let y = 0; y < NB; y++) for (let a = 0; a < NA; a++) { const i = y * NA + a, an = a / NA * TAU, yy = y0 + y * dy; P[i * 3] = Math.sin(an) * G[i]; P[i * 3 + 1] = yy; P[i * 3 + 2] = cz + Math.cos(an) * G[i];
+    for (let y = 0; y < NB; y++) {
+      for (let a = 0; a < NA; a++) { const yy = Y(y, a), w = Math.max(0, 1 - (yy - hem) / .09), t = sst((yy - (z.yTop + RT[a] - .075)) / .05), an = a / NA * TAU, i = y * NA + a; let r = G[i] + fit.flare * w * w + fit.wave * w * (Math.sin(an * 5 + 1.3) + .7 * Math.sin(an * 9 + 4.1) + .5 * Math.sin(an * 14 + yy * 20)); if (!def.thin) r = Math.max(r, (S[i] + .0055) * sst((hem + .12 - yy) / .05)); r += (S[i] - .0012 - .0018 * sst((yy - z.yTop - RT[a]) / .012) - r) * t; G[i] = r } }
+    const N = NA * NB, P = new Float32Array(N * 3), fo = new Float32Array(N * 2), ed = new Float32Array(N), sh = new Float32Array(N);
+    // 그늘: 아래로 갈수록 안으로 들어가는 면(가슴 밑)과, 위아래보다 꺼진 곳(허리)
+    if (fit.shade) { const st = [], nT = Math.min(NB - 2, Math.round((z.yTop - .02 - y0) / dy)); for (let a = 0; a < NA; a++) { const D = dy * KY[a]; st.length = 0;
+        for (let y = 0; y <= nT; y++) { const r = G[y * NA + a]; while (st.length > 1) { const [y1, r1] = st[st.length - 1], [y2, r2] = st[st.length - 2]; if ((r1 - r2) * (y - y2) <= (r - r2) * (y1 - y2)) st.pop(); else break } st.push([y, r]) }
+        for (let q = 0; q + 1 < st.length; q++) for (let y = st[q][0]; y < st[q + 1][0]; y++) { const i = y * NA + a, r = st[q][1] + (st[q + 1][1] - st[q][1]) * (y - st[q][0]) / (st[q + 1][0] - st[q][0]), sl = (G[i + NA] - G[i]) / D; sh[i] = Math.min(1, 2.1 * Math.max(0, sl - .04) + .4 * Math.max(0, r - G[i]) / .02) * fit.shade } }
+      blur(sh, NA, NB, 5, () => .7) }
+    for (let y = 0; y < NB; y++) for (let a = 0; a < NA; a++) { const i = y * NA + a, an = a / NA * TAU, yy = Y(y, a); P[i * 3] = Math.sin(an) * G[i]; P[i * 3 + 1] = yy; P[i * 3 + 2] = cz + Math.cos(an) * G[i];
       const side = Math.abs(Math.sin(an)); fo[i * 2] = Math.min(1, Math.max(0, 1 - (yy - hem) / .09) + .45 * Math.exp(-(((yy - W.Y.spine) / .05) ** 2)) * (.4 + side) + .5 * sst((yy - z.yTop + .06) / .06) * side); fo[i * 2 + 1] = 2; ed[i] = Math.max(0, yy - hem) }
-    const sk = weights(P, NA, NB, wpts, wsk, bones, hipI, y => y0 + y * dy > z.yTop - .03, y => sst((hem + .075 - y0 - y * dy) / .055)), F = finish(P, NA, NB, false, sk, { fo, ed, join: y => sst((y0 + y * dy - (z.yTop - .045)) / .02) });
+    const sk = weights(P, NA, NB, wpts, wsk, bones, hipI, y => y0 + y * dy > z.yTop - .03, y => sst((hem + .075 - y0 - y * dy) / .055)), F = finish(P, NA, NB, false, sk, { fo, ed, sh, join: y => sst((y0 + y * dy - (z.yTop - .045)) / .02) });
     out.push(F.geo);
     // 밑단 고리
     const pts = [], v = []; for (let a = 0; a < NA; a++) { const r = G[a] + (G[NA + a] - G[a]) * .6 + .0004, an = a / NA * TAU; pts.push([Math.sin(an) * r, hem + .0015, cz + Math.cos(an) * r]); v.push(a) }
@@ -146,8 +158,8 @@ export function skirtGeo(W) {
   const cz = W.spineZ, NA = 144, T = [], v = new THREE.Vector3(), top = W.Y.hips + .032, len = (W.Y.hips - W.Y.knee) * .74, NB = 22, dy = (len + .032) / (NB - 1), map = (x, y, q) => [((Math.atan2(x, q - cz) / TAU * NA) % NA + NA) % NA, (top - y) / dy, Math.hypot(x, q - cz)];
   for (const m of W.skins) { const g = m.geometry, P = g.attributes.position, O = W._idx && W._idx.get(m), I = O ? O.a : g.index.array, w = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).toArray(w, i * 3);
     for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3; if (Math.max(w[a + 1], w[b + 1], w[c + 1]) < top - len || Math.min(w[a + 1], w[b + 1], w[c + 1]) > top + .02 || Math.abs(w[a]) > W.legX + .14) continue; for (const i of [a, b, c]) T.push(w[i], w[i + 1], w[i + 2]) } }
-  const G = fill(raster(T, map, NA, NB), NA, NB), R = new Float32Array(NA * NB), lx = W.legX; blur(G, NA, NB, 6, () => .6);
-  for (let y = 0; y < NB; y++) for (let a = 0; a < NA; a++) { const i = y * NA + a, an = a / NA * TAU, t = Math.max(0, y * dy - .03) / len, e = 1 / Math.hypot(Math.sin(an) / (lx + .185), Math.cos(an) / (lx + .15)), body = G[i] + .007;
+  const G = fill(raster(T, map, NA, NB), NA, NB), R = new Float32Array(NA * NB), lx = W.legX, G0 = G.slice(); blur(G, NA, NB, 6, () => .6);
+  for (let y = 0; y < NB; y++) for (let a = 0; a < NA; a++) { const i = y * NA + a, an = a / NA * TAU, t = Math.max(0, y * dy - .03 - W.hemLow) / (len - W.hemLow), e = 1 / Math.hypot(Math.sin(an) / (lx + .185), Math.cos(an) / (lx + .15)), body = Math.max(G[i] + .011, G0[i] + .009) + (W.fem ? .002 : .011) * Math.min(1, y * dy / .045);
     R[i] = y ? Math.max(body, R[i - NA] + dy * .1) : body; R[i] = Math.max(R[i], (G[a] + .007) + (e - G[a] - .007) * Math.min(1, t * 1.02) ** .85) }
   const N = NA * NB, P = new Float32Array(N * 3), fo = new Float32Array(N * 2), ed = new Float32Array(N), idx = [];
   for (let y = 0; y < NB; y++) for (let a = 0; a < NA; a++) { const i = y * NA + a, an = a / NA * TAU, t = Math.max(0, y * dy - .035) / len, q = an * 16 + .5 * Math.sin(an * 3), r = R[i] + .015 * Math.sqrt(t) * (Math.sin(q) + .3 * Math.sin(2 * q + .8));

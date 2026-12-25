@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
-import { Dresser, SLOTS } from './dress.js';
+import { Dresser, SLOTS, measureHead } from './dress.js';
 import { Wardrobe, Painter, WEAR } from './wardrobe.js';
 import { shareTwist } from './motion.js';
 import { solveArm, mirror, armOut, swing } from './arm.js';
@@ -168,8 +168,10 @@ export class Avatar {
   finish(opts) {
     const v = this.vrm, hb = this.hb;
     this.ward = new Wardrobe(v); this.ward.tee = !!opts.tee; if (opts.tee) this.ward.updateBody(); this.paint = new Painter(v.scene);
-    this.pose(0, true); v.update(0); v.scene.updateMatrixWorld(true);
-    this.dresser = new Dresser(v.scene, { head: hb('head'), neck: hb('neck'), torso: [hb('spine'), hb('chest'), hb('upperChest')], hand: hb('rightHand'), eyes: [hb('leftEye'), hb('rightEye')].filter(Boolean), flip: this.v0, headSet: [hb('head'), hb('leftEye'), hb('rightEye'), hb('jaw')] }, { hatS: 1.18, hatY: .08, eyeY: -.1, eyeZ: -.1, glS: .92 });
+    const rig = { head: hb('head'), neck: hb('neck'), torso: [hb('spine'), hb('chest'), hb('upperChest')], hand: hb('rightHand'), eyes: [hb('leftEye'), hb('rightEye')].filter(Boolean), flip: this.v0, headSet: [hb('head'), hb('leftEye'), hb('rightEye'), hb('jaw')] };
+    // 머리(안경·모자 자리)는 고개가 똑바른 T자세에서, 몸은 편하게 선 자세에서 잰다
+    const headM = measureHead(v.scene, rig); this.pose(0, true); v.update(0); v.scene.updateMatrixWorld(true);
+    this.dresser = new Dresser(v.scene, rig, { hatS: 1.18, hatY: .08, eyeY: -.1, eyeZ: -.1, glS: .92 }, headM);
     // 등신 맞추기: 턱·정수리·키를 재서 '키 ÷ 머리 = heads(기본 6)'이 되도록 머리뼈 크기를 정한다 (모자도 머리뼈 아래라 같이 바뀜)
     this.heads = opts.heads || 6; this.measure(); this.fixBones();
     this.headY = hb('head').getWorldPosition(_v).y;

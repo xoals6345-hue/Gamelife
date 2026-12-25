@@ -2,6 +2,7 @@
 // VRoid 아바타의 몸 메시에서 부위(몸통·팔·다리·발·손)를 골라 살짝 부풀린 '몸에 붙는 옷'을 만든다.
 // 같은 뼈대로 움직이므로 걷고 뛰어도 옷이 따라온다. 남녀 아바타 모두 같은 방식.
 import * as THREE from 'three';
+import { SkinPaint } from './skin.js';
 import { FABRIC, fabTex, noiseTex, creaseTex, weaveOriginal } from './fabric.js';
 import { torsoGarment, torsoZone, neckRing, skirtGeo } from './garment.js';
 // 목둘레 자르기: 목 밑동 안쪽의 한 점(높이 hm.y, z = hn.x)에서 본 각도로 자른다. 앞은 낮고 옆·뒤는 높은 고리. hn = (z, 평균 각, 앞뒤 차이, 앞뒤↔옆 차이)
@@ -44,10 +45,10 @@ function clothMat(color, color2, pat, pt, o = {}) {
     lod: { value: 0 }, aa: { value: o.aa ? o.aa.clone() : new THREE.Vector4(1, 0, 0, 2) }, ab: { value: o.ab ? o.ab.clone() : new THREE.Vector4(0, 0, 0, 0) }, cfp: { value: o.cfp ? o.cfp.clone() : new THREE.Vector4() }, cfq: { value: o.cfq ? o.cfq.clone() : new THREE.Vector4() }, geo: { value: o.geo || new THREE.Vector4() }, geo2: { value: o.geo2 || new THREE.Vector4() } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;attribute vec3 wpos;varying vec3 vW;attribute vec3 cf;attribute vec2 fo;attribute float ed;varying vec3 vCf;varying vec2 vFo;varying float vEd;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;vW = wpos;vCf = cf;vFo = fo;vEd = ed;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;attribute vec3 wpos;varying vec3 vW;attribute vec3 cf;attribute vec2 fo;attribute float ed;attribute float sh;varying float vSh;varying vec3 vCf;varying vec2 vFo;varying float vEd;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;vW = wpos;vCf = cf;vFo = fo;vEd = ed;vSh = sh;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vRest;varying vec3 vW;uniform vec3 c2;uniform float pat;uniform float vOn;uniform vec4 vA;uniform vec4 vB;uniform vec3 cS;uniform vec3 cT;uniform float tie;uniform vec4 hm;uniform vec4 hn;uniform vec4 vc;
-varying vec3 vCf;varying vec2 vFo;varying float vEd;uniform vec4 fxA;uniform vec4 fxB;uniform float fab;uniform float kind;uniform vec4 geo;uniform vec4 geo2;
+varying vec3 vCf;varying vec2 vFo;varying float vEd;varying float vSh;uniform vec4 fxA;uniform vec4 fxB;uniform float fab;uniform float kind;uniform vec4 geo;uniform vec4 geo2;
 ${NCUT}
 float aaf(float q){return 1.-smoothstep(.25,.6,fwidth(q));}
 float ln(float d,float w){float fw=fwidth(d)+1e-5;return 1.-smoothstep(w-fw,w+fw,abs(d));}
@@ -133,6 +134,7 @@ if(fxB.z>.5&&fxB.w<.5&&lod<.5){vec3 w=vW;float front=step(geo.x,w.z);
    if(kind==10.){float bk=1.-front;vec2 c=vec2(abs(w.x)-.07,w.y-(geo2.z-.08));float pk=ln(max(abs(c.x)-.045,abs(c.y)-.045),.0012)*bk;diffuseColor.rgb*=1.-.3*pk;}
    if(kind==10.||kind==11.){float fl=ln(w.x+.022,.0009)*front*step(geo2.z-.1,w.y)*step(w.y,wb-.03);diffuseColor.rgb*=1.-.25*fl;}}
   if(kind==11.&&rg>1.5&&rg<2.5){float cr=ln(fcd.x,.0012);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.18,cr);}}}
+diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.69,.78),clamp(vSh,0.,1.)); // 가슴 밑·허리 그늘
 // 안감: 옷 안쪽 면은 어둡게 (소매·밑단 사이로 보이는 두께감)
 if(fxA.y>.5&&!gl_FrontFacing){diffuseColor.rgb*=mix(.42,.9,smoothstep(.03,.07,vEd));} // 테두리 근처 안쪽 면은 어둡게(두께감), 멀리 있는 뒷면(팔을 내릴 때 어깨가 접혀 뒤집힌 곳)은 구멍 대신 겉감처럼
 if(ah.w>.5){float ex=armLim()-abs(vW.x);if(ex<.012){diffuseColor.rgb=mix(diffuseColor.rgb,c2*.95,smoothstep(.012,.0112,ex));diffuseColor.rgb*=1.-.35*ln(ex-.012,.0009);}}
@@ -151,7 +153,7 @@ if(fk.x>0.&&fxB.w<.5&&fxA.w>.5&&lod<.5)normal=pnArb(-vViewPosition,normal,fabDH,
  vec3 sc=outgoingLight*vec3(.84,.86,1.1);sc=mix(vec3(dot(sc,vec3(.3333))),sc,1.15);outgoingLight=mix(outgoingLight,sc,sh);
  float nv=clamp(dot(normalize(normal),geometryViewDir),0.,1.),shn=fk.x>0.?fk.z:.12;outgoingLight+=mix(diffuseColor.rgb,vec3(1.),.25)*pow(1.-nv,2.4)*(1.-sh*.6)*shn;float mx=max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);if(mx>.5)outgoingLight*=(.5+.46*(1.-exp(-(mx-.5)/.5)))/mx;}
 #include <opaque_fragment>`) })(m.onBeforeCompile);
-  m.customProgramCacheKey = () => 'cloth18';
+  m.customProgramCacheKey = () => 'cloth19';
   return m;
 }
 // 테두리 천 밑 피부·바지에 드리우는 옅은 그림자
@@ -209,17 +211,17 @@ vest: { n: '🦺 조끼', fab: 2, kind: 6, rib: .01, armX: -.012, under: 'shirt'
   },
   shoes: {
     n: '신발', hide: /Shoes/i, items: {
-      sneak: { n: '👟 운동화', bones: ['foot', 'ankle'], off: .016, c: '#ffffff', c2: '#ff2e88', pat: 0, sole: 1 },
-      loafer: { n: '👞 구두', bones: ['foot'], off: .013, c: '#3a2216', c2: '#2a160c', pat: 0, sole: 1 },
+      sneak: { n: '👟 운동화', bones: ['foot', 'ankle'], off: .016, top: -.004, c: '#ffffff', c2: '#ff2e88', pat: 0, sole: 1 },
+      loafer: { n: '👞 구두', bones: ['foot'], off: .013, top: -.005, c: '#3a2216', c2: '#2a160c', pat: 0, sole: 1 },
       boots: { n: '🥾 부츠', bones: ['foot', 'calf'], off: .016, c: '#6b432c', c2: '#4a2c1a', pat: 0, sole: 1 },
-      heels: { n: '👠 플랫슈즈', bones: ['foot'], off: .012, c: '#d9143a', c2: '#ffffff', pat: 0 },
+      heels: { n: '👠 플랫슈즈', bones: ['foot'], off: .012, top: -.03, c: '#d9143a', c2: '#ffffff', pat: 0 },
     }
   },
   gloves: {
     n: '장갑·양말', hide: null, items: {
       gloves: { n: '🧤 장갑', bones: ['hand'], off: .006, c: '#ffffff', c2: '#ffffff', pat: 0 },
-      socks: { n: '🧦 긴 양말', bones: ['calf'], off: .006, c: '#17151f', c2: '#ffffff', pat: 0, under: 1 },
-      tights: { n: '🦵 스타킹', bones: ['upperLeg', 'lowerLeg', 'hipsLow'], off: .004, c: '#2a1d24', c2: '#2a1d24', pat: 0, under: 1 },
+      socks: { n: '🧦 긴 양말', bones: ['foot', 'calf'], off: .005, smooth: 0, c: '#17151f', c2: '#ffffff', pat: 0, under: 1 },
+      tights: { n: '🦵 스타킹', bones: ['upperLeg', 'lowerLeg', 'hipsLow', 'foot'], off: .004, smooth: 0, c: '#2a1d24', c2: '#2a1d24', pat: 0, under: 1 },
     }
   },
 };
@@ -230,12 +232,14 @@ const dom = (si, sw, i) => { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) { 
 export class Wardrobe {
   constructor(vrm) {
     weaveOriginal(vrm.scene); // 원래 입고 있는 옷에도 옷감 짜임
-    this.vrm = vrm; this.on = {}; this.hidden = new Set();
+    this.vrm = vrm; this.on = {}; this.hidden = new Set(); this.fem = false;
     const H = vrm.humanoid, raw = n => H.getRawBoneNode(n);
     vrm.scene.updateMatrixWorld(true);
     // 피부 메시(옷 원본)와 원래 옷 메시 찾기
     this.skins = []; this.orig = [];
     vrm.scene.traverse(o => { if (!o.isSkinnedMesh) return; const ms = [].concat(o.material), n = ms.map(m => m.name).join(); if (/Body_\d+_SKIN/i.test(n)) this.skins.push(o); if (/Tops|Bottoms|Shoes/i.test(n)) this.orig.push(o) });
+    this.fem = this.skins.some(m => [].concat(m.material).some(q => /^F\d\d_/.test(q.name))); // 여자 몸 모델
+    this.hemLow = this.fem ? .045 : .035; // 상의 기장: 골반 가장 넓은 곳에서 끊기면 종 모양으로 보여서 엉덩이 쪽으로 내린다
     // 뼈 묶음
     const sets = {
       torso: ['spine', 'chest', 'upperChest'], hips: ['hips'], neck: ['neck'], shoulder: ['leftShoulder', 'rightShoulder'],
@@ -255,6 +259,8 @@ export class Wardrobe {
     this.X = { elbow: Math.abs(raw('leftLowerArm').getWorldPosition(v3()).x), shoulder: Math.abs(raw('leftUpperArm').getWorldPosition(v3()).x), hand: Math.abs(raw('leftHand').getWorldPosition(v3()).x) };
     { const sj = raw('leftUpperArm').getWorldPosition(v3()); this.shJ = { y: sj.y, z: sj.z }; this.legZ = raw('leftUpperLeg').getWorldPosition(v3()).z }
     this.legX = Math.abs(raw('leftUpperLeg').getWorldPosition(v3()).x); this.hipsInv = new THREE.Matrix4().copy(raw('hips').matrixWorld).invert();
+    // 다리 중심선: 골반 → 무릎 → 발목으로 갈수록 안쪽·뒤쪽으로 모인다. 바지는 이 선을 따라 부풀려야 발목에서 옆으로 밀려나지 않는다
+    this.legP = ['leftUpperLeg', 'leftLowerLeg', 'leftFoot'].map(n => { const p = raw(n).getWorldPosition(v3()); return [p.y, Math.abs(p.x), p.z] });
     // 몸 굵기 지도: 뼈마다 (길이 방향 t, 둘레 각도) 칸에 피부까지의 거리를 기록해 둔다.
     // VRoid는 옷 밑 피부를 지우는 경우가 있어서(어깨 구멍 등), 원래 옷 메시를 이 굵기로 '몸에 붙여' 구멍을 메운다.
     const CH = { hips: 'spine', spine: 'chest', chest: 'upperChest', upperChest: 'neck', leftShoulder: 'leftUpperArm', rightShoulder: 'rightUpperArm', leftUpperArm: 'leftLowerArm', rightUpperArm: 'rightLowerArm', leftLowerArm: 'leftHand', rightLowerArm: 'rightHand', leftUpperLeg: 'leftLowerLeg', rightUpperLeg: 'rightLowerLeg', leftLowerLeg: 'leftFoot', rightLowerLeg: 'rightFoot', leftFoot: 'leftToes', rightFoot: 'rightToes' };
@@ -284,6 +290,7 @@ export class Wardrobe {
     { const R = [], C = [0, 0], P = v3(); for (const mesh of this.skins) { const g = mesh.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
         for (let i = 0; i < pos.count; i++) { P.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld); if (P.y < this.neckY + .01 || P.y > this.neckY + .05) continue; if (!this.B.neck.has(this.up(mesh.skeleton.bones[dom(si, sw, i)]))) continue; R.push(P.x, P.z); C[0] += P.z; C[1]++ } }
       if (C[1] > 8) { const z = C[0] / C[1], d = []; for (let k = 0; k < R.length; k += 2) d.push(Math.hypot(R[k], R[k + 1] - z)); d.sort((a, b) => a - b); this.nk = neckRing(this, z, d[Math.floor(d.length * .6)]) } else this.nk = null }
+    this.skinPaint = new SkinPaint(this);
   }
   cyl(A, P) { const q = P.clone().sub(A.s0), t = q.dot(A.d) / A.L; if (t < -.15 || t > 1.15) return null; const pr = q.clone().sub(A.d.clone().multiplyScalar(q.dot(A.d))); const r = pr.length(); const ang = Math.atan2(pr.dot(A.w), pr.dot(A.u)); const ti = Math.min(11, Math.max(0, Math.floor(t * 12))), ai = Math.min(15, Math.floor((ang + Math.PI) / (Math.PI * 2) * 16)); return { b: ti * 16 + ai, r, t, pr } }
   nearSkin(P, d) { const c = this.cell, k = this.key; let best = 1e9; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) { const a = this.hash.get(k(P.x + x * c, P.y + y * c, P.z + z * c)); if (!a) continue; for (let i = 0; i < a.length; i += 3) { const dd = (a[i] - P.x) ** 2 + (a[i + 1] - P.y) ** 2 + (a[i + 2] - P.z) ** 2; if (dd < best) best = dd } } return Math.sqrt(best) < d }
@@ -294,6 +301,7 @@ export class Wardrobe {
     if (b.includes('torso') && B.neck.has(bone)) return P.y < this.topY(cl, P.x, P.z) + .004;
     if (b.includes('foot') && B.lowerLeg.has(bone)) return P.y < cl[1] + .004;
     if (b.includes('hipsLow') && B.torso.has(bone)) return P.y < cl[1] + .004;
+    if (b.includes('lowerLeg') && B.foot.has(bone)) return P.y > cl[0] - .06;
     return false }
   // 상의는 허벅지 가중치를 골반으로 옮긴다: 재킷 아랫단이 다리를 따라 휘면 안쪽 받침 천이 비치고 '몸통이 따로 노는' 것처럼 보인다 (실제 재킷도 골반에 얹혀 움직임)
   // 바지·치마 허리도 골반 높이로 갈수록 골반에 붙인다: 짝다리로 서면 허벅지를 따라간 허리춤이 상의 밖으로 비져 나왔다
@@ -317,18 +325,18 @@ export class Wardrobe {
     bone = this.up(bone);
     const Y = this.Y, X = this.X, B = this.B, ax = Math.abs(P.x);
     for (const r of rules) {
-      if (r === 'torso' && (B.torso.has(bone) || (B.hips.has(bone) && P.y > Y.hips - .02)) && P.y < this.topY(this._cl || [0, this.nk ? this.nk.y : this.neckY - .02, 0, 1], P.x, P.z) + .005) return true;
+      if (r === 'torso' && (B.torso.has(bone) || ((B.hips.has(bone) || B.upperLeg.has(bone)) && P.y > Y.hips - .02 - this.hemLow)) && P.y < this.topY(this._cl || [0, this.nk ? this.nk.y : this.neckY - .02, 0, 1], P.x, P.z) + .005) return true;
       if (r === 'hipsLow' && B.hips.has(bone) && P.y <= Y.hips + .04) return true;
       if (r === 'shoulder' && B.shoulder.has(bone)) return true;
       if (r === 'upperArm' && B.upperArm.has(bone)) return true;
       if (r === 'upperArmHalf' && B.upperArm.has(bone) && ax < Math.max((X.shoulder + X.elbow) / 2, this.armX0) + .045) return true;
       if (r === 'lowerArm' && (B.lowerArm.has(bone) || B.hand.has(bone)) && ax < X.hand + .012) return true;
       if (r === 'upperLeg' && B.upperLeg.has(bone)) return true;
-      if (r === 'upperLegHalf' && B.upperLeg.has(bone) && P.y > (Y.upperLeg + Y.knee) / 2 - .02) return true;
-      if (r === 'lowerLeg' && B.lowerLeg.has(bone) && P.y > Y.ankle + .01) return true;
+      if (r === 'upperLegHalf' && B.upperLeg.has(bone) && P.y > (Y.upperLeg + Y.knee) / 2 - .07) return true;
+      if (r === 'lowerLeg' && B.lowerLeg.has(bone) && P.y > Y.ankle - .06) return true;
       if (r === 'foot' && B.foot.has(bone)) return true;
       if (r === 'ankle' && B.lowerLeg.has(bone) && P.y < Y.ankle + .06) return true;
-      if (r === 'calf' && B.lowerLeg.has(bone) && P.y < Y.knee - .03) return true;
+      if (r === 'calf' && B.lowerLeg.has(bone) && P.y < Y.knee + .03) return true;
       if (r === 'hand' && B.hand.has(bone)) return true;
     }
     return false;
@@ -336,9 +344,9 @@ export class Wardrobe {
   // 밑단을 반듯하게 자르는 경계 [아래 y, 위 y, 팔 x] (휴식 T자세 기준)
   clip(def) {
     const b = def.bones || [], Y = this.Y, X = this.X; let y0 = -1e3, y1 = 1e3, x1 = 1e3, on = false;
-    if (b.includes('torso')) { on = true; y0 = Y.hips + .01 + (def.hem || 0); y1 = this.nk ? this.nk.y : this.neckY - .02; x1 = def.armX !== undefined ? X.shoulder + def.armX : b.includes('upperArmHalf') ? Math.max((X.shoulder + X.elbow) / 2, this.armX0) : b.includes('lowerArm') ? X.hand - .03 : b.includes('shoulder') ? X.shoulder + .03 : 1e3 }
-    else if (b.includes('hipsLow')) { on = true; y1 = Y.hips + .03; y0 = b.includes('lowerLeg') ? Y.ankle + .025 : b.includes('upperLegHalf') ? (Y.upperLeg + Y.knee) / 2 : -1e3 }
-    else if (b.includes('foot') || b.includes('calf')) { on = true; y1 = b.includes('calf') && !b.includes('foot') ? Y.knee - .05 : b.includes('calf') ? Y.knee - .06 : b.includes('ankle') ? Y.ankle + .045 : Y.ankle + .02 }
+    if (b.includes('torso')) { on = true; y0 = Y.hips + .01 - this.hemLow + (def.hem || 0); y1 = this.nk ? this.nk.y : this.neckY - .02; x1 = def.armX !== undefined ? X.shoulder + def.armX : b.includes('upperArmHalf') ? Math.max((X.shoulder + X.elbow) / 2, this.armX0) : b.includes('lowerArm') ? X.hand - .03 : b.includes('shoulder') ? X.shoulder + .03 : 1e3 }
+    else if (b.includes('hipsLow')) { on = true; y1 = Y.hips + .03; y0 = b.includes('foot') ? -1e3 : b.includes('lowerLeg') ? Y.ankle - .004 : b.includes('upperLegHalf') ? (Y.upperLeg + Y.knee) / 2 : -1e3 }
+    else if (b.includes('foot') || b.includes('calf')) { on = true; y1 = b.includes('calf') && !b.includes('foot') ? Y.knee - .05 : b.includes('calf') ? Y.knee - .06 : Y.ankle + (def.top ?? .02) }
     return on ? [y0, y1, x1, b.includes('torso') ? 1 : 0] : null;
   }
   // 목둘레 고리: 방향마다 자르는 각도(위 = 0) → 그 방향의 높이 한계
@@ -380,13 +388,17 @@ export class Wardrobe {
       // 메운 양을 이웃끼리 고르게 펴서 계단·접힘이 안 생기게
       const D = new Float32Array(W * 3); for (let j = 0; j < W * 3; j++) D[j] = P[j] - P0[j];
       for (let r = 0; r < 10; r++) { const D2 = D.slice(); for (let j = 0; j < W; j++) { const nn = NB[j]; if (!nn.length || lock[j]) continue; let x = 0, y = 0, z = 0; for (const k of nn) { x += D[k * 3]; y += D[k * 3 + 1]; z += D[k * 3 + 2] } const c = 1 / nn.length; D2[j * 3] = (D[j * 3] + x * c) * .5; D2[j * 3 + 1] = (D[j * 3 + 1] + y * c) * .5; D2[j * 3 + 2] = (D[j * 3 + 2] + z * c) * .5 } D.set(D2) }
-      for (let j = 0; j < W * 3; j++) P[j] = P0[j] + D[j] }
+      for (let j = 0; j < W * 3; j++) P[j] = P0[j] + D[j];
+      // 다듬는 동안 허벅지 살보다 안쪽으로 들어간 바지 정점은 살 바깥으로 되돌린다 (반바지 밑단 앞이 갈라져 보이던 것)
+      if (def.bones.includes('hipsLow')) for (let j = 0; j < W; j++) { if (O[j * 3 + 1] > this.Y.upperLeg) continue; const C = this.legC(P[j * 3 + 1]), sx = P[j * 3] > 0 ? 1 : -1, dx = P[j * 3] - C[0] * sx, dz = P[j * 3 + 2] - C[1], r = Math.hypot(dx, dz) || 1e-4; if (dx * sx < -Math.abs(dz) * .8) continue; const r0 = Math.hypot(O[j * 3] - C[0] * sx, O[j * 3 + 2] - C[1]) + .003; if (r < r0) { P[j * 3] += dx / r * (r0 - r); P[j * 3 + 2] += dz / r * (r0 - r) } } }
+    let lastN = null; if ((def.bones || []).includes('foot')) lastN = this.last(P, W);
     // 용접된 법선 (면적 가중)
     const Nw = new Float32Array(W * 3), e1 = v3(), e2 = v3(), A = v3(), B = v3(), C = v3();
     for (let t = 0; t < idx.length; t += 3) { const a = id[idx[t]], b = id[idx[t + 1]], c = id[idx[t + 2]]; A.fromArray(P, a * 3); B.fromArray(P, b * 3); C.fromArray(P, c * 3); e1.subVectors(B, A); e2.subVectors(C, A); e1.cross(e2); for (const v of [a, b, c]) { Nw[v * 3] += e1.x; Nw[v * 3 + 1] += e1.y; Nw[v * 3 + 2] += e1.z } }
     // 법선도 이웃끼리 평균 (몸의 작은 굴곡이 옷 표면·외곽선에 비치지 않게)
     for (let j = 0; j < W; j++) { const l = Math.hypot(Nw[j * 3], Nw[j * 3 + 1], Nw[j * 3 + 2]) || 1; Nw[j * 3] /= l; Nw[j * 3 + 1] /= l; Nw[j * 3 + 2] /= l }
     for (let r = 0; r < (def.fab ? 4 : 0); r++) { const N2 = Nw.slice(); for (let j = 0; j < W; j++) { const nn = NB[j]; for (const k of nn) { N2[j * 3] += Nw[k * 3]; N2[j * 3 + 1] += Nw[k * 3 + 1]; N2[j * 3 + 2] += Nw[k * 3 + 2] } } Nw.set(N2); for (let j = 0; j < W; j++) { const l = Math.hypot(Nw[j * 3], Nw[j * 3 + 1], Nw[j * 3 + 2]) || 1; Nw[j * 3] /= l; Nw[j * 3 + 1] /= l; Nw[j * 3 + 2] /= l } }
+    if (lastN) for (const [j, x, y, z, t] of lastN) { const a = Nw[j * 3] * (1 - t) + x * t, b = Nw[j * 3 + 1] * (1 - t) + y * t, c = Nw[j * 3 + 2] * (1 - t) + z * t, l = Math.hypot(a, b, c) || 1; Nw[j * 3] = a / l; Nw[j * 3 + 1] = b / l; Nw[j * 3 + 2] = c / l }
     const out = new Float32Array(n * 3), on = new Float32Array(n * 3), orig = new Float32Array(n * 3), rest = new Float32Array(n * 3), off = def.off;
     for (let i = 0; i < n; i++) { const j = id[i]; if (j < 0) continue; A.fromArray(Nw, j * 3).normalize(); out[i * 3] = P[j * 3] + A.x * off; out[i * 3 + 1] = P[j * 3 + 1] + A.y * off; out[i * 3 + 2] = P[j * 3 + 2] + A.z * off; on[i * 3] = A.x; on[i * 3 + 1] = A.y; on[i * 3 + 2] = A.z; orig[i * 3] = O[j * 3]; orig[i * 3 + 1] = O[j * 3 + 1]; orig[i * 3 + 2] = O[j * 3 + 2]; rest[i * 3] = P[j * 3]; rest[i * 3 + 1] = P[j * 3 + 1]; rest[i * 3 + 2] = P[j * 3 + 2] }
     // 테두리 정점과 그 바로 안쪽 한 줄: 테두리 스무딩이 모서리를 깎아 셸이 살짝 물러나므로, 여기 피부는 숨기지 않는다
@@ -418,6 +430,7 @@ export class Wardrobe {
   }
   // 입은 옷이 덮는 몸 피부 삼각형을 숨긴다 (옷 밑에서 몸이 비치거나 튀어나오지 않게)
   updateBody() {
+    this.skinPaint.update();
     for (const mesh of this.skins) {
       const g = mesh.geometry; if (!this._idx) this._idx = new Map();
       let o = this._idx.get(mesh); if (!o) { o = { a: g.index.array.slice(), groups: g.groups.map(x => ({ ...x })) }; this._idx.set(mesh, o) }
@@ -434,7 +447,7 @@ export class Wardrobe {
   }
   build(def) {
     // 받쳐 입는 옷(조끼 안 셔츠): 안쪽 옷을 얇게 먼저 만들고 겉옷에 합친다
-    if (def.under) { const u = { ...WEAR.top.items[def.under], off: .009, hem: .03, thin: 1 }, a = this.build(u), b = this.build({ ...def, under: null }), U = a.userData, V = b.userData;
+    if (typeof def.under === 'string') { const u = { ...WEAR.top.items[def.under], off: .009, hem: .03, thin: 1 }, a = this.build(u), b = this.build({ ...def, under: null }), U = a.userData, V = b.userData;
       V.parts.push(...U.parts); V.extra = (V.extra || []).concat(U.extra || []); for (const [m, c] of U.cover) { const d = V.cover.get(m); if (d) for (let i = 0; i < c.length; i++) d[i] |= c[i]; else V.cover.set(m, c) } V.under = U.mat; return b }
     const grp = new THREE.Group(); grp.name = 'wear'; grp.userData.parts = [];
     const pw = this.nk ? this.nk.side + .03 : .07, pv = y => pw / Math.max(.05, this.neckY + .005 - y);
@@ -486,9 +499,9 @@ export class Wardrobe {
       ng.setAttribute('position', np); ng.setAttribute('normal', nn); ng.setAttribute('skinIndex', si2); ng.setAttribute('skinWeight', sw2);
       // 잘라내기(V넥·밑단·목둘레) 기준 위치 = 다듬은 옷 표면: 원래 몸 위치로 자르면 다듬기·커튼으로 옮겨진 만큼 V 테두리가 삼각형 크기로 물결쳤다
       ng.setAttribute('wpos', new THREE.BufferAttribute(made ? F.p : F.s, 3));
-      if (made) { const keep = [], P3 = F.p, inZ = i => zone.body(P3[i * 3], P3[i * 3 + 1]) ? 1 : zone.neck(P3[i * 3], P3[i * 3 + 1], P3[i * 3 + 2]) ? 2 : 0, nol = new Float32Array(pos.count);
+      if (made) { const keep = [], P3 = F.p, inZ = i => zone.body(P3[i * 3], P3[i * 3 + 1], P3[i * 3 + 2]) ? 1 : zone.neck(P3[i * 3], P3[i * 3 + 1], P3[i * 3 + 2]) ? 2 : 0, nol = new Float32Array(pos.count);
         for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2]; for (const i of [a, b, c]) tris.push(P3[i * 3], P3[i * 3 + 1], P3[i * 3 + 2]); const q = inZ(a); if (!q || inZ(b) !== q || inZ(c) !== q) keep.push(a, b, c) }
-        for (let i = 0; i < pos.count; i++) if (F.used[i]) { const x = P3[i * 3], y = P3[i * 3 + 1], z = P3[i * 3 + 2]; if (y < zone.yTop + .008 || zone.neck(x, y, z, .14)) nol[i] = 1;
+        for (let i = 0; i < pos.count; i++) if (F.used[i]) { const x = P3[i * 3], y = P3[i * 3 + 1], z = P3[i * 3 + 2]; if (y < zone.top(x, z) + .008 || zone.neck(x, y, z, .32)) nol[i] = 1;
           // 겨드랑이 접히는 곳은 외곽선 껍데기가 겉으로 뒤집혀 나와 검은 조각처럼 보인다 → 선을 뺀다
           else nol[i] = 1 - Math.min(1, Math.max(0, (Math.hypot(Math.abs(x) - this.X.shoulder, y - this.armB) - .04) / .035)) }
         ng.setAttribute('nol', new THREE.BufferAttribute(nol, 1)); ng.setIndex(keep) } else ng.setIndex(idx);
@@ -586,21 +599,28 @@ export class Wardrobe {
         if (nL >= 4 && nR >= 4) { for (const g of [1, -1]) { const k = L.map((_, j) => j).filter(j => sd[j] === g); raw.push({ v: k.map(j => L[j]), r: k.map(j => R[j % R.length]) }) } continue } }
       raw.push({ v: L, r: R }) }
     // 자르는 선(밑단 y0·목 y1·소매 x1)에 걸친 고리만 남기고, 선 위로 붙인 뒤 지그재그를 펴 준다
-    const loops = [], clampP = p => { if (y0 > -1e3) p[1] = Math.max(p[1], y0 + .0015); if (y1 < 1e3) p[1] = Math.min(p[1], this.topY(cl, p[0], p[2]) - .0015); if (x1 < 1e3 && Math.abs(p[0]) > x1 - .0015) p[0] = Math.sign(p[0]) * (x1 - .0015) };
+    const cut = bots && y0 > -1e3 && y0 < Y.upperLeg, loops = [], clampP = p => { if (y0 > -1e3) p[1] = Math.max(p[1], y0 + .0015); if (y1 < 1e3) p[1] = Math.min(p[1], this.topY(cl, p[0], p[2]) - .0015); if (x1 < 1e3 && Math.abs(p[0]) > x1 - .0015) p[0] = Math.sign(p[0]) * (x1 - .0015) };
     for (const L of raw) { const pts = L.v.map(i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]), T = { h: 0, n: 0, s: 0 }; let near = 0, len = 0;
       for (const p of pts) { if (y0 > -1e3 && p[1] < y0 + .03) { near++; T.h++ } else if (y1 < 1e3 && p[1] > this.topY(cl, p[0], p[2]) - .03) { near++; T.n++ } else if (x1 < 1e3 && Math.abs(p[0]) > x1 - .03) { near++; T.s++ } }
       for (let k = 0; k < pts.length; k++) { const a = pts[k], c = pts[(k + 1) % pts.length]; len += Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) }
       const vn = def.vneck && pts.filter(p => p[2] > this.chestZ - .02 && Math.abs(p[0]) < .08).length > pts.length * .3;
-      if (len < .1 || (near < pts.length * .55 && !vn)) continue;
+      if (len < .1 || (near < pts.length * .55 && !vn)) continue; if (cut && T.h >= T.n && T.h >= T.s) continue;
       pts.forEach(clampP);
       for (let it = 0; it < 8; it++) { const q = pts.map((p, k) => { const a = pts[(k - 1 + pts.length) % pts.length], c = pts[(k + 1) % pts.length]; return [(a[0] + 2 * p[0] + c[0]) / 4, (a[1] + 2 * p[1] + c[1]) / 4, (a[2] + 2 * p[2] + c[2]) / 4] }); q.forEach(clampP); pts.splice(0, pts.length, ...q) }
       const typ = vn && near < pts.length * .55 ? 'v' : T.h >= T.n && T.h >= T.s ? 'h' : T.n >= T.s ? 'n' : 's';
       loops.push({ pts, v: L.v, r: L.r, typ }) }
+    // 바짓단: 몸 삼각형 경계가 아니라 '밑단 높이의 평면'으로 셸을 잘라 생기는 단면을 테두리로 쓴다 (앞 발목처럼 삼각형이 큰 곳에서 바짓단이 끊기지 않게)
+    if (cut) { const S = F.s || P, nd = new Map(), hy = y0 + .0015, node = (a, c) => { const k = ek(a, c); let q = nd.get(k); if (!q) { const ya = S[a * 3 + 1], yc = S[c * 3 + 1], t = (hy - ya) / (yc - ya), up = ya > yc ? a : c, dn = up === a ? c : a; nd.set(k, q = { p: [0, 1, 2].map(d => P[a * 3 + d] + (P[c * 3 + d] - P[a * 3 + d]) * t), v: up, r: dn, to: [], on: false }) } return q };
+      for (let t = 0; t < idx.length; t += 3) { const q = [rep[idx[t]], rep[idx[t + 1]], rep[idx[t + 2]]], N = []; for (const [a, c] of [[q[0], q[1]], [q[1], q[2]], [q[2], q[0]]]) if (a !== c && (S[a * 3 + 1] > hy) !== (S[c * 3 + 1] > hy)) N.push(node(a, c)); if (N.length === 2 && N[0] !== N[1]) { N[0].to.push(N[1]); N[1].to.push(N[0]) } }
+      for (const q0 of nd.values()) { if (q0.on) continue; const L = []; let q = q0; while (q && !q.on) { q.on = true; L.push(q); q = q.to.find(z => !z.on) } if (L.length < 6) continue; let pts = L.map(q => q.p.slice());
+        for (let it = 0; it < 3; it++) pts = pts.map((p, k) => { const a = pts[(k - 1 + pts.length) % pts.length], c = pts[(k + 1) % pts.length]; return [(a[0] + 2 * p[0] + c[0]) / 4, p[1], (a[2] + 2 * p[2] + c[2]) / 4] });
+        loops.push({ pts, v: L.map(q => q.v), r: L.map(q => q.r), typ: 'h' }) } }
     // 각 정점에서 가장 가까운 테두리까지 거리 (스티치 줄 위치)
     const lp = []; for (const L of loops) for (const p of L.pts) lp.push(p);
     if (lp.length) for (let i = 0; i < n; i++) { if (!F.used[i]) continue; const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; let best = 1; for (const p of lp) { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2; if (d < best) best = d } ed[i] = Math.sqrt(best) }
     return { cf, fo, ed, loops };
   }
+  legC(y) { const [a, b, c] = this.legP, m = (p, q) => { const t = Math.min(1, Math.max(0, (p[0] - y) / (p[0] - q[0]))); return [p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t] }; return y > b[0] ? m(a, b) : m(b, c) }
   // 여유핏: 몸의 오목한 곳(허리·등골·가랑이)은 천이 건너가게 메우고, 밑단·소맷부리는 살짝 퍼지게, 바짓가랑이는 일자로
   ease(def, P, W) {
     const b = def.bones || [], tops = b.includes('torso'), bots = b.includes('hipsLow'), X = this.X, Y = this.Y, cz = this.spineZ, sh = this.shJ, lx = this.legX, lz = this.legZ;
@@ -609,7 +629,7 @@ export class Wardrobe {
     const part = new Int8Array(W).fill(-1), ax = (j, x, y, z) => { const r = part[j]; if (r === 0) return [0, cz, y]; if (r <= 2) return [...this.arm(x), Math.abs(x)]; return [(r === 3 ? 1 : -1) * lx, lz, y] };
     for (let j = 0; j < W; j++) { const x = P[j * 3], y = P[j * 3 + 1]; part[j] = tops ? (Math.abs(x) > X.shoulder * 1.05 ? (x > 0 ? 1 : 2) : 0) : bots ? (y < Y.upperLeg + .01 ? (x > 0 ? 3 : 4) : 0) : 0 }
     const polar = j => { const x = P[j * 3], y = P[j * 3 + 1], z = P[j * 3 + 2], r = part[j]; let a, rad, h, c1, c2;
-      if (r === 0) { c1 = 0; c2 = cz; a = Math.atan2(x, z - cz); rad = Math.hypot(x, z - cz); h = y } else if (r <= 2) { [c1, c2] = this.arm(x); a = Math.atan2(z - c2, y - c1); rad = Math.hypot(y - c1, z - c2); h = Math.abs(x) } else { c1 = (r === 3 ? 1 : -1) * lx; c2 = lz; a = Math.atan2(x - c1, z - lz); rad = Math.hypot(x - c1, z - lz); h = y }
+      if (r === 0) { c1 = 0; c2 = cz; a = Math.atan2(x, z - cz); rad = Math.hypot(x, z - cz); h = y } else if (r <= 2) { [c1, c2] = this.arm(x); a = Math.atan2(z - c2, y - c1); rad = Math.hypot(y - c1, z - c2); h = Math.abs(x) } else { const C = this.legC(y); c1 = (r === 3 ? 1 : -1) * C[0]; c2 = C[1]; a = Math.atan2(x - c1, z - c2); rad = Math.hypot(x - c1, z - c2); h = y }
       return { a, rad, h, c1, c2 } };
     const setR = (j, q, nr) => { const k = nr / Math.max(q.rad, 1e-4), r = part[j]; if (r === 0 || r >= 3) { P[j * 3] = q.c1 + (P[j * 3] - q.c1) * k; P[j * 3 + 2] = q.c2 + (P[j * 3 + 2] - q.c2) * k } else { P[j * 3 + 1] = q.c1 + (P[j * 3 + 1] - q.c1) * k; P[j * 3 + 2] = q.c2 + (P[j * 3 + 2] - q.c2) * k } };
     const HB = .015, AB = 28;
@@ -628,6 +648,17 @@ export class Wardrobe {
         if (tops) { const x = Math.abs(P[j * 3]), y = P[j * 3 + 1], ax0 = X.shoulder * .75, ax1 = X.shoulder * 1.35; if (x > ax0 && x < ax1 && y > sh.y - .14) { const f = Math.min(1, Math.abs(x - X.shoulder * 1.05) / (X.shoulder * .3)); tr = q.rad + (tr - q.rad) * f * f } }
         if (tr > q.rad) setR(j, q, tr) } }
   }
+  // 구두골: 신발 앞코는 맨발을 그대로 부풀린 모양이라 발가락 골이 비쳤다 → 발볼 안쪽 한 점에서 방향별로 가장 바깥 거리를 재서, 골을 메운 둥근 앞코로 바꾼다
+  last(P, W) { const out = [];
+    for (const sg of [1, -1]) { const V = []; let zt = -1e9; for (let j = 0; j < W; j++) if (P[j * 3] * sg > 0 && P[j * 3 + 1] < this.Y.ankle) { V.push(j); zt = Math.max(zt, P[j * 3 + 2]) } if (V.length < 30) continue;
+      let cx = 0, n = 0, y0 = 1e9, y1 = -1e9; for (const j of V) if (P[j * 3 + 2] > zt - .07) { cx += P[j * 3]; n++; y0 = Math.min(y0, P[j * 3 + 1]); y1 = Math.max(y1, P[j * 3 + 1]) } cx /= n; const cy = y0 + (y1 - y0) * .38, cz = zt - .062, NA = 40, NE = 20, R = new Float32Array(NA * NE);
+      const dir = j => { const x = P[j * 3] - cx, y = P[j * 3 + 1] - cy, z = P[j * 3 + 2] - cz, r = Math.hypot(x, y, z) || 1e-5; return [(Math.atan2(x, z) / (Math.PI * 2) + .5) * NA, (Math.asin(y / r) / Math.PI + .5) * (NE - 1), r] }, near = V.filter(j => P[j * 3 + 2] > cz - .035);
+      for (const j of near) { const [a, e, r] = dir(j), k = Math.round(e) * NA + Math.round(a) % NA; R[k] = Math.max(R[k], r) }
+      const at = (F, e, a) => F[Math.min(NE - 1, Math.max(0, e)) * NA + ((a % NA) + NA) % NA]; let D = R.map((_, k) => { const e = Math.floor(k / NA), a = k % NA; let m = 0; for (let de = -1; de <= 1; de++) for (let da = -2; da <= 2; da++) m = Math.max(m, at(R, e + de, a + da)); return m });
+      for (let t = 0; t < 3; t++) { const o = D; D = o.map((v, k) => { const e = Math.floor(k / NA), a = k % NA; let q = 0, w = 0; for (let de = -1; de <= 1; de++) for (let da = -1; da <= 1; da++) { const u = at(o, e + de, a + da); if (u) { q += u; w++ } } return w ? q / w : v }) }
+      for (const j of near) { const [a, e, r] = dir(j), a0 = Math.floor(a), e0 = Math.floor(e), fa = a - a0, fe = e - e0, m = (at(D, e0, a0) * (1 - fa) + at(D, e0, a0 + 1) * fa) * (1 - fe) + (at(D, e0 + 1, a0) * (1 - fa) + at(D, e0 + 1, a0 + 1) * fa) * fe; let t = Math.min(1, Math.max(0, (P[j * 3 + 2] - cz + .03) / .04)); t = t * t * (3 - 2 * t); const k = 1 + (Math.max(r, m) / r - 1) * t;
+        P[j * 3] = cx + (P[j * 3] - cx) * k; P[j * 3 + 1] = Math.max(y0, cy + (P[j * 3 + 1] - cy) * k); P[j * 3 + 2] = cz + (P[j * 3 + 2] - cz) * k; if (t > .05) { const x = P[j * 3] - cx, y = (P[j * 3 + 1] - cy) * 1.5, z = P[j * 3 + 2] - cz, l = Math.hypot(x, y, z) || 1; out.push([j, x / l, y / l, z / l, t]) } } }
+    return out }
   // 테두리 천(두께), 그 밑의 접촉 그림자, 옷별 입체 장식(셔츠 깃·후드·끈)
   trims(def, grp, loops, mo, out, front = []) {
     const fx = def.fx, cw = new THREE.Color(def.c), lipMat = clothMat(def.rib > .012 ? '#' + cw.clone().multiplyScalar(.93).getHexString() : def.c, def.c2, 0, null, { ...mo, lip: 1 });
@@ -659,7 +690,7 @@ export class Wardrobe {
       return g };
     // V넥(셰이더로 비우는 곳)에 걸친 목 고리는 테두리 천·그림자를 만들지 않는다
     const inVc = p => mo.vc && p[2] > mo.vc.z && p[1] > mo.vc.x && (p[1] - mo.vc.x) * mo.vc.y - Math.abs(p[0]) > -.02;
-    for (const L of loops) { if (def.thin && L.typ === 'h') continue; if (L.typ === 'n' && L.made && (def.kind === 1 || def.kind === 5)) continue; if (mo.vc && L.pts.filter(inVc).length > L.pts.length * .2) continue; const mesh = L.mesh, wd = L.typ === 'h' && def.band && def.bones.includes('hipsLow') && L.pts[0][1] > this.Y.hips - .05 ? def.band : (def.rib || .007), th = L.made ? (wd > .012 ? .0024 : .0016) : def.bones.includes('hipsLow') && L.typ === 'h' && L.pts[0][1] > this.Y.hips - .05 ? .002 : wd > .012 ? .0045 : .0035, shf = wd > .012 ? .7 : .45;
+    for (const L of loops) { if (def.thin && L.typ === 'h') continue; if (L.typ === 'n' && L.made && (def.kind === 1 || def.kind === 5)) continue; if (mo.vc && L.pts.filter(inVc).length > L.pts.length * .2) continue; const mesh = L.mesh, wd = L.typ === 'h' && def.band && def.bones.includes('hipsLow') && L.pts[0][1] > this.Y.hips - .05 ? def.band : (def.rib || .007), th = L.made ? (wd > .012 ? .0018 : .0009) : def.bones.includes('hipsLow') && L.typ === 'h' && L.pts[0][1] > this.Y.hips - .05 ? .002 : wd > .012 ? .0045 : .0035, shf = wd > .012 ? .7 : .45;
       if (fx.lip) { const SEG = 10; add(mesh, L.inv, tube(L, SEG, (k, s) => { const a = s / SEG * Math.PI * 2; return [th * (1 + Math.cos(a)) * .95 + .0006, wd * Math.sin(a) * .5 - wd * shf * .5 + wd * .25] }), [lipMat, lout]) }
       if (fx.cshadow && !(L.made && L.typ === 's' && def.bones.includes('lowerArm'))) { const o0 = fx.lip ? wd * (.5 - shf * .5 + .25) + .001 : .001, offN = (def.off || .015);
         const rows = [[o0, -.0008, .34], [o0 + .0035, -offN * .5, .16], [o0 + .008, -offN * .85, .05], [o0 + .013, -offN * .98, 0]];
@@ -732,14 +763,22 @@ export class Wardrobe {
   set(slot, id, c, c2, pat) {
     const cur = this.on[slot]; if (cur) { cur.obj.userData.parts.forEach(p => p.removeFromParent()); this.on[slot] = null }
     this.applyHide();
-    if (!id) { this.updateBody(); return } const def0 = WEAR[slot].items[id]; if (!def0) return;
+    if (!id) { this.updateBody(); this.tuck(); return } const def0 = WEAR[slot].items[id]; if (!def0) return;
     const def = { ...def0, fillRe: WEAR[slot].fillRe, c: c || def0.c, c2: c2 || def0.c2, pat: pat ?? def0.pat };
     let obj;
     if (def.layers) { obj = new THREE.Group(); obj.userData.parts = []; obj.userData.mats = [];
       for (const L of def.layers) { const ld = { ...def, ...L, layers: null, c: L.fixed ? L.c : def.c, pat: L.fixed ? 0 : def.pat }; const o = this.build(ld); obj.userData.parts.push(...o.userData.parts); obj.userData.mats.push({ mat: o.userData.mat, extra: o.userData.extra || [], main: !L.fixed }) } }
     else { obj = def.skirt ? this.skirt(def) : this.build(def); obj.userData.mats = [{ mat: obj.userData.mat, extra: obj.userData.extra || [], main: true }] }
     const hook = o => { if (o.isMesh && o.material.userData.u) o.onBeforeRender = lodHook }; (obj.userData.parts || []).forEach(hook); obj.traverse(hook);
-    this.on[slot] = { id, c: def.c, c2: def.c2, pat: def.pat, obj }; this.applyHide(); this.updateBody();
+    this.on[slot] = { id, c: def.c, c2: def.c2, pat: def.pat, obj }; this.applyHide(); this.updateBody(); this.tuck();
+  }
+  // 겹쳐 입은 하의에서 가려지는 곳은 그리지 않는다.
+  // 위: 상의가 덮는 허리춤·벨트 (밑단에서 1.4cm까지만 남김) / 아래: 부츠를 신으면 바짓단을 부츠 안으로 넣는다
+  tuck() {
+    const T = this.on.top, B = this.on.bottom, S = this.on.shoes; if (!B) return;
+    const hi = T ? (this.clip(WEAR.top.items[T.id]) || [-1e3])[0] + (B.id === 'skirt' ? .003 : .014) : 1e3, lo = S && S.id === 'boots' && B.id !== 'skirt' ? this.clip(WEAR.shoes.items.boots)[1] - .003 : -1e3, parts = new Set(); B.obj.traverse(o => parts.add(o)); for (const p of B.obj.userData.parts) p.traverse(o => parts.add(o));
+    for (const o of parts) { const g = o.geometry; if (!g || !g.attributes.wpos) continue; const m = o.material, hm = m.uniforms && m.uniforms.hm || m.userData.u && m.userData.u.hm, w = g.attributes.wpos; if (o.userData.y0 === undefined) { let a = 1e9, b = -1e9; for (let i = 0; i < w.count; i++) { a = Math.min(a, w.getY(i)); b = Math.max(b, w.getY(i)) } o.userData.y0 = a; o.userData.y1 = b }
+      o.visible = o.userData.y0 < hi && o.userData.y1 > lo; if (!hm) continue; if (hm.v0 === undefined) hm.v0 = hm.value.clone(); if (hm.v0.w > .5) hm.value.copy(hm.v0); else hm.value.set(-1e3, 1e3, 1e3, 0); if (T || lo > -1e3) { hm.value.x = Math.max(hm.value.x, lo); hm.value.y = Math.min(hm.value.y, hi); hm.value.w = 1 } }
   }
   applyHide() {
     const hide = Object.keys(this.on).filter(k => this.on[k] && WEAR[k].hide).map(k => WEAR[k].hide);

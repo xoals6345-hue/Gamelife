@@ -376,6 +376,7 @@ import { Motion } from './motion.js';
 import { GnmBody } from './gnm.js';
 import { ACC, SLOTS, PALETTE } from './dress.js';
 import { WEAR } from './wardrobe.js';
+import { loadSkinBase } from './skin.js';
 import { BG, bgURL, photosReady } from './bg.js';
 import { mapSVG } from './omap.js';
 
@@ -564,6 +565,7 @@ function fetchFile(f) {
 }
 const fetchModel = c => fetchFile(c.file);
 // 사람 모션캡처 동작(CC0 · 300KB): 받는 동안에도 게임은 돌아가고, 다 받으면 그때부터 걷기·서기·대화가 실제 사람 동작으로 바뀐다
+loadSkinBase(url('skin-base.jpg')).catch(e => console.warn('피부 음영 그림을 불러오지 못해 민무늬 살색으로 칠해요', e));
 let MOTION = null; Motion.load(url('motion.json')).then(m => { MOTION = m; setMotion(m) }).catch(e => console.warn('모션캡처 동작을 불러오지 못했어요', e));
 /* GNM 실측 마네킹(꾸미기 › 체형): 실제 사람 3D 스캔 통계로 만든 같은 키·성별의 평균 몸을 캐릭터 옆에 세우고, 캐릭터와 같은 모션캡처 동작으로 움직인다.
    처음 켤 때만 2.8MB를 받는다. 비율 비교는 둘 다 관절 사이 거리(자세와 무관)로 잰다. */
