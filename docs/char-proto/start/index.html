@@ -371,7 +371,7 @@ body.shake #view{animation:shk .4s}@keyframes shk{20%{transform:translate(-8px,3
 <div id="trip"></div>
 <script type="module">
 import * as THREE from 'three';
-import { Avatar, MOODS, moodOf, BODY_KEYS, bodyBase, setMotion } from './avatar.js';
+import { Avatar, MOODS, moodOf, BODY_KEYS, bodyBase, bodyScale, setMotion } from './avatar.js';
 import { Motion } from './motion.js';
 import { GnmBody } from './gnm.js';
 import { ACC, SLOTS, PALETTE } from './dress.js';
@@ -573,7 +573,9 @@ let GNM = null, GNMon = false, GNMload = null;
 async function gnmGet() { if (GNM) return GNM; GNMload ??= GnmBody.load(url('gnm_body.glb')).then(g => { GNM = g; g.scene.visible = false; scene.add(g.scene); return g }); return GNMload }
 function gnmSync() {
   if (!GNM) return; const on = GNMon && stage === 'custom' && STEPS[step] && STEPS[step][0] === 'body'; GNM.scene.visible = on; if (!on) return;
-  const bp = { ...bodyBase(me.c.g), ...(me.bodyP || {}) }; GNM.setBody(me.c.g, me.bodyVals(), bp.ht);
+  const bp = { ...bodyBase(me.c.g), ...(me.bodyP || {}) }, V = me.bodyVals(), V0 = bodyScale(me.c.g, { ht: bp.ht }), rel = {};
+  // 마네킹은 이미 그 성별·키의 실제 평균이다 → 게임 캐릭터의 기본 체형 배율은 빼고, 조절 막대를 움직인 만큼만 따라간다
+  for (const k in V) rel[k] = V[k] / (V0[k] || 1); GNM.setBody(me.c.g, rel, bp.ht);
   GNM.scene.position.set(.72, 0, 0); GNM.scene.rotation.y = me.scene.rotation.y;
 }
 function segLen(get, names) { let s = 0; for (let i = 1; i < names.length; i++) { const a = get(names[i - 1]), b = get(names[i]); if (a && b) s += a.getWorldPosition(new THREE.Vector3()).distanceTo(b.getWorldPosition(new THREE.Vector3())) } return s }
@@ -1096,7 +1098,7 @@ function drawStep() {
     h = `<div class="steps" style="padding:6px 0">${SLOTS.map(s => `<button data-slot="${s.k}" class="${s.k === accSlot ? 'on' : ''}">${s.n}${st.acc[s.k] ? ' •' : ''}</button>`).join('')}</div><div class="items"><button data-a="" class="${cur ? '' : 'on'}">✖ 없음</button>${Object.entries(ACC[accSlot]).map(([id, it]) => { const pr = PRICE[id], lock = pr && !S.owned.includes(id); return `<button data-a="${id}" class="${cur && cur[0] === id ? 'on' : ''}">${it.n}${lock ? `<small>🔒 ${pr}🪙</small>` : pr ? '<small>보유 중</small>' : ''}</button>` }).join('')}</div>${cur ? `<h4>색</h4>${pal(cur[1], 'data-ac')}` : ''}`;
   }
   if (k === 'body') { const bp = { ...bodyBase(me.c.g), ...(me.bodyP || {}) };
-    h = `<h4>${me.c.g === 'm' ? '남자 기본 체형 — 넓은 어깨 · 굵은 팔 · 두꺼운 몸통' : '여자 기본 체형 — 좁은 어깨 · 가는 팔 · 넓은 골반'}</h4><div class="sliders">${BODY_KEYS.map(([bk, n, lo, hi, stp]) => `<label><span>${n}</span><input type="range" data-b="${bk}" min="${lo}" max="${hi}" step="${stp}" value="${bp[bk]}"><output>${bk === 'age' ? bp[bk] + '세' : bk === 'ht' ? bp[bk] + 'cm' : Math.round(bp[bk] * 100) + '%'}</output></label>`).join('')}</div><div class="items" style="margin-top:10px"><button data-breset>기본 체형으로</button><button data-gnm class="${GNMon ? 'on' : ''}">📏 실측 마네킹 ${GNMon ? '끄기' : '나란히 보기'}</button></div><p class="hint">나이·키를 바꾸면 비율이 함께 바뀌고(키가 크면 팔·어깨가 조금 더 길고 넓게 — GNM 실측 통계), 아래 항목으로 세밀하게 조절해요. 옷도 몸을 따라 늘어나요.</p><div class="gnmcmp"></div>${GNMon ? '<p class="hint">오른쪽 회색 몸은 GNM(구글, 실제 사람 3D 스캔 통계) 평균 몸이에요. 키·성별·슬라이더를 따라 바뀌고, 캐릭터와 같은 동작으로 움직여요.</p>' : ''}`; }
+    h = `<h4>${me.c.g === 'm' ? '남자 기본 체형 — 넓은 어깨 · 두꺼운 가슴 · 곧은 허리선' : '여자 기본 체형 — 어깨 · 허리 · 골반이 부드럽게 이어지는 선'}</h4><div class="sliders">${BODY_KEYS.map(([bk, n, lo, hi, stp]) => `<label><span>${n}</span><input type="range" data-b="${bk}" min="${lo}" max="${hi}" step="${stp}" value="${bp[bk]}"><output>${bk === 'age' ? bp[bk] + '세' : bk === 'ht' ? bp[bk] + 'cm' : Math.round(bp[bk] * 100) + '%'}</output></label>`).join('')}</div><div class="items" style="margin-top:10px"><button data-breset>기본 체형으로</button><button data-gnm class="${GNMon ? 'on' : ''}">📏 실측 마네킹 ${GNMon ? '끄기' : '나란히 보기'}</button></div><p class="hint">나이·키를 바꾸면 비율이 함께 바뀌고(키가 크면 팔·어깨가 조금 더 길고 넓게 — GNM 실측 통계), 아래 항목으로 세밀하게 조절해요. 옷도 몸을 따라 늘어나요.</p><div class="gnmcmp"></div>${GNMon ? '<p class="hint">오른쪽 회색 몸은 GNM(구글, 실제 사람 3D 스캔 통계) 평균 몸이에요. 키·성별·슬라이더를 따라 바뀌고, 캐릭터와 같은 동작으로 움직여요.</p>' : ''}`; }
   if (k === 'name') h = `<h4>영업 길드에서 쓸 이름</h4><div class="name"><input id="nm" maxlength="8" value="${esc(S.name)}"></div><p class="hint">${FAC[S.fac].full}의 새 식구로 등록돼요. 다음을 누르면 인천행 새벽 기차가 출발해요.</p>`;
   P.innerHTML = h;
   const on = (sel, fn) => P.querySelectorAll(`[${sel}]`).forEach(b => b.onclick = () => { fn(b.getAttribute(sel) || null); drawStep() });

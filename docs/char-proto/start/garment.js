@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 const TAU = Math.PI * 2, sst = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x) };
 // 옷 종류별 늘어짐: drop = 가슴·날개뼈 아래로 1m 내려갈 때 안으로 들어오는 양(작을수록 박스핏), flare = 밑단 퍼짐, rise = 엉덩이 위로 올라가며 들어가는 양, wave = 밑단 물결, hang = 어깨·가슴에서 밑단까지 곧게 떨어지는 정도(0 = 몸에 붙음, 1 = 완전히 곧게)
-const FIT = { 1: { drop: .24, rise: .36, flare: .004, wave: .002, hang: .55 }, 2: { drop: .14, rise: .22, flare: -.004, wave: .003, hang: .6 }, 3: { drop: .3, rise: .4, flare: -.002, wave: .0015, hang: .45 }, 4: { drop: .24, rise: .34, flare: .004, wave: .0025, hang: .55 }, 5: { drop: .2, rise: .32, flare: .008, wave: .0008, hang: .78 }, 6: { drop: .26, rise: .36, flare: .002, wave: .001, hang: .45 } };
+const FIT = { 1: { drop: .3, rise: .4, flare: .002, wave: .002, hang: .4 }, 2: { drop: .14, rise: .22, flare: -.004, wave: .003, hang: .6 }, 3: { drop: .3, rise: .4, flare: -.002, wave: .0015, hang: .45 }, 4: { drop: .28, rise: .38, flare: .003, wave: .0025, hang: .45 }, 5: { drop: .34, rise: .42, flare: .005, wave: .0008, hang: .36 }, 6: { drop: .32, rise: .4, flare: .002, wave: .001, hang: .35 } };
 
 // 여자 몸 모델의 맵시: 가슴 아래에서 허리로 들어왔다가 골반에서 다시 나온다(너무 붙지 않게 여유는 남김). shade = 가슴 밑·허리 그늘 세기
 const FITF = { 1: { drop: .5, rise: .5, flare: .003, wave: .0015, hang: .08, shade: .8 }, 2: { drop: .3, rise: .34, flare: -.003, wave: .002, hang: .3, shade: .6 }, 3: { drop: .55, rise: .5, flare: -.001, wave: .001, hang: .06, shade: .85 }, 4: { drop: .44, rise: .44, flare: .003, wave: .002, hang: .14, shade: .75 }, 5: { drop: .46, rise: .5, flare: .006, wave: .0006, hang: .1, shade: .8 }, 6: { drop: .5, rise: .5, flare: .002, wave: .001, hang: .08, shade: .8 } };
@@ -110,7 +110,7 @@ export function torsoGarment(W, def, T, orig, wpts, wnrm, wsk, cl) {
       for (let q = 0; q + 1 < st.length; q++) for (let y = st[q][0]; y < st[q + 1][0]; y++) { const i = y * NA + a, r = st[q][1] + (st[q + 1][1] - st[q][1]) * (y - st[q][0]) / (st[q + 1][0] - st[q][0]); G[i] += Math.max(0, r - G[i]) * k } } }
     blur(G, NA, NB, 5, () => .7); if (def.thin) for (let i = 0; i < G.length; i++) G[i] -= .005;
     for (let y = 0; y < NB; y++) {
-      for (let a = 0; a < NA; a++) { const yy = Y(y, a), w = Math.max(0, 1 - (yy - hem) / .09), t = sst((yy - (z.yTop + RT[a] - .075)) / .05), an = a / NA * TAU, i = y * NA + a; let r = G[i] + fit.flare * w * w + fit.wave * w * (Math.sin(an * 5 + 1.3) + .7 * Math.sin(an * 9 + 4.1) + .5 * Math.sin(an * 14 + yy * 20)); if (!def.thin) r = Math.max(r, (S[i] + .0055) * sst((hem + .12 - yy) / .05)); r += (S[i] - .0012 - .0018 * sst((yy - z.yTop - RT[a]) / .012) - r) * t; G[i] = r } }
+      for (let a = 0; a < NA; a++) { const yy = Y(y, a), w = Math.max(0, 1 - (yy - hem) / .09), t = sst((yy - (z.yTop + RT[a] - .075)) / .05), an = a / NA * TAU, i = y * NA + a; let r = G[i] + fit.flare * w * w + fit.wave * w * (Math.sin(an * 5 + 1.3) + .7 * Math.sin(an * 9 + 4.1) + .5 * Math.sin(an * 14 + yy * 20)); if (!def.thin) r = Math.max(r, (S[i] + .0055) * sst((hem + .12 - yy) / .05)); r += (S[i] - .0012 - (W.fem ? .0030 : .0018) * sst((yy - z.yTop - RT[a] + (W.fem ? .008 : 0)) / .014) - r) * t; G[i] = r } }
     const N = NA * NB, P = new Float32Array(N * 3), fo = new Float32Array(N * 2), ed = new Float32Array(N), sh = new Float32Array(N);
     // 그늘: 아래로 갈수록 안으로 들어가는 면(가슴 밑)과, 위아래보다 꺼진 곳(허리)
     if (fit.shade) { const st = [], nT = Math.min(NB - 2, Math.round((z.yTop - .02 - y0) / dy)); for (let a = 0; a < NA; a++) { const D = dy * KY[a]; st.length = 0;

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { Dresser, SLOTS, measureHead } from './dress.js';
+import { sculpt } from './sculpt.js';
 import { Wardrobe, Painter, WEAR } from './wardrobe.js';
 import { shareTwist } from './motion.js';
 import { solveArm, mirror, armOut, swing } from './arm.js';
@@ -133,16 +134,17 @@ export function moodOf(t = '') {
 export const BODY_KEYS = [['age', '나이', 18, 65, 1], ['ht', '키(cm)', 148, 192, 1], ['sh', '어깨 너비', .85, 1.2, .01], ['tr', '몸통 두께', .85, 1.25, .01], ['arm', '팔 두께', .8, 1.3, .01], ['armL', '팔 길이', .9, 1.1, .01], ['hip', '골반 너비', .85, 1.2, .01], ['leg', '다리 두께', .85, 1.25, .01], ['legL', '다리 길이', .9, 1.12, .01]];
 export function bodyBase(g) { return g === 'm' ? { age: 30, ht: 176, sh: 1, tr: 1, arm: 1, armL: 1, hip: 1, leg: 1, legL: 1 } : { age: 27, ht: 162, sh: 1, tr: 1, arm: 1, armL: 1, hip: 1, leg: 1, legL: 1 } }
 export function bodyScale(g, bp, ident) {
-  if (ident) return { h: 1, head: 1, sh: 1, tr: 1, arm: 1, armL: 1, hip: 1, leg: 1, legL: 1 };
+  if (ident) return { h: 1, head: 1, sh: 1, tr: 1, arm: 1, armU: 1, armF: 1, hand: 1, armL: 1, hip: 1, leg: 1, legL: 1 };
   const m = g === 'm', d = { ...bodyBase(g), ...(bp || {}) };
   // 성별 차이(기본 체형): 남자는 어깨·몸통·팔이 넓고 굵게, 골반은 좁게 / 여자는 어깨 좁고 골반 넓게, 팔은 가늘게
-  const G = m ? { sh: 1.13, tr: 1.1, arm: 1.2, hip: .93, leg: 1.07 } : { sh: .95, tr: .95, arm: .9, hip: 1.1, leg: 1.02 };
+  // 굴곡(가슴·허리·엉덩이·허벅지·종아리)은 sculpt.js가 만들고, 여기서는 뼈대의 크기만 정한다. armU·armF = 위팔·아래팔 길이(남자 모델은 위팔이 아래팔보다 짧게 만들어져 있어 실제 비율로 바꾼다), hand = 손 크기
+  const G = m ? { sh: 1.1, tr: 1.12, arm: 1.16, armU: 1.17, armF: .95, hand: 1.05, hip: .96, leg: 1.07 } : { sh: 1.2, tr: 1, arm: 1.1, armU: 1, armF: 1, hand: 1.08, hip: 1.07, leg: 1.07 };
   // 나이: 20대 초반은 머리가 조금 크고 팔다리 가늘게, 40대 이후는 몸통이 조금 두껍게
   const a = d.age, young = Math.max(0, (24 - a) / 6), mid = Math.max(0, Math.min(1, (a - 38) / 20));
   // 키에 따른 비율(GNM Body 실측 통계, 6,000명 표본의 '키 1% ↑ → 부위 x% ↑' 탄성): 팔 1.06 · 어깨 1.09 · 골반 너비 0.22 · 다리 1.01
   // 몸 전체를 키 배율(h)로 키운 뒤, 탄성이 1과 다른 만큼만 부위별로 더하거나 뺀다 → 큰 사람은 팔·어깨가 조금 더 길고 넓게, 골반은 거의 그대로
   const r = d.ht / bodyBase(g).ht, el = e => Math.pow(r, e - 1);
-  return { h: d.ht / (m ? 172 : 160), head: 1 + young * .04, sh: G.sh * d.sh * el(1.092), tr: G.tr * d.tr * (1 + mid * .06), arm: G.arm * d.arm * (1 - young * .04), armL: d.armL * el(1.062), hip: G.hip * d.hip * el(.22), leg: G.leg * d.leg * (1 - young * .03), legL: d.legL * el(1.009) };
+  return { h: d.ht / (m ? 172 : 160), head: 1 + young * .04, sh: G.sh * d.sh * el(1.092), tr: G.tr * d.tr * (1 + mid * .06), arm: G.arm * d.arm * (1 - young * .04), armL: d.armL * el(1.062), armU: G.armU, armF: G.armF, hand: G.hand, hip: G.hip * d.hip * el(.22), leg: G.leg * d.leg * (1 - young * .03), legL: d.legL * el(1.009) };
 }
 
 export class Avatar {
@@ -167,6 +169,7 @@ export class Avatar {
   }
   finish(opts) {
     const v = this.vrm, hb = this.hb;
+    sculpt(v, opts.sculpt ?? 1);
     this.ward = new Wardrobe(v); this.ward.tee = !!opts.tee; if (opts.tee) this.ward.updateBody(); this.paint = new Painter(v.scene);
     const rig = { head: hb('head'), neck: hb('neck'), torso: [hb('spine'), hb('chest'), hb('upperChest')], hand: hb('rightHand'), eyes: [hb('leftEye'), hb('rightEye')].filter(Boolean), flip: this.v0, headSet: [hb('head'), hb('leftEye'), hb('rightEye'), hb('jaw')] };
     // 머리(안경·모자 자리)는 고개가 똑바른 T자세에서, 몸은 편하게 선 자세에서 잰다
@@ -249,20 +252,22 @@ export class Avatar {
       // 어깨 너비는 위팔 관절을 바깥으로 '옮겨서' 만든다(어깨뼈를 늘리면 팔 좌표계가 찌그러진다)
       const so = hb(sdn + 'Shoulder'), ua = hb(sdn + 'UpperArm'); D[sdn + 'Shoulder'] = [1, 1, 1];
       if (ua) { const p0 = ua.userData.p0 ??= ua.position.clone(), c0 = so ? (so.userData.p0 ??= so.position.clone()) : null, S = Math.abs(c0 ? c0.x : 0), C = Math.max(1e-4, Math.abs(p0.x)); ua.position.copy(p0).multiplyScalar(((S + C) * b * w - S * b) / C) }
-      D[sdn + 'UpperArm'] = D[sdn + 'LowerArm'] = [al, t, t]; D[sdn + 'Hand'] = [1, 1, 1]; D[sdn + 'UpperLeg'] = D[sdn + 'LowerLeg'] = [lt, ll, lt]; D[sdn + 'Foot'] = [1, 1, 1];
+      D[sdn + 'UpperArm'] = [al * B.armU, t, t]; D[sdn + 'LowerArm'] = [al * B.armF, t, t]; D[sdn + 'Hand'] = [B.hand, B.hand, B.hand]; D[sdn + 'UpperLeg'] = D[sdn + 'LowerLeg'] = [lt, ll, lt]; D[sdn + 'Foot'] = [1, 1, 1];
     }
     this.vrm.scene.scale.setScalar(s0 * h);
     this.sdDrop = (this.hipY - this.footY) * (1 - ll) * h; this.vrm.scene.position.y = -(this.sdDrop || 0);
-    this.vrm.scene.updateMatrixWorld(true); this.legGeo(); if (M) this.armGeo(b, al, hs);
+    this.vrm.scene.updateMatrixWorld(true); this.legGeo(); if (M) this.armGeo(b, al * B.armU, al * B.armF, hs);
   }
   // 팔 치수(미터가 아니라 모델 단위, 가슴뼈 기준, 왼쪽 +x · 앞 +z)와 손 동작용 기준점(팔 길이 = 1)
-  armGeo(b, al, hs) {
-    const hb = this.hb, M = this.M, F = this.v0 ? -1 : 1, c = p => new THREE.Vector3(Math.abs(p.x), p.y, p.z * F), C = c(hb('leftShoulder').position), S = c(hb('leftUpperArm').position), la = hb('leftLowerArm').position.length() * al, lb = hb('leftHand').position.length() * al; C.x *= b; C.z *= b;
+  armGeo(b, au, af, hs) {
+    const hb = this.hb, M = this.M, F = this.v0 ? -1 : 1, c = p => new THREE.Vector3(Math.abs(p.x), p.y, p.z * F), C = c(hb('leftShoulder').position), S = c(hb('leftUpperArm').position), la = hb('leftLowerArm').position.length() * au, lb = hb('leftHand').position.length() * af; C.x *= b; C.z *= b;
     const G = this.ag = { C, S, la, lb, hw: M.hw * b, dp: M.dp * b + .012, y0: -.34, y1: .1 }, A = la + lb, J = C.clone().add(S), nk = hb('neck').position, hd = hb('head').position, hy = nk.y + hd.y, hz = nk.z * F * b + hd.z * F;
     const hipY = hb('leftUpperLeg').position.y - hb('spine').position.y - hb('chest').position.y - (hb('upperChest') ? hb('upperChest').position.y : 0);
     // 무릎 위: 엉덩관절에서 허벅지 58% 앞, 허벅지 두께만큼 위
     const uL = hb('leftLowerLeg').position.length() * (this.BS && this.BS.leftUpperLeg ? this.BS.leftUpperLeg[1] : 1), hx = Math.abs(hb('leftUpperLeg').position.x);
-    this.gp = { lap: [(hx * 1.2 - J.x) / A, (hipY + .115 * (this.BS ? this.BS.leftUpperLeg[0] : 1) - J.y) / A, (uL * .74 - .06 - J.z) / A], m: -J.x / A, cy: (hy - hs * (M.hd.y - M.chin) - J.y) / A, cz: (hz + hs * .075 - J.z) / A, hip: (hipY - J.y) / A, bz: (G.dp + .03 - J.z) / A, out: Math.max(.09, Math.min(.24, (M.hipW * (this.BS ? this.BS.hips[0] : 1) + .035 - J.x) / A)) };
+    this.gp = { lap: [(hx * 1.2 - J.x) / A, (hipY + .115 * (this.BS ? this.BS.leftUpperLeg[0] : 1) - J.y) / A, (uL * .74 - .06 - J.z) / A], m: -J.x / A, cy: (hy - hs * (M.hd.y - M.chin) - J.y) / A, cz: (hz + hs * .075 - J.z) / A, hip: (hipY - J.y) / A, bz: (G.dp + .03 - J.z) / A, out: Math.max(.09, Math.min(.28, (M.hipW * (this.BS ? this.BS.hips[0] : 1) + .055 - J.x) / A)),
+      // 가만히 서 있을 때: 엄지가 바지 옆선에 묻히지 않을 만큼 띄운다(어깨가 좁고 골반이 넓은 여자 몸은 더)
+      rest: Math.max(.09, Math.min(.42, (M.hipW * (this.BS ? this.BS.hips[0] : 1) + (this.c && this.c.g === 'm' ? .055 : .072) - J.x) / A)) };
   }
   // 의자에 앉기 (상담용): 허벅지 수평, 무릎 90°, 팔은 테이블 위
   sit(on) { this.sitting = !!on; this.twistT = this.twist = 0; this.seatY = this.kneeY - .02 }
@@ -337,7 +342,8 @@ export class Avatar {
       // 감정 자세가 있으면 팔·손은 그 자세로, 머리는 조금만(감정 표현이 먼저)
       else if (key !== 'talk' && this.mood && MOODS[this.mood]) { tw.armL = tw.armR = tw.fingL = tw.fingR = 0; tw.head = .3 }
       if (!this.sitting) tw.legs = .35;
-      if (key === 'idle') tw.fingL = tw.fingR = 0; else if (key === 'talk') tw.fingL = tw.fingR = .45;
+      // 서 있는 원본 동작은 팔꿈치를 뒤로 빼고 팔을 벌린 자세다 → 팔은 자연스럽게 늘어뜨린 코드 자세를 바탕으로 원본의 흔들림만 조금 섞는다
+      if (key === 'idle') { tw.fingL = tw.fingR = 0; tw.armL *= .4; tw.armR *= .4 } else if (key === 'talk') tw.fingL = tw.fingR = .45;
       if (this.act && this.act !== 'walk') for (const g of ACTMASK[this.act] || []) tw[g] = 0;
       if (key !== this.moKey) { if (this.moKey) { this.moPrev = this.moKey; this.moPT = this.moCT; this.moFade = 0 } this.moKey = key; this.moCT = (this.ph ?? 0) * 3.1 }
     }
@@ -379,7 +385,7 @@ export class Avatar {
       hip: 0, lLeg: 0, rLeg: 0, lKnee: 0, rKnee: 0, lFoot: null, rFoot: null, lToe: 0, rToe: 0, bow: 0, hipY: 0, hipZ: sway * .02, leg: this.leg, g, ag, gt: this.gt ??= new Gait(), wp: this.wp || 0, amp: this.amp ?? 1, fem: !this.c || this.c.g === 'f', lC: .38, rC: .38, tilt: 0, point: 0,
       roll: .055 * w * wk, hipX: .028 * w * wk, shU: 0, br: br * wk };
     // 서 있을 때 팔: 어깨에서 힘을 빼고 늘어뜨려 팔꿈치가 살짝 굽고, 손바닥은 허벅지 쪽(엄지가 앞)
-    if (g) for (const [s, f, e] of [['l', L, w], ['r', R, -w]]) { swing(ag, -.03 + .012 * Math.sin(t * .8 + (s === 'l' ? 0 : 1.4)), .24 + .04 * Math.max(0, e), g.out, SW); f(P, { x: SW.x, y: SW.y, z: SW.z, n: [-1, 0, -.3], W: 0, D: .16 }) }
+    if (g) for (const [s, f, e] of [['l', L, w], ['r', R, -w]]) { swing(ag, .07 + .012 * Math.sin(t * .8 + (s === 'l' ? 0 : 1.4)), .24 + .04 * Math.max(0, e), g.rest, SW); f(P, { x: SW.x, y: SW.y, z: SW.z, n: [-1, 0, -.3], W: 0, D: .16 }) }
     if (wk) { const fl = Math.max(0, -w) * wk, fr = Math.max(0, w) * wk; P.lLeg -= .12 * fl; P.lKnee += .24 * fl; P.rLeg -= .12 * fr; P.rKnee += .24 * fr; P.hip -= .004 * Math.abs(w) * wk }
     if (g && this.mood && MOODS[this.mood] && this.act !== 'walk' && !this.sitting) MOODS[this.mood].p(P, t);
     if (this.act) {
